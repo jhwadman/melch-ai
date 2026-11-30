@@ -4,7 +4,7 @@
  * (ADR 0125). Thin: it reads flags and the environment, loads the syndicates,
  * refuses unsafe binds, and hands everything to lib/mcp/server.ts.
  *
- *   claude mcp add melch -- npx melchizedek-mcp
+ *   claude mcp add melch -- npx -y -p melchizedek-agents melchizedek-mcp
  *   melchizedek-mcp --syndicate research_desk --syndicate tutor
  *   melchizedek-mcp --http --port 4100
  *
@@ -87,7 +87,7 @@ const HELP = [
   'plus melch_resume for a turn that paused (an approval, a question, an authorization).',
   'Over stdio (and over HTTP with --authoring) also melch_validate({ file }) and melch_describe({ name })',
   'for the files in the agents directory. With no agent files it serves no agent tools and stays up.',
-  'stdio by default (Claude Code: claude mcp add melch -- npx melchizedek-mcp);',
+  'stdio by default (Claude Code: claude mcp add melch -- npx -y -p melchizedek-agents melchizedek-mcp);',
   '--http serves Streamable HTTP at /mcp on 127.0.0.1; a wider --host needs MCP_SERVER_SECRET.',
   'Environment variables are listed at the top of scripts/mcp_server.ts.',
 ].join('\n');

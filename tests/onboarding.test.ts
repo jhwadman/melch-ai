@@ -30,6 +30,7 @@ import {
   LEVELS,
   levelById,
   renderAuto,
+  renderMenu,
   renderGuide,
   renderOnboardingDoc,
   shippedIndex,
@@ -382,4 +383,17 @@ test('the repository\'s .agents/skills/ copy of the onboarding skills matches sk
   // And the root AGENTS.md carries the installer's own pointer block.
   const agentsMd = readFileSync(join(ROOT, 'AGENTS.md'), 'utf-8');
   assert.ok(agentsMd.includes(agentsMdBlock([join(ROOT, '.agents', 'skills')], ROOT)));
+});
+
+test('a package-form guide names only `npx melchizedek-agents …`: no bare bin name a stranger could publish', () => {
+  // With nothing installed, `npx melchizedek-<bin>` asks the registry for a package of that name, and
+  // none of those names is this package. Every command a package-form guide prints goes through the
+  // dispatcher; the clone form spells npm scripts.
+  const shipped = shippedIndex();
+  const texts = [...LEVELS.map((l) => renderGuide(l, 'package', shipped)), renderOnboardingDoc(shipped), renderMenu()];
+  for (const text of texts) {
+    const bare = text.match(/npx melchizedek-(?!agents )\S*/g) ?? [];
+    assert.deepStrictEqual(bare, [], `a package-form command names a bare bin: ${bare.join(', ')}`);
+  }
+  assert.match(renderGuide(levelById('local')!, 'package', shipped), /npx melchizedek-agents run conversational/);
 });

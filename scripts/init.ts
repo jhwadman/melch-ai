@@ -5,12 +5,12 @@
  * Starts a project from a shipped template or example in one command, so a
  * first run is not "find a YAML inside node_modules and copy it by hand":
  *
- *   npx melchizedek-init                              # the conversational template
- *   npx melchizedek-init --template support_triage    # any template or example name
- *   npx melchizedek-init --template research_brief --as brief
- *   npx melchizedek-init --list
- *   npx melchizedek-init --provider anthropic         # the models moved to Anthropic's tiers
- *   npx melchizedek-init --model gpt-6.1-sol          # every agent on one model
+ *   npx melchizedek-agents init                       # the conversational template
+ *   npx melchizedek-agents init --template support_triage    # any template or example name
+ *   npx melchizedek-agents init --template research_brief --as brief
+ *   npx melchizedek-agents init --list
+ *   npx melchizedek-agents init --provider anthropic         # the models moved to Anthropic's tiers
+ *   npx melchizedek-agents init --model gpt-6.1-sol          # every agent on one model
  *
  * It writes `config/agents/<name>.yaml` (and any syndicate the template nests
  * through `yaml_reference`), points the file at the published JSON Schema so

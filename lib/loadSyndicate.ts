@@ -525,8 +525,8 @@ function warnV1Spellings(raw: unknown, label: string, onWarning: (message: strin
   if (!paths.length) return;
   warnedV1.add(label);
   const fix = label.startsWith('registry:') || label.startsWith('bundled:')
-    ? 'Run npx melchizedek-codemod on the file it was published from, and republish'
-    : `Run npx melchizedek-codemod ${label} to rewrite them`;
+    ? 'Run npx -y -p melchizedek-agents melchizedek-codemod on the file it was published from, and republish'
+    : `Run npx -y -p melchizedek-agents melchizedek-codemod ${label} to rewrite them`;
   onWarning(`⚠ ${label}: generateContentConfig and outputSchema are v1 spellings, deprecated (ADR 0115): ${paths.join(', ')}. ${fix}.`);
 }
 

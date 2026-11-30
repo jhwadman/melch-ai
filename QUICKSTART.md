@@ -147,7 +147,7 @@ Supabase backend (without one, sessions fall back to in-memory). Setup:
    SQL and paste it into the Supabase SQL Editor:
 
    ```bash
-   npm run db -- print            # package users: npx melchizedek-db print
+   npm run db -- print            # package users: npx melchizedek-agents db print
    ```
 
    or, with `DATABASE_URL` set to the project's Postgres connection string

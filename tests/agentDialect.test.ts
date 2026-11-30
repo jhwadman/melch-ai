@@ -176,7 +176,7 @@ test('a v1 file warns once, with paths and no values', () => {
   const warnings: string[] = [];
   loadSyndicate('v1.yaml', { agentsDir, onWarning: (m) => warnings.push(m) });
   assert.strictEqual(warnings.length, 1);
-  assert.match(warnings[0], /v1\.yaml: generateContentConfig and outputSchema are v1 spellings, deprecated \(ADR 0115\): orchestrator\.generateContentConfig, subagents\[1\]\.outputSchema\. Run npx melchizedek-codemod .*v1\.yaml to rewrite them\./);
+  assert.match(warnings[0], /v1\.yaml: generateContentConfig and outputSchema are v1 spellings, deprecated \(ADR 0115\): orchestrator\.generateContentConfig, subagents\[1\]\.outputSchema\. Run npx -y -p melchizedek-agents melchizedek-codemod .*v1\.yaml to rewrite them\./);
   for (const value of ['SECRET-PROMPT', '0.123', 'SCHEMA-TITLE']) assert.ok(!warnings[0].includes(value), value);
   loadSyndicate('v1.yaml', { agentsDir, onWarning: (m) => warnings.push(m) });
   assert.strictEqual(warnings.length, 1, 'the same label warns once per process');

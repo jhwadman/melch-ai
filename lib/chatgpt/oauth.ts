@@ -72,7 +72,7 @@ const REFUSED_AT_CONSENT = new Set(['access_denied', 'unauthorized_client', 'con
 
 /** One line for a sign-in OpenAI refused at the consent page or the code exchange. */
 const signInRefused = (code: string) =>
-  `ChatGPT refused the sign-in (${code}); the most common cause is a ChatGPT plan or workspace that does not include plan usage for apps. Retry with \`npm run setup -- --chatgpt-signin\` (\`npx melchizedek-setup --chatgpt-signin\` from an installed package).`;
+  `ChatGPT refused the sign-in (${code}); the most common cause is a ChatGPT plan or workspace that does not include plan usage for apps. Retry with \`npm run setup -- --chatgpt-signin\` (\`npx melchizedek-agents setup --chatgpt-signin\` from an installed package).`;
 
 /** A sign-in failure: a code for the program, a message for the person, never a token. */
 export class SignInError extends Error {
@@ -544,7 +544,7 @@ async function refreshOnce(file: string, s: StoredSignIn, opts: OAuthOptions): P
     if (err instanceof SignInError && UNUSABLE_REFRESH.has(err.code)) {
       const cleared = await commitAtEpoch(file, epoch, (current) => (sameSession(current) ? withoutTokens(current) : undefined));
       if (!cleared) return undefined;
-      throw new SignInError('signin_expired', 'Your ChatGPT sign-in has expired or was revoked; run `melchizedek-setup --chatgpt-signin` again.');
+      throw new SignInError('signin_expired', 'Your ChatGPT sign-in has expired or was revoked; run `npx melchizedek-agents setup --chatgpt-signin` again.');
     }
     throw err;
   }

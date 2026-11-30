@@ -35,7 +35,7 @@ One command per agent installs the agent skills and the `melchizedek` MCP server
 
 ## Quick Start
 
-Start with `npx melchizedek-setup` (in a clone, `npm run setup`). Tell it what you have (no key, one or several provider keys, a gateway key, Vertex AI / Bedrock / Azure access, a server to put in front of other people, a ChatGPT plan to use on your own machine, or a Claude or Gemini sign-in) and it prints the startup guide for that level: which variables to set, the doctor check, which shipped syndicates run, and the first command. `npx melchizedek-setup --auto` detects the level from your environment without printing any value. The guides are also in [ONBOARDING.md](./ONBOARDING.md).
+Start with `npx melchizedek-agents setup` (in a clone, `npm run setup`). Tell it what you have (no key, one or several provider keys, a gateway key, Vertex AI / Bedrock / Azure access, a server to put in front of other people, a ChatGPT plan to use on your own machine, or a Claude or Gemini sign-in) and it prints the startup guide for that level: which variables to set, the doctor check, which shipped syndicates run, and the first command. `npx melchizedek-setup --auto` detects the level from your environment without printing any value. The guides are also in [ONBOARDING.md](./ONBOARDING.md).
 
 ### 1. Local-only (no API keys)
 
@@ -118,7 +118,7 @@ const result = await runSyndicateTurn({
 console.log(result.status, result.text);
 ```
 
-`runSyndicateTurn` is the same runtime the server, CLI, and eval harness use. It runs every syndicate on the engine's own agent loop and, for a workflow, its own scheduler (the `native` runtime, the only one). `MELCHIZEDEK_RUNTIME=adk` is an error that names 1.0.0; `npx melchizedek-doctor` prints the runtime in use (ADR 0107). To read syndicates from somewhere else, pass `loadSyndicate(file, { agentsDir })` or set `MELCHIZEDEK_AGENTS_DIR`. To serve inside your own Express app, mount `(await createA2AApp({ defaultSyndicate: 'mine.yaml', serverSecret })).app`. `events.onEvent` and `events.onTextDelta` follow the answering agent; `events.onAgentEvent(event, branch)` follows every delegated subagent live, its thinking, text and tool calls, with `branch.path` and `branch.callId` saying where it runs (ADR 0135).
+`runSyndicateTurn` is the same runtime the server, CLI, and eval harness use. It runs every syndicate on the engine's own agent loop and, for a workflow, its own scheduler (the `native` runtime, the only one). `MELCHIZEDEK_RUNTIME=adk` is an error that names 1.0.0; `npx melchizedek-agents doctor` prints the runtime in use (ADR 0107). To read syndicates from somewhere else, pass `loadSyndicate(file, { agentsDir })` or set `MELCHIZEDEK_AGENTS_DIR`. To serve inside your own Express app, mount `(await createA2AApp({ defaultSyndicate: 'mine.yaml', serverSecret })).app`. `events.onEvent` and `events.onTextDelta` follow the answering agent; `events.onAgentEvent(event, branch)` follows every delegated subagent live, its thinking, text and tool calls, with `branch.path` and `branch.callId` saying where it runs (ADR 0135).
 
 A served syndicate also takes end-user ratings at `POST /feedback` (`{ traceId | taskId, score: 'up' | 'down' | 1–5, comment?, userId? }`, into the ledger's `adk_labels`; `melchizedek-agents/a2a/feedback`, ADR 0140), and `budgets(config, { onBudgetState, hardStop })` from `melchizedek-agents/a2a/policy` mirrors each caller's spend and takes an outside stop. On Postgres, `melchizedek_task_queue` (migration 0018) is the job queue's read model and `postgresStorage().retryTask(owner, id)` its Retry.
 
@@ -191,20 +191,24 @@ A Gemini id resolves to the engine's `GeminiAdapter` here, on `@google/genai`.
 
 ### CLI & Server Utilities
 
-- `npx melchizedek-agents <subcommand>`: One entry for everything below, with nothing installed. `connect` writes the agent skills, a `melchizedek` MCP server entry for Claude Code, Codex, Antigravity and OpenCode (`--for` adds Cursor or Gemini CLI) and the `AGENTS.md` block into this project; `run <agent> [--json] -- "message"` runs one turn; `validate [file|dir] [--json]` checks agent files without a key; `init`, `doctor`, `serve`, `mcp`, `skills`, `db`, `registry` and `setup` run the bins below.
-- `npx melchizedek-setup`: The onboarding menu: pick what you have, get the startup guide for it (`--auto` detects it).
-- `npx melchizedek-chat --syndicate <name>`: Interactive CLI REPL for any syndicate; with a message it runs one turn, and `--json` prints the result as one JSON object.
-- `npx melchizedek-serve`: Serve your `./config/agents/` over HTTP via JSON-RPC.
-- `npx melchizedek-mcp`: Serve your syndicates as MCP tools, over stdio (Claude Code, Codex) or Streamable HTTP.
-- `npx melchizedek-doctor`: Report which syndicates your keys unlock, without sending a request.
-- `npx melchizedek-skills install`: Install the agent skills into `.claude/skills/` and `.agents/skills/` (`--agents-md` also points `AGENTS.md` at them).
+- `npx melchizedek-agents <subcommand>`: One entry for everything, with nothing installed. `connect` writes the agent skills, a `melchizedek` MCP server entry for Claude Code, Codex, Antigravity and OpenCode (`--for` adds Cursor or Gemini CLI) and the `AGENTS.md` block into this project; `validate [file|dir] [--json]` checks agent files without a key; the rest are listed below.
+- `npx melchizedek-agents setup`: The onboarding menu: pick what you have, get the startup guide for it (`--auto` detects it).
+- `npx melchizedek-agents init`: Copy a starter agent into `config/agents/` on the provider whose key is set (`--template <name>`, `--list`).
+- `npx melchizedek-agents run <name>`: Interactive CLI REPL for any syndicate; with a message (`-- "…"`) it runs one turn, and `--json` prints the result as one JSON object.
+- `npx melchizedek-agents serve`: Serve your `./config/agents/` over HTTP via JSON-RPC.
+- `npx melchizedek-agents mcp`: Serve your syndicates as MCP tools, over stdio (Claude Code, Codex) or Streamable HTTP.
+- `npx melchizedek-agents doctor`: Report which syndicates your keys unlock, without sending a request.
+- `npx melchizedek-agents skills install`: Install the agent skills into `.claude/skills/` and `.agents/skills/` (`--agents-md` also points `AGENTS.md` at them).
+- `npx melchizedek-agents db`, `registry`: Install and check the database schema; publish and roll back agent versions.
+
+After `npm install melchizedek-agents`, every `melchizedek-<name>` bin also exists in that project (`npx melchizedek-chat`, `npx melchizedek-serve`, `npx melchizedek-mcp`, `npx melchizedek-doctor`, `npx melchizedek-skills`, `npx melchizedek-worker` and the rest). Without that install, use the `npx melchizedek-agents` forms: the bare names are not packages of their own.
 
 ### Use melch from Claude Code or Codex
 
 `melchizedek-mcp` makes each syndicate an MCP tool (`{ message, session_id? }` in, the answer and its `session_id` out), plus `melch_resume` for a turn that pauses for an approval, a question or an authorization. Over stdio it also serves `melch_validate` and `melch_describe`, which check and describe the agent files as you write them. Run it from your project, where `.env` and `config/agents/` live:
 
 ```bash
-claude mcp add melch -- npx melchizedek-mcp --syndicate research_desk
+claude mcp add melch -- npx -y -p melchizedek-agents melchizedek-mcp --syndicate research_desk
 ```
 
 ```toml
