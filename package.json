@@ -41,6 +41,8 @@
     "./grounding": "./dist/lib/grounding.js",
     "./config": "./dist/lib/config.js",
     "./model": "./dist/lib/model.js",
+    "./modelBase": "./dist/lib/modelBase.js",
+    "./modelTiers": "./dist/lib/modelTiers.js",
     "./models/*": "./dist/lib/models/*.js",
     "./tools": "./dist/lib/toolRegistry.js",
     "./openapi": "./dist/lib/tools/openapi/parse.js",
