@@ -2664,7 +2664,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 865
+        "words": 995
       }
     },
     {
@@ -2724,7 +2724,7 @@
         "type": "runbook",
         "status": "stable",
         "trust": "unverified",
-        "words": 3252
+        "words": 3276
       }
     },
     {
@@ -2832,7 +2832,7 @@
         "type": "protocol",
         "status": "stable",
         "trust": "unverified",
-        "words": 3995
+        "words": 3996
       }
     },
     {
@@ -8710,7 +8710,7 @@
       "label": "scripts/init.ts",
       "source": "scripts/init.ts",
       "attrs": {
-        "lines": 375
+        "lines": 391
       }
     },
     {
@@ -22807,14 +22807,14 @@
       "to": "/operations/agent-skills.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/entry-command.md:44"
+      "evidence": "/operations/entry-command.md:46"
     },
     {
       "from": "/operations/entry-command.md",
       "to": "/protocols/mcp-server.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/entry-command.md:45"
+      "evidence": "/operations/entry-command.md:47"
     },
     {
       "from": "/operations/failure-modes.md",
