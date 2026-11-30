@@ -23,6 +23,6 @@ sources:
 
 **Instead of:** spawning a child process per subcommand (a second Node start, signals and stdio to forward); moving every bin's body into exported functions first; writing user-level agent configs from `connect`; authoring tools on everywhere, or a separate authoring server
 
-**Open:** which of `connect`'s choices the owner keeps (the `connect` paragraph of the entry command doc lists them)
+**Open:** whether `connect` should report an identical Codex block `unchanged` rather than `skipped` (it has no TOML parser); whether `validate --json` should carry the portability warnings in its object rather than on stderr
 
 How it works: [The entry command](/operations/entry-command.md), [MCP server](/protocols/mcp-server.md#the-tools)

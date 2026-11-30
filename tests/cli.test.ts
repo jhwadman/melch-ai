@@ -90,6 +90,8 @@ for (const name of Object.keys(SUBCOMMANDS)) {
       const r = cli([name, '--help'], dir);
       assert.ok(REACHED[name], `the test knows what ${name} prints`);
       assert.match(r.out, REACHED[name]);
+      // These scripts' --help is a usage text and exit 0 (melchizedek-skills named --help an unknown command before).
+      if (['connect', 'init', 'validate', 'run', 'serve', 'mcp', 'skills', 'registry', 'setup'].includes(name)) assert.equal(r.code, 0, r.out);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

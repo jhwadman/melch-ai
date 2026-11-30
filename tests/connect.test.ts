@@ -231,8 +231,10 @@ test('a skill file or folder that is a symlink is not written through, even unde
     mkdirSync(join(dir, '.agents/skills'), { recursive: true });
     symlinkSync(join(outside, 'author'), join(dir, '.agents/skills/melchizedek-author'));
     const r = connect({ projectRoot: dir, mcp: false, agentsMd: false, force: true });
-    assert.ok(r.skipped.some((s) => s.path === '.claude/skills/melchizedek/SKILL.md'), JSON.stringify(r.skipped));
-    assert.ok(r.skipped.some((s) => s.path.startsWith('.agents/skills/melchizedek-author/')), JSON.stringify(r.skipped));
+    const link = r.skipped.find((s) => s.path === '.claude/skills/melchizedek/SKILL.md');
+    assert.match(link?.reason ?? '', /symlink.*not written through/, JSON.stringify(r.skipped));
+    const out = r.skipped.find((s) => s.path.startsWith('.agents/skills/melchizedek-author/'));
+    assert.match(out?.reason ?? '', /leads out of the skills folder/, JSON.stringify(r.skipped));
     assert.equal(readFileSync(join(outside, 'SKILL.md'), 'utf-8'), 'mine');
     assert.deepEqual(readdirSync(join(outside, 'author')), []);
   } finally {

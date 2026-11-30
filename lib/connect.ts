@@ -99,6 +99,18 @@ function readText(root: string, file: string): string | undefined {
   return readFileSync(file, 'utf-8');
 }
 
+/** Whether `dir`'s nearest existing folder resolves inside `root`. */
+function isInside(root: string, dir: string): boolean {
+  while (!existsSync(dir) && dirname(dir) !== dir) dir = dirname(dir);
+  try {
+    const real = realpathSync(dir);
+    const realRoot = realpathSync(root);
+    return real === realRoot || real.startsWith(realRoot + sep);
+  } catch {
+    return false;
+  }
+}
+
 function isLink(file: string): boolean {
   try {
     return lstatSync(file).isSymbolicLink();
@@ -202,7 +214,10 @@ export function connect(opts: ConnectOptions = {}): ConnectResult {
     try {
       const [r] = installSkills({ ...skillOpts, dir: dest });
       if (r.written.length) record(label, 'wrote');
-      for (const f of r.skipped) record(`${label}${f}`, { skipped: 'exists with different content (use --force to overwrite)' });
+      for (const f of r.skipped) {
+        const linked = isLink(join(dest, f)) || !isInside(dest, dirname(join(dest, f)));
+        record(`${label}${f}`, { skipped: linked ? 'is a symlink or leads out of the skills folder; not written through' : 'exists with different content (use --force to overwrite)' });
+      }
       if (!r.written.length && !r.skipped.length) record(label, 'unchanged');
     } catch (err) {
       record(label, { skipped: `could not be written (${(err as Error).message.split('\n')[0]})` });

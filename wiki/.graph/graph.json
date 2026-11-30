@@ -2436,7 +2436,7 @@
         "type": "decision",
         "status": "stable",
         "trust": "unverified",
-        "words": 166
+        "words": 181
       }
     },
     {
@@ -6928,7 +6928,7 @@
       "label": "lib/connect.ts",
       "source": "lib/connect.ts",
       "attrs": {
-        "lines": 303
+        "lines": 318
       }
     },
     {
