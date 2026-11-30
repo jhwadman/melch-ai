@@ -1,6 +1,8 @@
 ---
 name: agent-contract
 description: The rules for editing an agent or syndicate YAML — what belongs in the YAML rather than in code, the examples/ and templates/ split, nested yaml_reference, validation, and why an edit can change nothing on a running server. Use BEFORE editing any agent YAML.
+metadata:
+  internal: true
 ---
 
 # The agent contract

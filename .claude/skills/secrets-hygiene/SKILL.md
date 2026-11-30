@@ -1,6 +1,8 @@
 ---
 name: secrets-hygiene
 description: Never emit a secret value — how to inspect presence without printing, the filter shape that cannot leak, and what to do after an exposure. Use BEFORE any task touching .env, a key, a token, or a deployment's config.
+metadata:
+  internal: true
 ---
 
 # Secrets hygiene

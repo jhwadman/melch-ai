@@ -1,6 +1,8 @@
 ---
 name: commit-review
 description: Review of one melch-ai change before it is committed or merged — fixing exactly what is under review, the contracts that must move together (the package surface, migrations, the turn seam, tool contracts, agent YAML, the derived wiki), the CI gates run locally, the eight checks only a change can get wrong, and a verdict of PASS or a list of blockers. Use on a staged change, a working-tree diff, a commit, a branch or a pull request, or when a request says "review this", "is this ready to commit", "check the diff", "before I merge". Runs after sync-wiki and before security-final-check, which stays last. Not for a whole-repo sweep, not for the threat model (use security-final-check), and not for writing the wiki (use sync-wiki).
+metadata:
+  internal: true
 ---
 
 # Commit review — one change, one purpose, nothing left behind

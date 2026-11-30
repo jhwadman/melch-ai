@@ -1,6 +1,8 @@
 ---
 name: security-final-check
 description: The last gate before a commit — exposure, the rate limit and identity, untrusted input in both directions, secrets, what reaches the ledger, and what ships in the package. Ends with an explicit PASS or the specific blocker.
+metadata:
+  internal: true
 ---
 
 # Security final check
