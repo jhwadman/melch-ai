@@ -188,7 +188,7 @@ export function servedSurfaceMessage(surface: string, env: NodeJS.ProcessEnv = p
     `(a sign-in is stored at ${signInFile(env)} and OPENAI_API_KEY is not set). ` +
     `A served surface answers other people, and a ChatGPT plan pays only for its owner's own use on their own machine. ` +
     `Set OPENAI_API_KEY (or Azure OpenAI), or set ${CHATGPT_SIGNIN_ENV}=off for this process, ` +
-    `or sign out with \`melchizedek-setup --chatgpt-signout\`.`
+    `or sign out with \`npx melchizedek-agents setup --chatgpt-signout\`.`
   );
 }
 

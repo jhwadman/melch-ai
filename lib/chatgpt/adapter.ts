@@ -59,7 +59,7 @@ export class ChatGptSignInAdapter extends GptAdapter {
   }
 
   protected override missingKeyMessage(): string {
-    return 'No ChatGPT sign-in is stored; run `melchizedek-setup --chatgpt-signin`.';
+    return 'No ChatGPT sign-in is stored; run `npx melchizedek-agents setup --chatgpt-signin`.';
   }
 
   /** The token source: read (and refreshed) on every request, never held in the adapter. */

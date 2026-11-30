@@ -28,7 +28,7 @@ test('compareSchema: behind, match, ahead; no version counts as behind', () => {
   assert.equal(compareSchema(SHIPPED - 1, SHIPPED).state, 'behind');
   assert.equal(compareSchema(null, SHIPPED).state, 'behind');
   assert.equal(compareSchema(SHIPPED + 1, SHIPPED).state, 'ahead');
-  assert.match(schemaBehindMessage(compareSchema(null, SHIPPED)), /no recorded schema version.*melchizedek-db apply/);
+  assert.match(schemaBehindMessage(compareSchema(null, SHIPPED)), /no recorded schema version.*npx melchizedek-agents db apply/);
 });
 
 async function boot(version: number | null, allowSchemaMismatch = false) {
@@ -47,7 +47,7 @@ async function boot(version: number | null, allowSchemaMismatch = false) {
 }
 
 test('a database behind the shipped migrations stops the server, naming the fix', async () => {
-  await assert.rejects(boot(SHIPPED - 1), /schema version .*needs version .*melchizedek-db apply/);
+  await assert.rejects(boot(SHIPPED - 1), /schema version .*needs version .*npx melchizedek-agents db apply/);
   await assert.rejects(boot(null), /no recorded schema version/);
 });
 

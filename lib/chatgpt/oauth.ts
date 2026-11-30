@@ -576,7 +576,7 @@ export interface AccessTokenOptions extends OAuthOptions {
 export async function freshAccessToken(file: string, opts: AccessTokenOptions = {}): Promise<string> {
   const now = opts.now ?? Date.now;
   const fresh = (s: StoredSignIn | undefined) => isSignedIn(s) && (s!.expiresAt ?? 0) - SKEW_MS > now();
-  const notSignedIn = () => new SignInError('not_signed_in', `No ChatGPT sign-in is stored at ${file}; run \`melchizedek-setup --chatgpt-signin\`.`);
+  const notSignedIn = () => new SignInError('not_signed_in', `No ChatGPT sign-in is stored at ${file}; run \`npx melchizedek-agents setup --chatgpt-signin\`.`);
   const first = readStoredSignIn(file);
   if (!isSignedIn(first)) throw notSignedIn();
   if (fresh(first)) return first!.accessToken!;

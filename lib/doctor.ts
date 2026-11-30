@@ -997,7 +997,7 @@ export function renderDoctor(result: DoctorResult, opts: { color?: boolean } = {
       : !g.present
         ? 'not signed in'
         : !g.signedIn
-          ? 'signed out (run melchizedek-setup --chatgpt-signin)'
+          ? 'signed out (run npx melchizedek-agents setup --chatgpt-signin)'
           : g.routesOpenAi
             ? 'signed in · carries OpenAI ids · local only'
             : 'signed in · not used (OPENAI_API_KEY or another OpenAI endpoint wins)';
