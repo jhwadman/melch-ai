@@ -141,6 +141,8 @@ registerGuard(myGuardInstance);
 
 An API's spec can be read before an agent is given it: `parseOpenApiSpec` from `melchizedek-agents/openapi` lists its operations as the tools they become, each marked `readOnly` for a GET, and `checkHost` from `melchizedek-agents/net` is the engine's SSRF check for a spec URL's host (ADR 0162).
 
+An agent file moves onto another provider by tier: `MODEL_TIERS` and `tierOf` from `melchizedek-agents/modelTiers` name each provider's light, standard and strong ids, and `rebase(text, base)` from `melchizedek-agents/modelBase` rewrites a file's Gemini models to that provider's ids in place, keeping every other byte. `npx melchizedek-init --provider <auto|name>` does this to the template it copies; `--model <id>` sets every agent to one id.
+
 ### The Model Adapters Alone
 
 `melchizedek-agents/model` is the engine's model layer on its own: one message format for every provider, an adapter per provider, `resolveAdapter` over the same model-id prefixes the YAML uses, and `FallbackAdapter`. The peers (redis, the cloud SDKs) are optional.
