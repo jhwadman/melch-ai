@@ -17,19 +17,20 @@ The skills (name → what it teaches):
 - Five onboarding skills, written by hand rather than by the Scribe (they print their facts from `npx melchizedek-setup --level <id>`): `melchizedek-onboard` (triage to one of ten authentication levels), `melchizedek-onboard-local`, `melchizedek-onboard-keys`, `melchizedek-onboard-cloud`, `melchizedek-onboard-serve`.
 - `--agents-md` also writes a pointer block into the project's `AGENTS.md`.
 Install (three ways):
-- From the package, into this project's `.claude/skills/` and `.agents/skills/` (the two locations that between them reach Claude Code, Codex, Cursor, OpenCode and Gemini CLI): `npx melchizedek-skills install` after `npm install melchizedek-agents`. `--for <targets>` picks platforms from `claude, agents, codex, cursor, opencode, gemini, all`; `--global` writes the home-directory locations instead; `--dir <path>` writes one explicit directory; `--only <names>` installs a subset; `--force` overwrites a file that differs; `--dry-run` prints without writing. `npx melchizedek-skills paths` prints the locations; `npx melchizedek-skills list` prints the skills. In a clone: `npm run skills:install -- <same flags>`.
+- From the package, into this project's `.claude/skills/` and `.agents/skills/` (the two locations that between them reach Claude Code, Codex, Antigravity, Cursor, OpenCode and Gemini CLI): `npx melchizedek-skills install` after `npm install melchizedek-agents`. `--for <targets>` picks platforms from `claude, agents, codex, antigravity, cursor, opencode, gemini, all`; `--global` writes the home-directory locations instead; `--dir <path>` writes one explicit directory; `--only <names>` installs a subset; `--force` overwrites a file that differs; `--dry-run` prints without writing. `npx melchizedek-skills paths` prints the locations; `npx melchizedek-skills list` prints the skills. In a clone: `npm run skills:install -- <same flags>`.
 - With the skills CLI from the public repository: `npx skills add jhwadman/melch-ai` lists the skills and installs the ones you choose into the agents you choose.
 - By hand: copy any `skills/<name>/` directory into a location from the table below.
 - The installer copies files from the package's own `skills/` directory, follows no symlinks, writes nothing outside the chosen directories, and leaves a file that already exists with different content alone unless `--force` is given.
 Where each agent reads skills (project location; global location):
 - Claude Code: `.claude/skills/`; `~/.claude/skills/`
-- Codex: `.agents/skills/`; `~/.codex/skills/` (also `~/.agents/skills/`)
+- Codex: `.agents/skills/`; `~/.agents/skills/`
+- Antigravity: `.agents/skills/`; `~/.gemini/config/skills/`
 - Cursor: `.cursor/skills/` or `.agents/skills/`; `~/.cursor/skills/` or `~/.agents/skills/`
 - OpenCode: `.opencode/skills/`, `.claude/skills/` or `.agents/skills/`; `~/.config/opencode/skills/`, `~/.claude/skills/` or `~/.agents/skills/`
 - Gemini CLI: `.gemini/skills/` or `.agents/skills/`; `~/.gemini/skills/` or `~/.agents/skills/`
 How the prose was written:
-- Each SKILL.md body was written by the Scribe syndicate (`config/agents/examples/scribe.yaml`, a Gemini agent that writes a document from a technical brief and audits it against the brief) from one brief per skill, then reviewed by a person. The briefs carry the facts; the Scribe carries the voice. To change a skill, change the facts and rerun (the melchizedek-scribe skill).
+- Each SKILL.md body was written by the Scribe syndicate (`config/agents/examples/scribe.yaml`, a Gemini agent that writes a document from a technical brief and audits it against the brief) from one brief per skill, then reviewed by a person. The briefs live in the repository's `skill-briefs/` directory and do not ship in the package. The briefs carry the facts; the Scribe carries the voice. To change a skill, change the facts and rerun (the melchizedek-scribe skill).
 - License: MIT, with the package.
 
-IDENTIFIERS (verbatim): skills/, melchizedek-agents, npx melchizedek-skills install, --for, --global, --dir, --only, --force, --dry-run, npx melchizedek-skills paths, npx melchizedek-skills list, npm run skills:install, npx skills add jhwadman/melch-ai, .claude/skills/, .agents/skills/, .cursor/skills/, .opencode/skills/, .gemini/skills/, ~/.codex/skills/, ~/.config/opencode/skills/, config/agents/examples/scribe.yaml
+IDENTIFIERS (verbatim): skills/, melchizedek-agents, npx melchizedek-skills install, --for, --global, --dir, --only, --force, --dry-run, npx melchizedek-skills paths, npx melchizedek-skills list, npm run skills:install, npx skills add jhwadman/melch-ai, .claude/skills/, .agents/skills/, .cursor/skills/, .opencode/skills/, .gemini/skills/, ~/.agents/skills/, ~/.gemini/config/skills/, ~/.config/opencode/skills/, config/agents/examples/scribe.yaml, skill-briefs/
 LIMITS: under 110 lines. The skills and the locations are lists or a table. Commands in fenced bash blocks.

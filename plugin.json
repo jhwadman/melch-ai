@@ -1,0 +1,6 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "melchizedek",
+  "displayName": "Melchizedek",
+  "description": "Agents defined in YAML: eleven Agent Skills that teach a coding agent to onboard, run, author, serve and remember with Melchizedek syndicates, and the melchizedek MCP server, one tool per agent file."
+}

@@ -5,15 +5,15 @@
     "at": "2026-11-30"
   },
   "stats": {
-    "nodes": 1136,
-    "edges": 4558,
+    "nodes": 1142,
+    "edges": 4568,
     "byKind": {
-      "doc": 240,
+      "doc": 241,
       "provider": 8,
       "env": 120,
       "model": 13,
       "tool": 35,
-      "file": 269,
+      "file": 274,
       "syndicate": 37,
       "agent": 99,
       "mcp-server": 5,
@@ -23,7 +23,7 @@
       "external": 13
     },
     "byRelation": {
-      "links_to": 920,
+      "links_to": 922,
       "requires_env": 187,
       "routes_to": 13,
       "defined_in": 84,
@@ -36,7 +36,7 @@
       "imports": 1050,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1385,
+      "derives_from": 1393,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4074,
+      "extracted": 4084,
       "inferred": 484
     },
     "isolated": 5
@@ -2428,6 +2428,18 @@
       }
     },
     {
+      "id": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
+      "kind": "doc",
+      "label": "ADR 0168: The repository root is the plugin each coding agent installs",
+      "source": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 148
+      }
+    },
+    {
       "id": "/memory/architecture.md",
       "kind": "doc",
       "label": "Memory architecture",
@@ -2628,7 +2640,7 @@
         "type": "runbook",
         "status": "stable",
         "trust": "unverified",
-        "words": 833
+        "words": 1029
       }
     },
     {
@@ -2712,7 +2724,7 @@
         "type": "overview",
         "status": "stable",
         "trust": "unverified",
-        "words": 280
+        "words": 290
       }
     },
     {
@@ -4816,6 +4828,19 @@
       "source": "https://github.com/openai/sign-in-with-chatgpt-devkit"
     },
     {
+      "id": "file:.claude-plugin/marketplace.json",
+      "kind": "file",
+      "label": "marketplace.json",
+      "source": ".claude-plugin/marketplace.json"
+    },
+    {
+      "id": "file:.claude-plugin/plugin.json",
+      "kind": "file",
+      "label": "plugin.json",
+      "source": ".claude-plugin/plugin.json",
+      "attrs": {}
+    },
+    {
       "id": "file:.env.example",
       "kind": "file",
       "label": ".env.example",
@@ -5516,6 +5541,12 @@
       "source": "lib/tools/xSearchTool.ts"
     },
     {
+      "id": "file:mcp_config.json",
+      "kind": "file",
+      "label": "mcp_config.json",
+      "source": "mcp_config.json"
+    },
+    {
       "id": "file:ONBOARDING.md",
       "kind": "file",
       "label": "ONBOARDING.md",
@@ -5527,6 +5558,13 @@
       "kind": "file",
       "label": "package.json",
       "source": "package.json",
+      "attrs": {}
+    },
+    {
+      "id": "file:plugin.json",
+      "kind": "file",
+      "label": "plugin.json",
+      "source": "plugin.json",
       "attrs": {}
     },
     {
@@ -6226,6 +6264,13 @@
       "kind": "file",
       "label": "patientProfileMemory.test.ts",
       "source": "tests/patientProfileMemory.test.ts"
+    },
+    {
+      "id": "file:tests/pluginManifest.test.ts",
+      "kind": "file",
+      "label": "pluginManifest.test.ts",
+      "source": "tests/pluginManifest.test.ts",
+      "attrs": {}
     },
     {
       "id": "file:tests/postgresLedger.test.ts",
@@ -7792,7 +7837,7 @@
       "label": "lib/skills.ts",
       "source": "lib/skills.ts",
       "attrs": {
-        "lines": 272
+        "lines": 273
       }
     },
     {
@@ -8656,7 +8701,7 @@
       "label": "scripts/skills_install.ts",
       "source": "scripts/skills_install.ts",
       "attrs": {
-        "lines": 151
+        "lines": 153
       }
     },
     {
@@ -19994,6 +20039,48 @@
       "evidence": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md:27"
     },
     {
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
+      "to": "file:.claude-plugin/marketplace.json",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+    },
+    {
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
+      "to": "file:.claude-plugin/plugin.json",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+    },
+    {
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
+      "to": "file:mcp_config.json",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+    },
+    {
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
+      "to": "file:plugin.json",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+    },
+    {
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
+      "to": "file:tests/pluginManifest.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+    },
+    {
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
+      "to": "/operations/agent-skills.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md:29"
+    },
+    {
       "from": "/memory/architecture.md",
       "to": "file:lib/memory/README.md",
       "rel": "derives_from",
@@ -22347,6 +22434,13 @@
     },
     {
       "from": "/operations/agent-skills.md",
+      "to": "file:.claude-plugin/plugin.json",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/agent-skills.md frontmatter"
+    },
+    {
+      "from": "/operations/agent-skills.md",
       "to": "file:AGENTS.md",
       "rel": "derives_from",
       "tier": "extracted",
@@ -22361,7 +22455,21 @@
     },
     {
       "from": "/operations/agent-skills.md",
+      "to": "file:plugin.json",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/agent-skills.md frontmatter"
+    },
+    {
+      "from": "/operations/agent-skills.md",
       "to": "file:skills/README.md",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/agent-skills.md frontmatter"
+    },
+    {
+      "from": "/operations/agent-skills.md",
+      "to": "file:tests/pluginManifest.test.ts",
       "rel": "derives_from",
       "tier": "extracted",
       "evidence": "/operations/agent-skills.md frontmatter"
@@ -22392,91 +22500,98 @@
       "to": "/agents/scribe.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:32"
+      "evidence": "/operations/agent-skills.md:35"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0014-agent-skills-suite.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:49"
+      "evidence": "/operations/agent-skills.md:56"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0047-provider-neutral-reasoning-key.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:31"
+      "evidence": "/operations/agent-skills.md:34"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0049-claude-requests-by-model-generation.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:31"
+      "evidence": "/operations/agent-skills.md:34"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:31"
+      "evidence": "/operations/agent-skills.md:34"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0117-tool-choice-and-effort-above-high-in-v2.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:31"
+      "evidence": "/operations/agent-skills.md:34"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0123-onboarding-levels-from-one-generator.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:43"
+      "evidence": "/operations/agent-skills.md:50"
+    },
+    {
+      "from": "/operations/agent-skills.md",
+      "to": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/operations/agent-skills.md:46"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/memory/architecture.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:30"
+      "evidence": "/operations/agent-skills.md:33"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/memory/schema.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:30"
+      "evidence": "/operations/agent-skills.md:33"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/models/provider-routing.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:31"
+      "evidence": "/operations/agent-skills.md:34"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/operations/setup.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:33"
+      "evidence": "/operations/agent-skills.md:36"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/protocols/a2a.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:29"
+      "evidence": "/operations/agent-skills.md:32"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/protocols/mcp.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:29"
+      "evidence": "/operations/agent-skills.md:32"
     },
     {
       "from": "/operations/failure-modes.md",

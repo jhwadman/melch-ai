@@ -1,6 +1,8 @@
 ---
 name: model-routing
 description: How a model id in a YAML becomes a provider call — the prefix table, the gateway fallback, the adapters, the capability matrix, and cost as a design property. Use when changing a model id, adding a provider, or when an agent answers in an unexpected voice.
+metadata:
+  internal: true
 ---
 
 # Model routing

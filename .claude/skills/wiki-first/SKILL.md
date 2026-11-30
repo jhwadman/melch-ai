@@ -1,6 +1,8 @@
 ---
 name: wiki-first
 description: Read the knowledge bundle before designing or coding — wiki/index.md, the entity graph, and the directory that owns what you are touching. Use at the start of every change, including small ones.
+metadata:
+  internal: true
 ---
 
 # Wiki-first development
