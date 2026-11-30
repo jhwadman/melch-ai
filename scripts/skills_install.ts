@@ -56,7 +56,8 @@ Onboarding starts with the melchizedek-onboard skill, or: npx melchizedek-setup
 `;
 
 export function parseArgs(argv: string[]): { command: string; opts: InstallOptions & { agentsMd?: boolean } } {
-  const [command = 'help', ...rest] = argv.filter((a) => a !== '--');
+  const [first = 'help', ...rest] = argv.filter((a) => a !== '--');
+  const command = first === '--help' || first === '-h' ? 'help' : first;
   const opts: InstallOptions & { agentsMd?: boolean } = {};
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
