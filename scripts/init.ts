@@ -164,6 +164,9 @@ function rewriteModels(text: string, pick: (model: string) => string | null, age
   return { text: out, changed: edits.length };
 }
 
+/** A model id as an agent file writes it: written into the YAML as typed, so nothing that could end the scalar. */
+const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/@-]*$/;
+
 /** What `--model` or `--provider` did to one copied file. */
 export interface ModelRewrite {
   file: string;
@@ -226,6 +229,7 @@ export function initProject(opts: InitOptions): InitResult {
   const agentsDir = join(cwd, 'config', 'agents');
   const schemaPath = join(root, 'config', 'agents', 'syndicate.schema.json');
   if (opts.provider && opts.model) throw new Error('--provider and --model cannot be used together');
+  if (opts.model !== undefined && !MODEL_ID.test(opts.model)) throw new Error(`'${opts.model}' is not a model id.`);
   const result: InitResult = { written: [], skipped: [], envCreated: false, models: [] };
   mkdirSync(agentsDir, { recursive: true });
 
@@ -323,6 +327,7 @@ function main(): void {
   const providerFlag = flag('provider');
   const model = flag('model');
   if (providerFlag !== undefined && model !== undefined) throw new UsageError('--provider and --model cannot be used together.');
+  if (model !== undefined && !MODEL_ID.test(model)) throw new UsageError(`'${model}' is not a model id.`);
   // A key in the project's .env counts for --provider auto.
   loadEnv(import.meta.url);
   const chosen = model === undefined ? chooseProvider(providerFlag ?? 'auto') : undefined;
