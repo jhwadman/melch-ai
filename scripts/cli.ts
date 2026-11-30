@@ -27,6 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const SUBCOMMANDS: Record<string, { script: string; about: string }> = {
   connect: { script: '', about: 'install the skills, the melchizedek MCP server entry and the AGENTS.md block into this project' },
   init: { script: 'init', about: 'scaffold a project (melchizedek-init)' },
+  validate: { script: 'validate', about: 'check agent files without a key or a model call: validate [file|dir] [--json]' },
   run: { script: 'syndicate_chat', about: 'run an agent: run <agent> [--json] [--session <id>] -- "message" (melchizedek-chat)' },
   doctor: { script: 'doctor', about: 'report which agents your keys unlock (melchizedek-doctor)' },
   serve: { script: 'a2a_server', about: 'serve an agent over A2A (melchizedek-serve)' },

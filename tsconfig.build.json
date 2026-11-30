@@ -18,6 +18,7 @@
   "include": [
     "lib/**/*.ts",
     "scripts/cli.ts",
+    "scripts/validate.ts",
     "scripts/a2a_server.ts",
     "scripts/mcp_server.ts",
     "scripts/syndicate_chat.ts",
