@@ -13,7 +13,7 @@ import { providerForModel } from '../lib/models/providerMap.ts';
 
 const migrations = join(import.meta.dirname, '..', 'db', 'migrations');
 const priced = readdirSync(migrations).map((f) => readFileSync(join(migrations, f), 'utf-8')).join('\n');
-const hasRow = (id: string) => new RegExp(`'${id.replace(/\./g, '\\.')}'`).test(priced);
+const hasRow = (id: string) => priced.includes(`'${id}'`);
 const hosted = BASES.filter((b) => b !== 'ollama');
 const cells = hosted.flatMap((base) => TIERS.map((tier) => ({ base, tier, ...MODEL_TIERS[base][tier] })));
 
