@@ -1952,7 +1952,7 @@ current project (`--for claude,codex,cursor,opencode,gemini,agents,all`,
 `--global`, `--dir <path>`, `--only <names>`, `--force`, `--dry-run`;
 `npm run skills:install` in a clone). The installer (`lib/skills.ts`)
 copies only from the package's own `skills/` directory, follows no
-symlinks, and never overwrites a differing file without `--force`. The
+symlinks, never writes through one, and never overwrites a differing file without `--force`. The
 onboarding skills are short procedures written by hand that print their
 facts from `melchizedek-setup --level <id>`; every other SKILL.md body was
 written by the Scribe syndicate (`config/agents/examples/scribe.yaml`)

@@ -15,9 +15,9 @@
  * A SKILL.md's frontmatter is read by the skills harness's own parser
  * (lib/tools/skills/frontmatter.ts), the one an agent's `skills:` uses.
  */
-import { closeSync, constants as fsConstants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readSync, readdirSync, readFileSync, statSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, constants as fsConstants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { MAX_SKILL_MD_CHARS, parseSkillMd } from './tools/skills/frontmatter.ts';
@@ -154,6 +154,23 @@ function walk(dir: string, base: string = dir): string[] {
   return out.sort();
 }
 
+/** Whether `dst` is a symlink, or its nearest existing folder resolves outside `destination`. */
+function isLinkOrOutside(dst: string, destination: string): boolean {
+  try {
+    if (lstatSync(dst).isSymbolicLink()) return true;
+  } catch {
+    /* absent */
+  }
+  let dir = dirname(dst);
+  while (!existsSync(dir) && dirname(dir) !== dir) dir = dirname(dir);
+  if (!existsSync(destination)) return false;
+  const real = realpathSync(dir);
+  const root = realpathSync(destination);
+  // A folder above the destination exists before the destination does: only a folder at or below it is checked.
+  if (!resolve(dir).startsWith(resolve(destination))) return false;
+  return real !== root && !real.startsWith(root + sep);
+}
+
 /** Copy the suite into every destination. Returns one result per destination. */
 export function installSkills(opts: InstallOptions = {}): InstallResult[] {
   const source = opts.source ?? resolveSkillsSource();
@@ -176,6 +193,8 @@ export function installSkills(opts: InstallOptions = {}): InstallResult[] {
         if (!resolve(dst).startsWith(resolve(destSkillDir))) throw new Error(`refusing to write outside ${destSkillDir}: ${rel}`);
         const label = relative(destination, dst);
         const bytes = readFileSync(src);
+        // Never written through a link: a symlinked file, or a folder on the way that leads out of the destination.
+        if (isLinkOrOutside(dst, destination)) { result.skipped.push(label); continue; }
         if (existsSync(dst)) {
           if (statSync(dst).isFile() && readFileSync(dst).equals(bytes)) { result.unchanged.push(label); continue; }
           if (!opts.force) { result.skipped.push(label); continue; }

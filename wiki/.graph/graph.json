@@ -2628,7 +2628,7 @@
         "type": "runbook",
         "status": "stable",
         "trust": "unverified",
-        "words": 1056
+        "words": 1079
       }
     },
     {
@@ -7837,7 +7837,7 @@
       "label": "lib/skills.ts",
       "source": "lib/skills.ts",
       "attrs": {
-        "lines": 273
+        "lines": 292
       }
     },
     {

@@ -49,7 +49,7 @@ The skills CLI scans `skills/`, `.claude/skills/` and `.agents/skills/` alike. T
 
 This repository commits its own `.agents/skills/` copy of the five onboarding skills (written by the installer) and a root `AGENTS.md` for contributors that points at `CLAUDE.md`, `.claude/skills/` and the onboarding skills and carries the installer's block; `tests/onboarding.test.ts` holds the copy byte-equal to `skills/` and installs the onboarding skills into every target, project and global ([ADR 0123](/decisions/0123-onboarding-levels-from-one-generator.md)).
 
-The installer copies only from the package's own `skills/` directory (found by walking up from the module, so it works from source and from `dist/`), follows no symlinks, refuses to write outside a skill's own destination directory, and leaves a file that exists with different content alone unless `--force` is given. `tests/skills.test.ts` covers it offline.
+The installer copies only from the package's own `skills/` directory (found by walking up from the module, so it works from source and from `dist/`), follows no symlinks, never writes through one (a symlinked file, or a folder on the way that resolves outside the destination, is skipped even under `--force`), refuses to write outside a skill's own destination directory, and leaves a file that exists with different content alone unless `--force` is given. `tests/skills.test.ts` covers it offline.
 
 ## How the prose is made
 

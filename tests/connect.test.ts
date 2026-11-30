@@ -218,3 +218,25 @@ test('a config that is a symlink is not written through', () => {
     rmSync(outside, { recursive: true, force: true });
   }
 });
+
+test('a skill file or folder that is a symlink is not written through, even under force', () => {
+  const dir = project();
+  const outside = mkdtempSync(join(tmpdir(), 'melch-connect-out-'));
+  try {
+    mkdirSync(join(dir, '.claude/skills'), { recursive: true });
+    writeFileSync(join(outside, 'SKILL.md'), 'mine');
+    mkdirSync(join(dir, '.claude/skills/melchizedek'));
+    symlinkSync(join(outside, 'SKILL.md'), join(dir, '.claude/skills/melchizedek/SKILL.md'));
+    mkdirSync(join(outside, 'author'));
+    mkdirSync(join(dir, '.agents/skills'), { recursive: true });
+    symlinkSync(join(outside, 'author'), join(dir, '.agents/skills/melchizedek-author'));
+    const r = connect({ projectRoot: dir, mcp: false, agentsMd: false, force: true });
+    assert.ok(r.skipped.some((s) => s.path === '.claude/skills/melchizedek/SKILL.md'), JSON.stringify(r.skipped));
+    assert.ok(r.skipped.some((s) => s.path.startsWith('.agents/skills/melchizedek-author/')), JSON.stringify(r.skipped));
+    assert.equal(readFileSync(join(outside, 'SKILL.md'), 'utf-8'), 'mine');
+    assert.deepEqual(readdirSync(join(outside, 'author')), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(outside, { recursive: true, force: true });
+  }
+});
