@@ -1583,9 +1583,22 @@ keeps sessions, memory, turn locks, the audit trail and tool credentials in
 Postgres; without it they live in process memory. The OAuth consent callback
 is mounted on `--http` when `OAUTH_REDIRECT_URI` is set; stdio serves none.
 
-In your own process: `createMcpServer({ syndicates, ... })` from
-`melchizedek-agents/mcp`, then `serveMcpStdio(mcp)` or
-`mcpHttpApp(mcp, { secret })`.
+**Authoring tools.** Over stdio, and over `--http` with `--authoring`, the
+server also serves two tools over the agents directory's files:
+`melch_validate { file }` checks one file as `melchizedek-agents validate`
+does and returns `{ file, ok, problems, warnings }`, and `melch_describe
+{ name }` returns what an application needs to call that agent, `{ name,
+description, agents: [{ name, model, tools }], env, output_schema? }`
+(`env` holds variable names, never values). `file` and `name` resolve inside
+the agents directory, symlinks included, or are refused. An agent file whose
+tool name would be `melch_validate`, `melch_describe` or `melch_resume` is
+skipped with a line on stderr. With no agent files, or none that loads, the
+server starts with no agent tools, so an MCP config written before the first
+agent file still connects.
+
+In your own process: `createMcpServer({ syndicates, authoring?, agentsDir?, ... })`
+from `melchizedek-agents/mcp`, then `serveMcpStdio(mcp)` or
+`mcpHttpApp(mcp, { secret })`. `authoring` is off unless set.
 
 ### Plan-dispatch routing (`dispatch:`) — the second orchestration method
 
@@ -1872,6 +1885,57 @@ subclass), and register it behind a model-id prefix.
 **Point an agent at an MCP server**: set `mcp_server_url:` on a
 subagent. `scripts/demo_mcp_server.ts` is a complete server to copy —
 tool definitions, SSE wiring, and persistent state in ~250 lines.
+
+**Use the package from a coding agent, from one command**:
+`npx melchizedek-agents <subcommand>` is the entry named for the package,
+so `npx` needs no `-p`. It runs the other bins' scripts in-process: `init`,
+`doctor`, `serve`, `mcp`, `skills`, `db`, `registry` and `setup` take the
+same flags as `melchizedek-<name>` (`serve` is `melchizedek-serve`, `mcp`
+is `melchizedek-mcp`, `skills` is `melchizedek-skills`); `--help` lists
+them, and an unknown subcommand exits 2.
+
+- `connect` writes, inside the current folder only: the agent skills into
+  `.claude/skills/` and `.agents/skills/` (as `skills install` does), a
+  `melchizedek` MCP server entry launched as `npx -y -p melchizedek-agents
+  melchizedek-mcp` in each chosen agent's project config, and the
+  `AGENTS.md` block. `--for <list>` picks whose config: `claude`
+  (`.mcp.json`), `codex` (`.codex/config.toml`), `antigravity`
+  (`.agents/mcp_config.json`), `opencode` (`opencode.json`, under
+  `mcp.servers`), `cursor` (`.cursor/mcp.json`), `gemini`
+  (`.gemini/settings.json`); the default is the first four. A JSON config
+  is merged and its other servers kept; an identical `melchizedek` entry
+  is `unchanged`, a different one is skipped unless `--force`, and a file
+  that does not parse is left alone and reported. The Codex file is edited
+  as text: the `[mcp_servers.melchizedek]` block is appended unless a line
+  with that header is already there, in which case the file is skipped.
+  Nothing is written through a symlink. `--no-mcp`, `--no-agents-md`,
+  `--dry-run` (prints `would write <path>`). Each path is printed as
+  `wrote`, `unchanged` or `skipped <path>: <reason>`, then the sentence to
+  say to the agent; it exits 1 only when nothing could be written.
+- `run <agent> [flags] -- "message"` is `melchizedek-chat --syndicate
+  <agent>`. With a message the chat runs one turn; `--json` prints one
+  object on stdout and nothing else, `{ status, text, session_id,
+  approval?, input?, consent?, error?: { code, message }, usage? }`, each
+  field as `runSyndicateTurn` returns it. A failure before any turn prints
+  `{ status: "failed", error }` with the code `MISSING_KEY`, `NOT_FOUND`,
+  `INVALID_CONFIG`, `LOAD_FAILED` or `STARTUP_FAILED`. Exit codes: 0
+  `completed`; 2 a usage error (an unknown `--flag` before a bare `--`,
+  `--json` without a message) or `input-required` (an approval, a question
+  or an authorization waits); 1 anything else. `--session <id>` continues a
+  stored session and needs Supabase sessions (`SUPABASE_URL` and
+  `SUPABASE_SERVICE_ROLE_KEY`, and `memory_system` `session-only` or
+  `long-term`); on in-memory sessions it exits 2. `melchizedek-chat
+  --help` lists the flags.
+- `validate [file|dir] [--json]` checks agent files the way the loader
+  will: the YAML, the syndicate schema and every nested `yaml_reference`,
+  with no environment and no model call. The default is the agents
+  folder's root files; a file outside the agents folder resolves its
+  references beside itself. Each problem is printed as the validator words
+  it, `path — message`, and any problem exits 1. `--json` prints `{ files:
+  [{ file, ok, problems }] }`. Two things that load but run only on the
+  machine that wrote them are warnings that never fail a file (on stderr
+  under `--json`): an MCP server url on `127.0.0.1:7318`, and an absolute
+  `skills.dir`.
 
 **Teach your coding agent the framework**: `skills/` holds eleven Agent
 Skills (the open SKILL.md standard — a directory per skill, `name` and

@@ -1,7 +1,7 @@
 ---
 type: protocol
 title: MCP server (melchizedek-mcp)
-description: Syndicates served as MCP tools to Claude Code, Codex and any MCP client — one tool per syndicate, melch_resume for pauses, stdio and Streamable HTTP, every call one task through the A2A executor.
+description: Syndicates served as MCP tools to Claude Code, Codex and any MCP client — one tool per syndicate, melch_resume for pauses, melch_validate and melch_describe for authoring, stdio and Streamable HTTP, every call one task through the A2A executor.
 tags:
   - mcp
   - protocols
@@ -12,6 +12,7 @@ sources:
   - resource: lib/mcp/server.ts
   - resource: scripts/mcp_server.ts
   - resource: lib/a2a/executor.ts
+  - resource: lib/authoring.ts
   - resource: tests/mcpServer.test.ts
 ---
 
@@ -22,9 +23,15 @@ sources:
 ## The tools
 
 - **One per syndicate.** The name is the file id with anything outside `[A-Za-z0-9_-]` turned to `_` (`research_desk.yaml` is `research_desk`); the description is the orchestrator's `description` (else "Ask the <syndicate_name> syndicate."), cut at 1,000 characters, followed by how sessions and pauses work. Input: `{ message, session_id? }`. A message is at most 100,000 characters; a `session_id` matches `[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}`.
-- **`melch_resume { session_id, approve?, answer? }`** answers a paused turn. The name is reserved: a syndicate file of that name is refused at startup, as are two files that would share a tool name.
+- **`melch_resume { session_id, approve?, answer? }`** answers a paused turn.
+- **The authoring tools**, with `createMcpServer({ authoring: true, agentsDir })`; the bin turns them on over stdio always and over HTTP with `--authoring` ([ADR 0169](/decisions/0169-one-entry-bin-dispatches-by-import.md)). Both read the files of `agentsDir` through `lib/authoring.ts`, the code behind `melchizedek-agents validate` ([the entry command](/operations/entry-command.md)), with no key and no model call:
+  - **`melch_validate { file }`**: a parse, `validateSyndicateConfig` and every nested `yaml_reference`, returned as `structuredContent { file, ok, problems, warnings }` with each problem as the validator words it (`path — message`) and the two portability warnings (an MCP url on `127.0.0.1:7318`, an absolute `skills.dir`), which never set `ok` false.
+  - **`melch_describe { name }`**: `{ name, description, agents: [{ name, model, tools }], env, output_schema? }` for `<name>.yaml`, with nested syndicates' agents named `parent › child`, a remote A2A subagent with model `null`, and `env` the sorted variable names its models' providers, its static credentials and its OAuth grants read, never a value.
+  - `file` and `name` must be a `.yaml`/`.yml` file inside `agentsDir`, checked on the resolved path and on the real path, so `..`, an absolute path elsewhere and a symlink out are refused (`isError`).
 
-Which syndicates load: `--syndicate <id>` (repeatable, positional ids too; a named id also finds the shipped `examples/` and `templates/`), else every YAML at the agents directory's root (`--agents-dir`, `MELCHIZEDEK_AGENTS_DIR`, a [project manifest](/operations/projects.md)'s `agents`, `<cwd>/config/agents`). A file the operator's OAuth or credential host allowlist refuses ([ADR 0114](/decisions/0114-oauth-tokens-go-only-to-hosts-the-operator-binds.md), [ADR 0122](/decisions/0122-static-credentials-go-only-to-hosts-the-operator-binds.md)) is refused here as on the A2A server: fatal when named, skipped with a warning when discovered.
+The server's own names (`melch_resume`, `melch_validate`, `melch_describe`, `RESERVED_TOOL_NAMES`) are reserved: `createMcpServer` refuses a syndicate with one of them (the authoring two only while authoring is on), and the bin skips such a file with a line on stderr before loading it. Two files that would share a tool name are refused.
+
+Which syndicates load: `--syndicate <id>` (repeatable, positional ids too; a named id also finds the shipped `examples/` and `templates/`), else every YAML at the agents directory's root (`--agents-dir`, `MELCHIZEDEK_AGENTS_DIR`, a [project manifest](/operations/projects.md)'s `agents`, `<cwd>/config/agents`). A file the operator's OAuth or credential host allowlist refuses ([ADR 0114](/decisions/0114-oauth-tokens-go-only-to-hosts-the-operator-binds.md), [ADR 0122](/decisions/0122-static-credentials-go-only-to-hosts-the-operator-binds.md)) is refused here as on the A2A server: fatal when named, skipped with a warning when discovered. With no agent file at the root, a missing folder, or every file skipped, the server starts with no agent tools (and, over stdio, the authoring tools), so an MCP entry written by `connect` before the first agent file still connects; a client picks up new files when it restarts the server.
 
 ## Results and sessions
 
@@ -59,4 +66,4 @@ Besides the transport variables above, the bin reads what `melchizedek-serve` re
 
 ## Client setup
 
-Claude Code: `claude mcp add melch -- npx melchizedek-mcp --syndicate <id>` from the project directory (or `npx -y -p melchizedek-agents melchizedek-mcp` where the package is not installed); `claude mcp add --transport http melch <url>/mcp --header "Authorization: Bearer …"` for a remote server. Codex: an `[mcp_servers.melch]` table in `~/.codex/config.toml` with `command`, `args`, `cwd` and a `tool_timeout_sec` long enough for a turn, or `url` and `bearer_token_env_var`. The exact snippets are in `DOCUMENTATION.md` (MCP server mode) and the `melchizedek-onboard` skill.
+`npx melchizedek-agents connect` writes a `melchizedek` entry, `npx -y -p melchizedek-agents melchizedek-mcp` run from the project, into each chosen agent's project config ([the entry command](/operations/entry-command.md)). By hand, Claude Code: `claude mcp add melch -- npx melchizedek-mcp --syndicate <id>` from the project directory (or `npx -y -p melchizedek-agents melchizedek-mcp` where the package is not installed); `claude mcp add --transport http melch <url>/mcp --header "Authorization: Bearer …"` for a remote server. Codex: an `[mcp_servers.melch]` table in `~/.codex/config.toml` with `command`, `args`, `cwd` and a `tool_timeout_sec` long enough for a turn, or `url` and `bearer_token_env_var`. The exact snippets are in `DOCUMENTATION.md` (MCP server mode) and the `melchizedek-onboard` skill.
