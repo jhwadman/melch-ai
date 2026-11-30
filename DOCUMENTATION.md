@@ -628,6 +628,24 @@ starter-pack file opens with a `# tier:` header (`keyless`, one provider
 such as `gemini`, or `multi-provider`) the doctor checks against the
 models. `GOOGLE_GENAI_API_KEY` alone runs fourteen of the nineteen examples.
 
+**Start on the key you have: `npx melchizedek-init`.** It copies a
+shipped template (`--template <name>`, `--list` for the names) into
+`config/agents/` and runs it on a provider you can call. It loads `.env`
+first, so a key in your project's `.env` counts. `--provider auto`, the
+default, picks the first of gemini, anthropic, openai, xai, moonshot,
+deepseek whose own key variable is set; `MODEL_GATEWAY_API_KEY` with no
+provider key counts as gemini; with neither, the file is kept as shipped.
+`--provider <name>` names it instead, and `--provider ollama` keeps the
+file as shipped; Ollama and TypeSafe are never picked by `auto`. The copy
+and each file it nests move by tier: each Gemini model, and a local
+`ollama/…` model read as the light tier, becomes that provider's light,
+standard or strong id, with the settings and Gemini-only tools the new
+model cannot use taken out (`melchizedek-agents/modelTiers` and
+`melchizedek-agents/modelBase` export the table and the rebasing). Models
+of other providers stay. `--model <id>` sets every agent to one id instead;
+`--provider` with `--model` exits 2. `init` prints which provider it chose
+and the variable that decided it, never its value.
+
 **Not sure where to start? `npx melchizedek-setup`** (`npm run setup` in a
 clone) opens a menu of authentication levels: no key (Ollama), one
 provider's key, several, a gateway key, Vertex AI / Bedrock / Azure,
