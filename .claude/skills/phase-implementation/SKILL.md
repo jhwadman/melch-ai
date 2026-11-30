@@ -1,6 +1,8 @@
 ---
 name: phase-implementation
 description: Running multi-session or multi-phase work on melch-ai — drafting the plan in plans/ in the repo's shape, stopping at the owner's three gates (plan, merge, release), splitting a phase into sessions with disjoint file ownership, the session brief, and the lead verifying each piece against acceptance checks instead of the session's report. Use when a request spans more than one session or subsystem, implements a plan in plans/, carries an open item from an ADR, or says "plan this", "implement phase", "roadmap", "epic", "split this up", "use subagents", "parallel sessions", "cut a release". Not for a single-file change or a one-session fix (do it directly, then commit-review), and not for recording one decision (use sync-wiki's ADR shape).
+metadata:
+  internal: true
 ---
 
 # Phase implementation — plan, gate, split, verify

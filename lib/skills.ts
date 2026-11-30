@@ -3,7 +3,7 @@
  *
  * WHY: the framework ships a suite of Agent Skills (skills/<name>/SKILL.md,
  * the open SKILL.md standard) that teach a coding agent — Claude Code, Codex,
- * Cursor, OpenCode, Gemini CLI — where the syndicates are and how to run,
+ * Antigravity, Cursor, OpenCode, Gemini CLI — where the syndicates are and how to run,
  * author, serve and remember with them. Each platform reads skills from its
  * own directory; this module knows those directories and copies the suite
  * into them. `scripts/skills_install.ts` (the `melchizedek-skills` bin) is
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 import { MAX_SKILL_MD_CHARS, parseSkillMd } from './tools/skills/frontmatter.ts';
 
-export type SkillTarget = 'claude' | 'agents' | 'codex' | 'cursor' | 'opencode' | 'gemini';
+export type SkillTarget = 'claude' | 'agents' | 'codex' | 'antigravity' | 'cursor' | 'opencode' | 'gemini';
 
 export interface TargetPaths {
   /** Relative to the project root (the directory the agent is opened in). */
@@ -35,13 +35,14 @@ export interface TargetPaths {
 
 /**
  * Where each coding agent discovers skills. `.agents/skills/` is the shared
- * location Codex, Cursor, OpenCode and Gemini CLI all read, so the default
+ * location Codex, Antigravity, Cursor, OpenCode and Gemini CLI all read, so the default
  * install writes `claude` + `agents` and reaches every listed agent.
  */
 export const SKILL_TARGETS: Record<SkillTarget, TargetPaths> = {
   claude: { project: '.claude/skills', global: '.claude/skills', readBy: 'Claude Code (also read by OpenCode)' },
-  agents: { project: '.agents/skills', global: '.agents/skills', readBy: 'Codex, Cursor, OpenCode, Gemini CLI' },
-  codex: { project: '.agents/skills', global: '.codex/skills', readBy: 'Codex' },
+  agents: { project: '.agents/skills', global: '.agents/skills', readBy: 'Codex, Antigravity, Cursor, OpenCode, Gemini CLI' },
+  codex: { project: '.agents/skills', global: '.agents/skills', readBy: 'Codex' },
+  antigravity: { project: '.agents/skills', global: '.gemini/config/skills', readBy: 'Antigravity' },
   cursor: { project: '.cursor/skills', global: '.cursor/skills', readBy: 'Cursor' },
   opencode: { project: '.opencode/skills', global: '.config/opencode/skills', readBy: 'OpenCode' },
   gemini: { project: '.gemini/skills', global: '.gemini/skills', readBy: 'Gemini CLI' },

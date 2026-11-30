@@ -1,6 +1,8 @@
 ---
 name: tool-contract
 description: How a tool is written, validated and exposed — one defineTool contract, the zod schema as the single source of truth, readable errors, and exposure as a deliberate act. Use when adding or changing a tool, its schema, or who can reach it.
+metadata:
+  internal: true
 ---
 
 # The tool contract

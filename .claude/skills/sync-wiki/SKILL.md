@@ -1,6 +1,8 @@
 ---
 name: sync-wiki
 description: Bring the knowledge bundle up to date after a change works — every touched subsystem's doc in the present tense, the derived layers rebuilt, judgments asserted, and an ADR for any real choice. Use after every change, before security-final-check.
+metadata:
+  internal: true
 ---
 
 # Sync the wiki

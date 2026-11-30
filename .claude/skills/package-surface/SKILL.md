@@ -1,6 +1,8 @@
 ---
 name: package-surface
 description: The published npm surface of melchizedek-agents — the exports map, the barrel, the dependencies, versioning and publishing. Use whenever a change alters what consumers can import, before bumping a version, and before any npm publish.
+metadata:
+  internal: true
 ---
 
 # The package surface
