@@ -41,10 +41,17 @@ test('destinationsFor: defaults, all targets deduplicated, global vs project, ex
   // codex and agents share .agents/skills at project level → one entry
   assert.strictEqual(new Set(all).size, all.length);
   assert.ok(all.includes('/proj/.cursor/skills') && all.includes('/proj/.opencode/skills') && all.includes('/proj/.gemini/skills'));
-  assert.deepStrictEqual(destinationsFor({ global: true, home, targets: ['codex', 'opencode'] }), [
-    '/home/u/.codex/skills',
+  // codex, agents and antigravity all read .agents/skills in the project → one entry
+  assert.deepStrictEqual(destinationsFor({ projectRoot: root, targets: ['codex', 'antigravity', 'agents'] }), ['/proj/.agents/skills']);
+  // Codex's home location is ~/.agents/skills (shared with `agents`); Antigravity's is ~/.gemini/config/skills.
+  assert.deepStrictEqual(destinationsFor({ global: true, home, targets: ['codex', 'antigravity', 'opencode'] }), [
+    '/home/u/.agents/skills',
+    '/home/u/.gemini/config/skills',
     '/home/u/.config/opencode/skills',
   ]);
+  assert.deepStrictEqual(destinationsFor({ global: true, home, targets: ['codex', 'agents'] }), ['/home/u/.agents/skills']);
+  assert.match(SKILL_TARGETS.agents.readBy, /Antigravity/);
+  assert.match(SKILL_TARGETS.antigravity.readBy, /Antigravity/);
   assert.deepStrictEqual(destinationsFor({ dir: '/elsewhere', targets: ['cursor'] }), ['/elsewhere']);
   assert.throws(() => destinationsFor({ targets: ['vim' as any] }), /unknown target/);
 });

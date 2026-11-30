@@ -32,14 +32,14 @@ npm install melchizedek-agents
 npx melchizedek-skills install
 ```
 
-Between them, `.claude/skills/` and `.agents/skills/` reach Claude Code, Codex, Cursor, OpenCode, and Gemini CLI. In a clone of the repository, run the install script (flags after `--`):
+Between them, `.claude/skills/` and `.agents/skills/` reach Claude Code, Codex, Antigravity, Cursor, OpenCode, and Gemini CLI. In a clone of the repository, run the install script (flags after `--`):
 
 ```bash
 npm run skills:install -- --for all
 ```
 
 The command accepts these flags:
-- `--for <targets>` picks platforms from `claude, agents, codex, cursor, opencode, gemini, all`.
+- `--for <targets>` picks platforms from `claude, agents, codex, antigravity, cursor, opencode, gemini, all`.
 - `--global` writes the home-directory locations instead.
 - `--dir <path>` writes one explicit directory.
 - `--only <names>` installs a subset.
@@ -71,7 +71,8 @@ Install by hand by copying any `skills/<name>/` directory into a target location
 | Agent | Project location | Global location |
 |---|---|---|
 | Claude Code | `.claude/skills/` | `~/.claude/skills/` |
-| Codex | `.agents/skills/` | `~/.codex/skills/` (also `~/.agents/skills/`) |
+| Codex | `.agents/skills/` | `~/.agents/skills/` |
+| Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` |
 | Cursor | `.cursor/skills/` or `.agents/skills/` | `~/.cursor/skills/` or `~/.agents/skills/` |
 | OpenCode | `.opencode/skills/`, `.claude/skills/` or `.agents/skills/` | `~/.config/opencode/skills/`, `~/.claude/skills/` or `~/.agents/skills/` |
 | Gemini CLI | `.gemini/skills/` or `.agents/skills/` | `~/.gemini/skills/` or `~/.agents/skills/` |

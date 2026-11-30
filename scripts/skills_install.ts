@@ -4,13 +4,14 @@
  *
  * Installs the framework's Agent Skills suite (skills/<name>/SKILL.md) into
  * the directories coding agents read skills from, so Claude Code, Codex,
- * Cursor, OpenCode or Gemini CLI can find the syndicates and know how to run,
+ * Antigravity, Cursor, OpenCode or Gemini CLI can find the syndicates and know how to run,
  * author, serve and remember with them.
  *
  *   melchizedek-skills list                 # the skills in the suite
  *   melchizedek-skills paths                # where each target reads skills
  *   melchizedek-skills install              # → .claude/skills + .agents/skills in this project
  *   melchizedek-skills install --for cursor,opencode
+ *   melchizedek-skills install --for antigravity --global   # → ~/.gemini/config/skills
  *   melchizedek-skills install --for all --global
  *   melchizedek-skills install --dir ./some/skills/dir
  *   melchizedek-skills install --only melchizedek,melchizedek-scribe
@@ -36,6 +37,7 @@ import {
 } from '../lib/skills.ts';
 
 const USAGE = `melchizedek-skills — install the Melchizedek agent-skills suite into your coding agent
+(Claude Code, Codex, Antigravity, Cursor, OpenCode, Gemini CLI)
 
   melchizedek-skills list
   melchizedek-skills paths
