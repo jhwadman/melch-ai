@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "melchizedek": {
+      "command": "npx",
+      "args": ["-y", "-p", "melchizedek-agents", "melchizedek-mcp"]
+    }
+  }
+}

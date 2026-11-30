@@ -1,0 +1,12 @@
+{
+  "name": "melchizedek",
+  "owner": { "name": "jhwadman" },
+  "description": "The melchizedek-agents plugin: its Agent Skills and its MCP server.",
+  "plugins": [
+    {
+      "name": "melchizedek",
+      "source": "./",
+      "description": "Agents defined in YAML: eleven Agent Skills that teach a coding agent to onboard, run, author, serve and remember with Melchizedek syndicates, and the melchizedek MCP server, one tool per agent file."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "melchizedek",
+  "description": "Agents defined in YAML: eleven Agent Skills that teach a coding agent to onboard, run, author, serve and remember with Melchizedek syndicates, and the melchizedek MCP server, one tool per agent file.",
+  "author": { "name": "jhwadman" },
+  "homepage": "https://github.com/jhwadman/melch-ai#readme",
+  "repository": "https://github.com/jhwadman/melch-ai",
+  "license": "MIT",
+  "skills": "./skills",
+  "mcpServers": {
+    "melchizedek": {
+      "command": "npx",
+      "args": ["-y", "-p", "melchizedek-agents", "melchizedek-mcp"]
+    }
+  }
+}
