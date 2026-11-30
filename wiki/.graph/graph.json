@@ -2,28 +2,28 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-11-22"
+    "at": "2026-11-30"
   },
   "stats": {
-    "nodes": 1128,
-    "edges": 4537,
+    "nodes": 1136,
+    "edges": 4558,
     "byKind": {
-      "doc": 238,
+      "doc": 240,
       "provider": 8,
       "env": 120,
       "model": 13,
       "tool": 35,
-      "file": 265,
+      "file": 269,
       "syndicate": 37,
       "agent": 99,
       "mcp-server": 5,
       "table": 20,
-      "module": 222,
+      "module": 224,
       "script": 53,
       "external": 13
     },
     "byRelation": {
-      "links_to": 917,
+      "links_to": 920,
       "requires_env": 187,
       "routes_to": 13,
       "defined_in": 84,
@@ -33,10 +33,10 @@
       "uses_tool": 59,
       "connects_mcp": 6,
       "delegates_to": 1,
-      "imports": 1042,
+      "imports": 1050,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1375,
+      "derives_from": 1385,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4053,
+      "extracted": 4074,
       "inferred": 484
     },
     "isolated": 5
@@ -2416,6 +2416,18 @@
       }
     },
     {
+      "id": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "kind": "doc",
+      "label": "ADR 0165: melchizedek-init rebases the copy onto the provider whose key is set",
+      "source": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 184
+      }
+    },
+    {
       "id": "/memory/architecture.md",
       "kind": "doc",
       "label": "Memory architecture",
@@ -2572,6 +2584,18 @@
       }
     },
     {
+      "id": "/models/model-tiers.md",
+      "kind": "doc",
+      "label": "Model tiers and rebasing a file",
+      "source": "/models/model-tiers.md",
+      "attrs": {
+        "type": "model-provider",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 794
+      }
+    },
+    {
       "id": "/models/provider-routing.md",
       "kind": "doc",
       "label": "Provider routing",
@@ -2580,7 +2604,7 @@
         "type": "model-provider",
         "status": "stable",
         "trust": "unverified",
-        "words": 6616
+        "words": 6635
       }
     },
     {
@@ -5928,6 +5952,12 @@
       "source": "tests/importGraph.test.ts"
     },
     {
+      "id": "file:tests/init.test.ts",
+      "kind": "file",
+      "label": "init.test.ts",
+      "source": "tests/init.test.ts"
+    },
+    {
       "id": "file:tests/jev.test.ts",
       "kind": "file",
       "label": "jev.test.ts",
@@ -6006,6 +6036,18 @@
       "source": "tests/metadata.test.ts"
     },
     {
+      "id": "file:tests/modelBase.test.ts",
+      "kind": "file",
+      "label": "modelBase.test.ts",
+      "source": "tests/modelBase.test.ts"
+    },
+    {
+      "id": "file:tests/modelBaseResolve.test.ts",
+      "kind": "file",
+      "label": "modelBaseResolve.test.ts",
+      "source": "tests/modelBaseResolve.test.ts"
+    },
+    {
       "id": "file:tests/modelContract.test.ts",
       "kind": "file",
       "label": "modelContract.test.ts",
@@ -6024,6 +6066,12 @@
       "label": "models.test.ts",
       "source": "tests/models.test.ts",
       "attrs": {}
+    },
+    {
+      "id": "file:tests/modelTiers.test.ts",
+      "kind": "file",
+      "label": "modelTiers.test.ts",
+      "source": "tests/modelTiers.test.ts"
     },
     {
       "id": "file:tests/nativeApprovals.test.ts",
@@ -6974,6 +7022,15 @@
       }
     },
     {
+      "id": "module:lib/modelBase.ts",
+      "kind": "module",
+      "label": "lib/modelBase.ts",
+      "source": "lib/modelBase.ts",
+      "attrs": {
+        "lines": 449
+      }
+    },
+    {
       "id": "module:lib/models/adapterResolver.ts",
       "kind": "module",
       "label": "lib/models/adapterResolver.ts",
@@ -7259,6 +7316,15 @@
       "source": "lib/models/urls.ts",
       "attrs": {
         "lines": 17
+      }
+    },
+    {
+      "id": "module:lib/modelTiers.ts",
+      "kind": "module",
+      "label": "lib/modelTiers.ts",
+      "source": "lib/modelTiers.ts",
+      "attrs": {
+        "lines": 101
       }
     },
     {
@@ -8518,7 +8584,7 @@
       "label": "scripts/init.ts",
       "source": "scripts/init.ts",
       "attrs": {
-        "lines": 174
+        "lines": 370
       }
     },
     {
@@ -19900,6 +19966,34 @@
       "evidence": "/decisions/0164-registered-tools-are-described-by-their-shape.md:25"
     },
     {
+      "from": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "to": "module:lib/modelBase.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md frontmatter"
+    },
+    {
+      "from": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "to": "module:lib/modelTiers.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md frontmatter"
+    },
+    {
+      "from": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "to": "module:scripts/init.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md frontmatter"
+    },
+    {
+      "from": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "to": "/models/model-tiers.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md:27"
+    },
+    {
       "from": "/memory/architecture.md",
       "to": "file:lib/memory/README.md",
       "rel": "derives_from",
@@ -21776,6 +21870,62 @@
       "evidence": "/models/model-contract.md:83"
     },
     {
+      "from": "/models/model-tiers.md",
+      "to": "file:tests/init.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md frontmatter"
+    },
+    {
+      "from": "/models/model-tiers.md",
+      "to": "file:tests/modelBase.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md frontmatter"
+    },
+    {
+      "from": "/models/model-tiers.md",
+      "to": "file:tests/modelBaseResolve.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md frontmatter"
+    },
+    {
+      "from": "/models/model-tiers.md",
+      "to": "file:tests/modelTiers.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md frontmatter"
+    },
+    {
+      "from": "/models/model-tiers.md",
+      "to": "module:lib/modelBase.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md frontmatter"
+    },
+    {
+      "from": "/models/model-tiers.md",
+      "to": "module:lib/modelTiers.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md frontmatter"
+    },
+    {
+      "from": "/models/model-tiers.md",
+      "to": "module:scripts/init.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md frontmatter"
+    },
+    {
+      "from": "/models/model-tiers.md",
+      "to": "/models/provider-routing.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md:32"
+    },
+    {
       "from": "/models/provider-routing.md",
       "to": "module:lib/models/capabilities.ts",
       "rel": "derives_from",
@@ -21822,7 +21972,7 @@
       "to": "/decisions/0044-fallback-model-and-circuit-breaker.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/provider-routing.md:172"
+      "evidence": "/models/provider-routing.md:174"
     },
     {
       "from": "/models/provider-routing.md",
@@ -21836,7 +21986,7 @@
       "to": "/decisions/0046-provider-reasoning-state-on-the-part.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/provider-routing.md:152"
+      "evidence": "/models/provider-routing.md:154"
     },
     {
       "from": "/models/provider-routing.md",
@@ -21857,14 +22007,14 @@
       "to": "/decisions/0050-responses-reasoning-replay-without-storage.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/provider-routing.md:168"
+      "evidence": "/models/provider-routing.md:170"
     },
     {
       "from": "/models/provider-routing.md",
       "to": "/decisions/0053-adapter-caller-charges-and-traces.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/provider-routing.md:193"
+      "evidence": "/models/provider-routing.md:195"
     },
     {
       "from": "/models/provider-routing.md",
@@ -21878,14 +22028,14 @@
       "to": "/decisions/0068-model-entry-without-adk.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/provider-routing.md:199"
+      "evidence": "/models/provider-routing.md:201"
     },
     {
       "from": "/models/provider-routing.md",
       "to": "/decisions/0100-gemini-row-asserted-on-the-engine-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/provider-routing.md:192"
+      "evidence": "/models/provider-routing.md:194"
     },
     {
       "from": "/models/provider-routing.md",
@@ -22004,7 +22154,7 @@
       "to": "/models/gemini-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/provider-routing.md:148"
+      "evidence": "/models/provider-routing.md:150"
     },
     {
       "from": "/models/provider-routing.md",
@@ -22022,10 +22172,17 @@
     },
     {
       "from": "/models/provider-routing.md",
+      "to": "/models/model-tiers.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/provider-routing.md:66"
+    },
+    {
+      "from": "/models/provider-routing.md",
       "to": "/models/responses-adapters.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/provider-routing.md:168"
+      "evidence": "/models/provider-routing.md:170"
     },
     {
       "from": "/models/provider-routing.md",
@@ -22067,7 +22224,7 @@
       "to": "/tools/tool-contracts.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/provider-routing.md:66"
+      "evidence": "/models/provider-routing.md:68"
     },
     {
       "from": "/models/responses-adapters.md",
@@ -29651,6 +29808,13 @@
       "evidence": "lib/model.ts"
     },
     {
+      "from": "module:lib/modelBase.ts",
+      "to": "module:lib/modelTiers.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/modelBase.ts"
+    },
+    {
       "from": "module:lib/models/adapterResolver.ts",
       "to": "module:lib/chatgpt/adapter.ts",
       "rel": "imports",
@@ -30720,6 +30884,13 @@
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/models/schemaNormalize.ts"
+    },
+    {
+      "from": "module:lib/modelTiers.ts",
+      "to": "module:lib/models/providerMap.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/modelTiers.ts"
     },
     {
       "from": "module:lib/observability/embeddings.ts",
@@ -35525,7 +35696,49 @@
     },
     {
       "from": "module:scripts/init.ts",
+      "to": "module:lib/loadEnv.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/init.ts"
+    },
+    {
+      "from": "module:scripts/init.ts",
       "to": "module:lib/memory/namespace.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/init.ts"
+    },
+    {
+      "from": "module:scripts/init.ts",
+      "to": "module:lib/modelBase.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/init.ts"
+    },
+    {
+      "from": "module:scripts/init.ts",
+      "to": "module:lib/models/credentialSource.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/init.ts"
+    },
+    {
+      "from": "module:scripts/init.ts",
+      "to": "module:lib/models/gateway.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/init.ts"
+    },
+    {
+      "from": "module:scripts/init.ts",
+      "to": "module:lib/models/providerMap.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/init.ts"
+    },
+    {
+      "from": "module:scripts/init.ts",
+      "to": "module:lib/modelTiers.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "scripts/init.ts"
