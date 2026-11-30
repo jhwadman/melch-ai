@@ -161,7 +161,7 @@ test('--dry-run prints would write, writes nothing and exits 0', () => {
     const r = run(['--dry-run'], dir);
     assert.equal(r.code, 0, r.out);
     for (const p of ['.claude/skills/', '.agents/skills/', '.mcp.json', '.codex/config.toml', '.agents/mcp_config.json', 'opencode.json', 'AGENTS.md']) {
-      assert.match(r.out, new RegExp(`^would write ${p.replace(/\./g, '\\.')}$`, 'm'));
+      assert.ok(r.out.split('\n').includes(`would write ${p}`), r.out);
     }
     assert.deepEqual(readdirSync(dir), []);
   } finally {

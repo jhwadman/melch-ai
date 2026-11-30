@@ -90,15 +90,6 @@ function insideProject(root: string, file: string): void {
   if (real !== realRoot && !real.startsWith(realRoot + sep)) throw new Skip('its folder resolves outside the project');
 }
 
-/** The file's text, or undefined when absent. A symlink is never read or written through. */
-function readText(root: string, file: string): string | undefined {
-  insideProject(root, file);
-  if (!existsSync(file) && !isLink(file)) return undefined;
-  if (isLink(file)) throw new Skip('is a symlink; not written through');
-  if (!lstatSync(file).isFile()) throw new Skip('is not a regular file');
-  return readFileSync(file, 'utf-8');
-}
-
 /** Whether `dir`'s nearest existing folder resolves inside `root`. */
 function isInside(root: string, dir: string): boolean {
   while (!existsSync(dir) && dirname(dir) !== dir) dir = dirname(dir);
@@ -119,70 +110,85 @@ function isLink(file: string): boolean {
   }
 }
 
-/** Write the whole file, refusing a symlink at the last moment (O_NOFOLLOW). */
-function writeText(file: string, text: string): void {
-  mkdirSync(dirname(file), { recursive: true });
+type Outcome = 'wrote' | 'unchanged' | { skipped: string };
+
+/**
+ * Read a project file and, when `plan` says so, rewrite it, on ONE handle:
+ * the file read is the file written, and a symlink is never opened
+ * (O_NOFOLLOW). `plan` gets the text (undefined when the file is absent or
+ * empty) and returns the outcome and, for 'wrote', the new text. Under
+ * dryRun the file is only read.
+ */
+function editFile(root: string, file: string, dryRun: boolean | undefined, plan: (text: string | undefined) => { outcome: Outcome; next?: string }): Outcome {
+  insideProject(root, file);
+  if (!dryRun) mkdirSync(dirname(file), { recursive: true });
+  const flags = dryRun ? fsConstants.O_RDONLY : fsConstants.O_RDWR | fsConstants.O_CREAT;
   let fd: number;
   try {
-    fd = openSync(file, fsConstants.O_WRONLY | fsConstants.O_CREAT | (fsConstants.O_NOFOLLOW ?? 0), 0o644);
+    fd = openSync(file, flags | (fsConstants.O_NOFOLLOW ?? 0), 0o644);
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ELOOP') throw new Skip('is a symlink; not written through');
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === 'ELOOP') throw new Skip('is a symlink; not written through');
+    if (code === 'ENOENT' && dryRun) return plan(undefined).outcome;
+    if (code === 'EISDIR') throw new Skip('is not a regular file');
     throw err;
   }
   try {
-    if (!fstatSync(fd).isFile()) throw new Skip('is not a regular file');
-    ftruncateSync(fd, 0);
-    writeSync(fd, text, 0);
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) throw new Skip('is not a regular file');
+    const text = stat.size > 0 ? readFileSync(fd, 'utf-8') : undefined;
+    const { outcome, next } = plan(text);
+    if (outcome === 'wrote' && !dryRun && next !== undefined) {
+      ftruncateSync(fd, 0);
+      writeSync(fd, next, 0);
+    }
+    return outcome;
   } finally {
     closeSync(fd);
   }
 }
 
-type Outcome = 'wrote' | 'unchanged' | { skipped: string };
-
 function connectJson(root: string, target: Exclude<ConnectTarget, 'codex'>, opts: ConnectOptions): Outcome {
   const { file, keys, entry } = JSON_CONFIGS[target];
-  const full = join(root, file);
-  const text = readText(root, full);
-  let doc: Record<string, unknown>;
-  if (text === undefined || !text.trim()) doc = {};
-  else {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      return { skipped: 'does not parse as JSON; left as it is' };
+  return editFile(root, join(root, file), opts.dryRun, (text) => {
+    let doc: Record<string, unknown>;
+    if (text === undefined || !text.trim()) doc = {};
+    else {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        return { outcome: { skipped: 'does not parse as JSON; left as it is' } };
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { outcome: { skipped: 'is not a JSON object; left as it is' } };
+      doc = parsed as Record<string, unknown>;
     }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { skipped: 'is not a JSON object; left as it is' };
-    doc = parsed as Record<string, unknown>;
-  }
-  let servers: Record<string, unknown> = doc;
-  for (const key of keys) {
-    const next = servers[key];
-    if (next === undefined) servers[key] = {};
-    else if (!next || typeof next !== 'object' || Array.isArray(next)) return { skipped: `${keys.join('.')} is not an object; left as it is` };
-    servers = servers[key] as Record<string, unknown>;
-  }
-  const existing = servers[MCP_SERVER_NAME];
-  if (existing !== undefined) {
-    if (isDeepStrictEqual(existing, entry)) return 'unchanged';
-    if (!opts.force) return { skipped: `has a different ${[...keys, MCP_SERVER_NAME].join('.')} entry (use --force to replace it)` };
-  }
-  servers[MCP_SERVER_NAME] = entry;
-  if (!opts.dryRun) writeText(full, `${JSON.stringify(doc, null, 2)}\n`);
-  return 'wrote';
+    let servers: Record<string, unknown> = doc;
+    for (const key of keys) {
+      const next = servers[key];
+      if (next === undefined) servers[key] = {};
+      else if (!next || typeof next !== 'object' || Array.isArray(next)) return { outcome: { skipped: `${keys.join('.')} is not an object; left as it is` } };
+      servers = servers[key] as Record<string, unknown>;
+    }
+    const existing = servers[MCP_SERVER_NAME];
+    if (existing !== undefined) {
+      if (isDeepStrictEqual(existing, entry)) return { outcome: 'unchanged' };
+      if (!opts.force) return { outcome: { skipped: `has a different ${[...keys, MCP_SERVER_NAME].join('.')} entry (use --force to replace it)` } };
+    }
+    servers[MCP_SERVER_NAME] = entry;
+    return { outcome: 'wrote', next: `${JSON.stringify(doc, null, 2)}\n` };
+  });
 }
 
 function connectCodex(root: string, opts: ConnectOptions): Outcome {
-  const full = join(root, CODEX_FILE);
-  const text = readText(root, full);
   const header = `[mcp_servers.${MCP_SERVER_NAME}]`;
-  if (text !== undefined && text.split(/\r?\n/).some((line) => line.trim() === header)) {
-    return { skipped: `already has a ${header} table; edit it by hand` };
-  }
-  const next = text === undefined || !text.trim() ? `${CODEX_BLOCK}\n` : `${text}${text.endsWith('\n') ? '' : '\n'}\n${CODEX_BLOCK}\n`;
-  if (!opts.dryRun) writeText(full, next);
-  return 'wrote';
+  return editFile(root, join(root, CODEX_FILE), opts.dryRun, (text) => {
+    if (text !== undefined && text.split(/\r?\n/).some((line) => line.trim() === header)) {
+      return { outcome: { skipped: `already has a ${header} table; edit it by hand` } };
+    }
+    const next = text === undefined || !text.trim() ? `${CODEX_BLOCK}\n` : `${text}${text.endsWith('\n') ? '' : '\n'}\n${CODEX_BLOCK}\n`;
+    return { outcome: 'wrote', next };
+  });
 }
 
 export function connect(opts: ConnectOptions = {}): ConnectResult {
