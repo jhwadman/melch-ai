@@ -1,6 +1,6 @@
 ---
 type: decision
-title: "ADR 0165: melchizedek-init rebases the copy onto the provider whose key is set"
+title: "ADR 0167: melchizedek-init rebases the copy onto the provider whose key is set"
 description: "init picks a base from the keys present (gemini, anthropic, openai, xai, then the other hosted tiers; a gateway key alone is gemini), reads a local Ollama model as the light tier, moves only Gemini and local models, and keeps the file as shipped with no key."
 tags:
   - decision
@@ -16,7 +16,7 @@ sources:
   - resource: lib/modelTiers.ts
 ---
 
-# ADR 0165: melchizedek-init rebases the copy onto the provider whose key is set
+# ADR 0167: melchizedek-init rebases the copy onto the provider whose key is set
 
 **Decided (2026-11-30):** `melchizedek-init` moves the copied file onto a provider by tier, chosen by `--provider` or, by default, from the first key set in a fixed order (a gateway key alone counts as Gemini); with no key, or `--provider ollama`, the file stays as shipped. A local `ollama/…` model is read as the light tier, and only Gemini and local models move; `--model` sets every agent to one id instead and cannot be combined with `--provider`. The tier table and the rebasing are the engine's own modules, public at `./modelTiers` and `./modelBase`; the auto choice stays inside `init`.
 

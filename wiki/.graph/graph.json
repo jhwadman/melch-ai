@@ -2416,10 +2416,10 @@
       }
     },
     {
-      "id": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "id": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
       "kind": "doc",
-      "label": "ADR 0165: melchizedek-init rebases the copy onto the provider whose key is set",
-      "source": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "label": "ADR 0167: melchizedek-init rebases the copy onto the provider whose key is set",
+      "source": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
       "attrs": {
         "type": "decision",
         "status": "stable",
@@ -19966,32 +19966,32 @@
       "evidence": "/decisions/0164-registered-tools-are-described-by-their-shape.md:25"
     },
     {
-      "from": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "from": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
       "to": "module:lib/modelBase.ts",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md frontmatter"
+      "evidence": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md frontmatter"
     },
     {
-      "from": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "from": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
       "to": "module:lib/modelTiers.ts",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md frontmatter"
+      "evidence": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md frontmatter"
     },
     {
-      "from": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "from": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
       "to": "module:scripts/init.ts",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md frontmatter"
+      "evidence": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md frontmatter"
     },
     {
-      "from": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
+      "from": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
       "to": "/models/model-tiers.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0165-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md:27"
+      "evidence": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md:27"
     },
     {
       "from": "/memory/architecture.md",
