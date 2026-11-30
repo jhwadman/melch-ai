@@ -35,8 +35,8 @@ own code.
 [`AGENT_SETUP.md`](./AGENT_SETUP.md) is the same path as a prompt to
 paste into your coding agent.
 
-**Not sure what you have?** `npx melchizedek-setup` (in a clone: `npm
-run setup`) asks (no key, one or several provider keys, a gateway key,
+**Not sure what you have?** `npx melchizedek-agents setup` (in a clone:
+`npm run setup`) asks (no key, one or several provider keys, a gateway key,
 Vertex AI / Bedrock / Azure access, a server to put in front of others, or
 a ChatGPT plan, or a Claude or Gemini sign-in) and prints the startup guide for that
 level: the variables to set (names only; you type the values into `.env`),

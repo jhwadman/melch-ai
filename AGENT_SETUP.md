@@ -40,8 +40,9 @@ Set up the melchizedek-agents framework in this project folder.
 4. Check it: `npx melchizedek-agents doctor` reports, by variable name
    only, which keys the agent needs and whether it is ready;
    `npx melchizedek-agents validate` checks the agent files with no key
-   and no model call. Follow the melchizedek-onboard skill to pick my
-   authentication level.
+   and no model call. Run `npx melchizedek-agents setup --auto`: it
+   reports which authentication level my environment is at, by variable
+   name only. Follow the melchizedek-onboard skill to pick my level.
 5. Report back with:
    - what you did, and every file connect and init wrote,
    - the agents in config/agents/ (one line each),
@@ -181,7 +182,7 @@ application calls like any other API:
    make callers fund their own, set `A2A_KEY_MODE=byok`; each request
    then also carries `X-API-Key`.) To give each calling backend its own
    token instead of the shared secret, set `A2A_AUTH=callers` and mint
-   one per caller with `npx melchizedek-serve --new-caller <name>`; for
+   one per caller with `npx melchizedek-agents serve --new-caller <name>`; for
    your identity provider's JWTs, `A2A_AUTH=jwt` (DOCUMENTATION.md §6).
 4. `demo/a2a_demo.mjs` (in the repository, and in the package) is a
    complete working client; `DOCUMENTATION.md` §6 is the HTTP reference,
