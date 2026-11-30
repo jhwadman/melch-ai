@@ -1,7 +1,8 @@
 # Versioning and compatibility
 
-`melchizedek-agents` is **pre-1.0**. This page says what that means for an
-upgrade, so you can plan one.
+`melchizedek-agents` is past 1.0: since 1.0.0, breaking changes come only in a
+major version. This page says what a version number means for an upgrade, so
+you can plan one.
 
 ## What a version number tells you
 

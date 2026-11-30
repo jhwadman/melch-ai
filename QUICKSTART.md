@@ -3,15 +3,47 @@
 From zero to a running syndicate in five minutes; to persistent memory in
 fifteen. The full reference is [`DOCUMENTATION.md`](./DOCUMENTATION.md).
 
-**Start with `npx melchizedek-setup`** (in a clone: `npm run setup`). It
-asks what you have (no key, one or several provider keys, a gateway key,
+The package path comes first: it runs in your own project, from one
+command, with nothing cloned. The clone path (§0 to §6) is for working
+inside the framework's repository, as a contributor or to run every
+example from the course.
+
+## The package path (one command)
+
+Needs Node.js 22.6+ and melchizedek-agents 1.19.0 or newer. In your
+project folder:
+
+```bash
+npx melchizedek-agents connect     # skills, the melchizedek MCP server entry and the AGENTS.md block, for your coding agents
+npx melchizedek-agents init        # config/agents/conversational.yaml + .env, on the provider whose key is set
+npx melchizedek-agents doctor      # which keys it needs, and whether it is ready (read-only)
+npx melchizedek-agents validate    # check the agent files: no key, no model call; --json for a program
+npx melchizedek-agents run conversational -- "Hello"   # one turn; without a message, a chat
+```
+
+Add the key the doctor names to `.env` yourself (never paste one into a
+chat). With no key, the scaffold stays on the local model
+`ollama/qwen3:8b` ([Ollama](https://ollama.com), then `ollama pull
+qwen3:8b`). `init --provider <name>` picks the provider, `init --model
+<id>` sets one model for every agent, and `init --template <name>` copies
+any agent of the starter pack (`init --list` names them). `run --json`
+prints one object a program reads, and exits 0 when the turn completed.
+`npx melchizedek-agents --help` lists the other subcommands (`serve`,
+`mcp`, `skills`, `db`, `registry`, `setup`). §7 uses the engine from your
+own code.
+
+[`AGENT_SETUP.md`](./AGENT_SETUP.md) is the same path as a prompt to
+paste into your coding agent.
+
+**Not sure what you have?** `npx melchizedek-setup` (in a clone: `npm
+run setup`) asks (no key, one or several provider keys, a gateway key,
 Vertex AI / Bedrock / Azure access, a server to put in front of others, or
 a ChatGPT plan, or a Claude or Gemini sign-in) and prints the startup guide for that
 level: the variables to set (names only; you type the values into `.env`),
 the doctor check, the shipped syndicates that run, and the first command.
 `npm run setup -- --auto` detects your level without printing any value.
 The same guides are in [`ONBOARDING.md`](./ONBOARDING.md); the steps below
-are the two most common paths spelled out.
+are the two most common clone paths spelled out.
 
 ## 1. Prerequisites
 
@@ -251,8 +283,8 @@ console.log(result.text);
   npx melchizedek-skills install --for all --global
   ```
 
-  Claude Code, Codex, Cursor, OpenCode and Gemini CLI read those
-  locations; `npx melchizedek-skills paths` lists them. Details in
+  Claude Code, Codex, Antigravity, Cursor, OpenCode and Gemini CLI read
+  those locations; `npx melchizedek-skills paths` lists them. Details in
   `skills/README.md`.
 
 ## Common first-run errors

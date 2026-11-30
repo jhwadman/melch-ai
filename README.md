@@ -4,6 +4,18 @@ A multi-model, multi-agent orchestration framework with its own agent loop, mode
 
 Gemini, Claude, GPT, Grok, Kimi, and DeepSeek each run on the engine's own adapter for their provider's API, TypeSafe's Jev answers a classifier's schema as calibrated decisions, and open-weight models run locally through Ollama with no API key. One Vercel AI Gateway or OpenRouter key serves every cloud model you have no direct key for. A subagent can also pick up tools at runtime from a Model Context Protocol (MCP) server.
 
+## Install in your coding agent
+
+One command per agent installs the agent skills and the `melchizedek` MCP server. These arrive with the next release, 1.19.0; until it is published, use the [Quick Start](#quick-start) below.
+
+| Agent | Command |
+|---|---|
+| Claude Code | `claude plugin install melchizedek --marketplace jhwadman/melch-ai` |
+| Antigravity | `agy plugin install https://github.com/jhwadman/melch-ai` |
+| Codex, OpenCode | `npx melchizedek-agents connect`, in your project folder |
+
+`npx melchizedek-agents connect` also writes the entry for Claude Code and Antigravity, and for Cursor and Gemini CLI with `--for cursor,gemini`. Then `npx melchizedek-agents init` scaffolds an agent on the provider whose key you have; [AGENT_SETUP.md](./AGENT_SETUP.md) is the whole path as a prompt for your coding agent.
+
 > Companion repository for the curriculum at [lyceumagents.com/curriculum](https://lyceumagents.com/curriculum/). The framework works standalone or alongside the course.
 
 ---
@@ -17,7 +29,7 @@ Gemini, Claude, GPT, Grok, Kimi, and DeepSeek each run on the engine's own adapt
 - **Native tools** — Web search, image generation, and a blind image-inventory tool that accepts only a file path, so the expected result can never reach the observer.
 - **Agent-to-Agent (A2A) serving** — Serve any syndicate over HTTP as a JSON-RPC endpoint with bearer auth and rate limiting.
 - **Knowledge bundle** — `wiki/` documents the framework as an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog) bundle; `lib/wiki/` builds, lints, and searches any such bundle (`npm run mcp:wiki` serves the tools to MCP clients).
-- **Coding agent skills** — Eleven skills in the open `SKILL.md` standard for Claude Code, Codex, Cursor, OpenCode, and Gemini CLI, five of them for onboarding a user from whatever credentials they have.
+- **Coding agent skills** — Eleven skills in the open `SKILL.md` standard for Claude Code, Codex, Antigravity, Cursor, OpenCode, and Gemini CLI, five of them for onboarding a user from whatever credentials they have.
 
 ---
 
@@ -248,7 +260,7 @@ See `config/agents/syndicateSchema.yaml` for the annotated schema reference.
 
 - [`QUICKSTART.md`](./QUICKSTART.md) — Detailed setup, including the optional Supabase/pgvector database.
 - [`DOCUMENTATION.md`](./DOCUMENTATION.md) — Full reference: architecture, syndicate YAML, tools, memory, providers, A2A, extending, security.
-- [`AGENT_SETUP.md`](./AGENT_SETUP.md) — A paste-ready prompt that walks your coding agent (Claude Code, Cursor, Codex) through setup.
+- [`AGENT_SETUP.md`](./AGENT_SETUP.md) — A paste-ready prompt that walks your coding agent (Claude Code, Codex, Antigravity, Cursor, OpenCode, Gemini CLI) through setup.
 - [`skills/README.md`](./skills/README.md) — The bundled `SKILL.md` suite.
 - [`VERSIONING.md`](./VERSIONING.md) — What an upgrade may break, deprecation, and which versions get fixes.
 - [`SUPPORT.md`](./SUPPORT.md) — Where to ask, and what to expect: a single-maintainer project with no SLA.
