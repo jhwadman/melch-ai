@@ -1,7 +1,7 @@
 ---
 type: runbook
 title: Setup paths
-description: The onboarding menu (melchizedek-setup) that routes a newcomer by the credentials they have, then three ways in — local REPL in five minutes, keyless local models via Ollama, or the A2A HTTP server toward a container deployment — and which keys each one actually needs.
+description: The package path from one command (npx melchizedek-agents connect, init, doctor, validate, run), the onboarding menu (melchizedek-setup) that routes a newcomer by the credentials they have, then three ways in — local REPL in five minutes, keyless local models via Ollama, or the A2A HTTP server toward a container deployment — and which keys each one actually needs.
 tags:
   - operations
   - setup
@@ -10,6 +10,8 @@ generated:
   at: 2026-10-15
 sources:
   - resource: QUICKSTART.md
+  - resource: AGENT_SETUP.md
+  - resource: scripts/cli.ts
   - resource: ONBOARDING.md
   - resource: lib/onboarding.ts
   - resource: scripts/setup.ts
@@ -25,6 +27,10 @@ sources:
 # Setup paths
 
 Prereq everywhere: Node ≥ 22.6 (`--experimental-strip-types` runs the TypeScript directly; the npm package runs compiled JS), `npm install`, and a `.env` — `lib/loadEnv.ts` reads the one in the directory you run from, then the repo's own; real env vars always win, and `.env.example` placeholders (`your_..._here`) are ignored, so copying the template sets nothing.
+
+## The package path — `npx melchizedek-agents`
+
+The first path the docs give runs in the person's own project folder, from the package, with nothing cloned or installed: [the entry command](/operations/entry-command.md). `connect` installs the agent skills, a `melchizedek` MCP server entry per coding agent and the `AGENTS.md` block; `init` copies a starter agent into `config/agents/` on the provider whose key is set (or as shipped, on local Ollama) and creates `.env` from the template; `doctor` names the keys by variable; `validate` checks the files with no key; `run <agent> -- "…"` is the first turn. `init --template <name>` copies any template or starter-pack example. `QUICKSTART.md` opens with these commands, and §1 of `AGENT_SETUP.md` is the same path as a prompt a person pastes into their coding agent: the agent runs the machine steps, puts no value in `.env` and asks for no key in chat, reports which variables the person must set and the first `run` command, and stops; its later sections give the person's own steps (keys, `melchizedek-db print` for the schema), the first tests, the A2A integration, and the clone path for contributors and the course's demos. The `npm run` sections of `QUICKSTART.md` (§0 to §6) and this document's runbooks below are that clone path.
 
 ## Start from what you have — `melchizedek-setup`
 
