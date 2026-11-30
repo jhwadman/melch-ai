@@ -56,6 +56,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
+    "melchizedek-agents": "dist/scripts/cli.js",
     "melchizedek-serve": "dist/scripts/a2a_server.js",
     "melchizedek-mcp": "dist/scripts/mcp_server.js",
     "melchizedek-chat": "dist/scripts/syndicate_chat.js",

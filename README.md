@@ -179,8 +179,9 @@ A Gemini id resolves to the engine's `GeminiAdapter` here, on `@google/genai`.
 
 ### CLI & Server Utilities
 
+- `npx melchizedek-agents <subcommand>`: One entry for everything below, with nothing installed. `connect` writes the agent skills, a `melchizedek` MCP server entry for Claude Code, Codex, Antigravity and OpenCode (`--for` adds Cursor or Gemini CLI) and the `AGENTS.md` block into this project; `run <agent> [--json] -- "message"` runs one turn; `validate [file|dir] [--json]` checks agent files without a key; `init`, `doctor`, `serve`, `mcp`, `skills`, `db`, `registry` and `setup` run the bins below.
 - `npx melchizedek-setup`: The onboarding menu: pick what you have, get the startup guide for it (`--auto` detects it).
-- `npx melchizedek-chat --syndicate <name>`: Interactive CLI REPL for any syndicate.
+- `npx melchizedek-chat --syndicate <name>`: Interactive CLI REPL for any syndicate; with a message it runs one turn, and `--json` prints the result as one JSON object.
 - `npx melchizedek-serve`: Serve your `./config/agents/` over HTTP via JSON-RPC.
 - `npx melchizedek-mcp`: Serve your syndicates as MCP tools, over stdio (Claude Code, Codex) or Streamable HTTP.
 - `npx melchizedek-doctor`: Report which syndicates your keys unlock, without sending a request.
@@ -188,7 +189,7 @@ A Gemini id resolves to the engine's `GeminiAdapter` here, on `@google/genai`.
 
 ### Use melch from Claude Code or Codex
 
-`melchizedek-mcp` makes each syndicate an MCP tool (`{ message, session_id? }` in, the answer and its `session_id` out), plus `melch_resume` for a turn that pauses for an approval, a question or an authorization. Run it from your project, where `.env` and `config/agents/` live:
+`melchizedek-mcp` makes each syndicate an MCP tool (`{ message, session_id? }` in, the answer and its `session_id` out), plus `melch_resume` for a turn that pauses for an approval, a question or an authorization. Over stdio it also serves `melch_validate` and `melch_describe`, which check and describe the agent files as you write them. Run it from your project, where `.env` and `config/agents/` live:
 
 ```bash
 claude mcp add melch -- npx melchizedek-mcp --syndicate research_desk

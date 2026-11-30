@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadSyndicate, parseCliBindings } from '../lib/loadSyndicate.ts';
+import { SyndicateValidationError } from '../lib/syndicateSchema.ts';
 import type { SyndicateYamlConfig } from '../lib/loadSyndicate.ts';
 import { isDispatchSyndicate } from '../lib/dispatch.ts';
 import { approvalResponsePart, describeApproval, describeInput, ingestTurnMemory, runSyndicateTurn } from '../lib/runtime/syndicateTurn.ts';
@@ -135,7 +136,113 @@ function banner(
 	console.log('');
 }
 
+// ── Arguments ─────────────────────────────────────────────────────────────────
+// Parsed before anything loads, so --help and a usage error need no .env, no
+// key and no syndicate. Before a bare `--`, an argument starting `--` must be
+// a flag below; after it, everything is the message.
+
+const USAGE = `Usage: melchizedek-chat [--syndicate <id>] [--bind key=value]... [--bindings <json>]
+                        [--json] [--session <id>] [--chatgpt-signin] [message...] [-- message...]
+       npx melchizedek-agents run <id> [same flags] -- "message"
+
+With a message, runs one turn and exits; without one, opens an interactive chat.
+
+  --syndicate <id>    the agent file in the agents folder (default syndicate.yaml)
+  --bind key=value    set one {{variable}} (repeatable)
+  --bindings <json>   set several {{variables}} from a JSON object
+  --json              one-shot only: print one JSON object on stdout and nothing else:
+                      { status, text, session_id, approval?, input?, consent?, error?, usage? }
+  --session <id>      continue a stored session (needs Supabase sessions: SUPABASE_URL and
+                      SUPABASE_SERVICE_ROLE_KEY, and memory_system session-only or long-term)
+  --chatgpt-signin    sign in with ChatGPT in the browser first (this machine only)
+  --help              this text
+
+Exit codes (one-shot): 0 completed; 2 a usage error, or the turn stopped for a person
+(input-required: an approval, a question or an authorization); 1 anything else,
+a missing key or a file that does not load among them.`;
+
+/** A session id a caller hands back: the A2A and MCP surfaces' own rule. */
+const SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
+
+interface ChatArgs {
+	syndicateFile: string;
+	json: boolean;
+	session?: string;
+	help: boolean;
+	chatgptSignIn: boolean;
+	/** The arguments before a bare `--`: what the bindings are read from. */
+	flagArgs: string[];
+	message: string;
+}
+
+function parseChatArgs(argv: string[]): ChatArgs | { error: string } {
+	const out: ChatArgs = { syndicateFile: 'syndicate.yaml', json: false, help: false, chatgptSignIn: false, flagArgs: [], message: '' };
+	const words: string[] = [];
+	let i = 0;
+	for (; i < argv.length; i++) {
+		const a = argv[i];
+		if (a === '--') { i++; break; }
+		const value = (): string | undefined => argv[++i];
+		if (a === '--help' || a === '-h') out.help = true;
+		else if (a === '--json') out.json = true;
+		else if (a === '--chatgpt-signin') out.chatgptSignIn = true;
+		else if (a === '--syndicate' || a === '--session' || a === '--bind' || a === '--bindings') {
+			const v = value();
+			if (v === undefined) return { error: `${a} needs a value` };
+			if (a === '--syndicate') out.syndicateFile = v.endsWith('.yaml') || v.endsWith('.yml') ? v : `${v}.yaml`;
+			else if (a === '--session') out.session = v;
+			else out.flagArgs.push(a, v);
+		} else if (a.startsWith('--')) return { error: `Unknown flag ${a} (see --help; put a message that starts with -- after a bare --)` };
+		else words.push(a);
+	}
+	words.push(...argv.slice(i));
+	out.message = words.join(' ').trim();
+	if (out.session !== undefined && !SESSION_ID_PATTERN.test(out.session)) {
+		return { error: '--session must be a session id ([A-Za-z0-9_.:-], at most 128 characters)' };
+	}
+	if (out.json && !out.message && !out.help) return { error: '--json runs one turn: give it a message (… -- "message")' };
+	return out;
+}
+
+/** What --json prints: the turn's own fields, passed through. */
+type JsonOutcome = {
+	status: string;
+	text?: string;
+	session_id?: string;
+	approval?: unknown;
+	input?: unknown;
+	consent?: unknown;
+	error?: { code: string; message: string };
+	usage?: unknown;
+};
+
+/** Write the object; resolves once it is flushed (a pipe on macOS is asynchronous). */
+function printJson(outcome: JsonOutcome): Promise<void> {
+	return new Promise((resolve) => process.stdout.write(`${JSON.stringify(outcome)}\n`, () => resolve()));
+}
+
+const parsedArgs = parseChatArgs(process.argv.slice(2));
+/** Set once the arguments say --json: stdout then carries one object and nothing else. */
+const JSON_MODE = !('error' in parsedArgs) && parsedArgs.json;
+if (JSON_MODE) {
+	// Before anything else loads: every console line goes to stderr.
+	console.log = console.error;
+	console.info = console.error;
+	console.debug = console.error;
+	console.warn = console.error;
+}
+
 async function main(): Promise<void> {
+	if ('error' in parsedArgs) {
+		console.error(`✗ ${parsedArgs.error}\n\n${USAGE}`);
+		process.exitCode = 2;
+		return;
+	}
+	if (parsedArgs.help) {
+		console.log(USAGE);
+		return;
+	}
+	const args = parsedArgs;
 	loadEnv(import.meta.url);
 	// Interactive chat is for reading the agent, not its telemetry: the
 	// [OTEL_SPAN_JSON] lines are off here unless OTEL_CONSOLE_SPANS is set
@@ -148,7 +255,7 @@ async function main(): Promise<void> {
 	runtimeSetting();
 
 	// --chatgpt-signin: the browser sign-in first, then the chat (ADR 0126, local only).
-	if (process.argv.includes('--chatgpt-signin')) {
+	if (args.chatgptSignIn) {
 		if ((await runChatGptSignIn()) !== 0) process.exit(1);
 	}
 
@@ -159,19 +266,7 @@ async function main(): Promise<void> {
 	// The key requirement is enforced AFTER the syndicate loads: a syndicate
 	// whose every agent is an open-weight ollama/* model needs no key at all.
 
-	// ── Parse --syndicate flag ────────────────────────────────
-	// WHY: Allows invoking any syndicate config without editing code.
-	// Usage: npm run chat:syndicate -- --syndicate critic
-	// Defaults to 'syndicate.yaml' for backwards compatibility.
-	let syndicateFile = 'syndicate.yaml';
-	const argv = process.argv.slice(2);
-	for (let i = 0; i < argv.length; i++) {
-		if (argv[i] === '--syndicate' && i + 1 < argv.length) {
-			const name = argv[i + 1];
-			syndicateFile = name.endsWith('.yaml') ? name : `${name}.yaml`;
-			break;
-		}
-	}
+	const syndicateFile = args.syndicateFile;
 
 	// ONLY what the caller actually asked for on the command line.
 	//
@@ -183,12 +278,18 @@ async function main(): Promise<void> {
 	// 5 that syndicate.yaml declares for itself. Universal tokens belong to
 	// defaultBindings() in lib/loadSyndicate.ts, which the loader applies UNDER
 	// the YAML — that is where current_date lives, timezone-pinned.
-	const mergedBindings = parseCliBindings(argv);
+	const mergedBindings = parseCliBindings(args.flagArgs);
 
 	// Load the syndicate definition
-	const config = loadSyndicate(syndicateFile, {
-		bindings: mergedBindings,
-	});
+	let config: SyndicateYamlConfig;
+	try {
+		config = loadSyndicate(syndicateFile, {
+			bindings: mergedBindings,
+		});
+	} catch (err: unknown) {
+		const code = (err as NodeJS.ErrnoException)?.code === 'ENOENT' ? 'NOT_FOUND' : err instanceof SyndicateValidationError ? 'INVALID_CONFIG' : 'LOAD_FAILED';
+		throw Object.assign(new Error(err instanceof Error ? err.message : String(err)), { code });
+	}
 
 	// ── Enforce the key requirement per declared provider ────────────────────
 	// WHY: An all-ollama/* syndicate runs entirely on the user's machine, so
@@ -212,6 +313,11 @@ async function main(): Promise<void> {
 		(p) => !providerKeyPresent(p) && !(p === 'openai' && chatGptSignInRoutesOpenAi()),
 	);
 	if (missingKeys.length > 0) {
+		if (JSON_MODE) {
+			const names = missingKeys.map((p) => PROVIDERS[p].keyEnv).join(', ');
+			await printJson({ status: 'failed', error: { code: 'MISSING_KEY', message: `${names} ${missingKeys.length === 1 ? 'is' : 'are'} not set` } });
+			process.exit(1);
+		}
 		for (const p of missingKeys) {
 			console.error(
 				`${c.yellow}⚠ ${PROVIDERS[p].label} requires ${PROVIDERS[p].keyEnv}, which is not set.${c.reset}`,
@@ -227,7 +333,7 @@ async function main(): Promise<void> {
 	// when testing per-user isolation (e.g. long-term memory for two different
 	// people) — otherwise every CLI session shares the 'local-user' bucket.
 	const SESSION_USER_ID = process.env.MELCHIZEDEK_USER_ID?.trim() || 'local-user';
-	const SESSION_ID = randomUUID();
+	const SESSION_ID = args.session ?? randomUUID();
 
 	// Live token-by-token output. Off gives one block per turn — useful when
 	// piping a transcript, or for an agent whose reply is structured JSON.
@@ -235,6 +341,11 @@ async function main(): Promise<void> {
 
 	// ── Detect persistence mode ──────────────────────────────────────────────
 	const persistence = detectPersistenceConfig(config.memory_system);
+	if (args.session !== undefined && persistence.sessionService !== 'supabase') {
+		console.error(`✗ --session continues a stored session, and this agent's sessions are in memory: set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, and give ${syndicateFile} memory_system session-only or long-term.`);
+		process.exitCode = 2;
+		return;
+	}
 
 	// ── Persistence ───────────────────────────────────────────────────────────
 	// The same services the server would use for this syndicate's
@@ -255,42 +366,33 @@ async function main(): Promise<void> {
 	}
 
 	const appName = config.syndicate_name || 'melchizedek-syndicate';
-	await sessionService.create({ appName, userId: SESSION_USER_ID, sessionId: SESSION_ID, state: {} });
+	// A named session is continued; the turn creates it if it is not stored yet.
+	if (args.session === undefined) await sessionService.create({ appName, userId: SESSION_USER_ID, sessionId: SESSION_ID, state: {} });
 	const turnSessions = sessionService;
 	const turnMemory = memoryService;
-	banner(config, persistence, mergedBindings, SESSION_ID);
+	if (!JSON_MODE) banner(config, persistence, mergedBindings, SESSION_ID);
 
 	// Plan-dispatch, nested yaml_reference syndicates, guards and the
 	// max_steps cap run here exactly as the A2A server runs them: both call
 	// lib/runtime/syndicateTurn.ts. (This file used to build its own graph
 	// and silently ran dispatch syndicates in DELEGATE mode.)
-	if (isDispatchSyndicate(config)) {
+	if (isDispatchSyndicate(config) && !JSON_MODE) {
 		console.log(`${c.dim}  Mode         : plan-dispatch (classifier → one route answers)${c.reset}\n`);
 	}
 
-	// Strip --bind/--bindings/--syndicate pairs AND bare '--' separators from
-	// argv to get the actual user query. The bare '--' leaks in when npm passes
-	// the named syndicate shortcuts (e.g. syndicate:image) to the node process.
-	const rawArgs = process.argv.slice(2);
-	const queryParts: string[] = [];
-	for (let i = 0; i < rawArgs.length; i++) {
-		if (rawArgs[i] === '--' || rawArgs[i] === '--chatgpt-signin') continue; // drop bare separator and the sign-in flag
-		if ((rawArgs[i] === '--bind' || rawArgs[i] === '--bindings' || rawArgs[i] === '--syndicate') && i + 1 < rawArgs.length) {
-			i++; // skip the value
-		} else {
-			queryParts.push(rawArgs[i]);
-		}
-	}
-	const cliInput = queryParts.join(' ');
+	const cliInput = args.message;
 
 	// Ctrl+C during a turn cancels the turn; Ctrl+C at the prompt exits.
 	let activeTurn: AbortController | undefined;
 
 	/** A gated call waiting for this person's yes (ADR 0028); answered by the next prompt. */
 	let pendingApproval: PendingApproval | undefined;
+	/** The message of the last turn that threw. */
+	let lastError = '';
 
-	async function runChat(trimmed: string, parts: Array<Record<string, unknown>> = [{ text: trimmed }]) {
-		const printer = makePrinter();
+	/** One turn. Returns its result, or undefined when it threw (the error is printed). */
+	async function runChat(trimmed: string, parts: Array<Record<string, unknown>> = [{ text: trimmed }]): Promise<Awaited<ReturnType<typeof runSyndicateTurn>> | undefined> {
+		const printer = JSON_MODE ? { onEvent: () => {}, finish: () => {} } : makePrinter();
 		activeTurn = new AbortController();
 		try {
 			const result = await runSyndicateTurn({
@@ -307,7 +409,7 @@ async function main(): Promise<void> {
 				},
 				// SSE makes the adapters emit display-only partials as tokens
 				// land, so thinking and the reply appear as they are produced.
-				streaming: STREAM_REPLIES,
+				streaming: STREAM_REPLIES && !JSON_MODE,
 				signal: activeTurn.signal,
 				trace: { bindings: mergedBindings },
 				events: {
@@ -335,9 +437,12 @@ async function main(): Promise<void> {
 				console.error(`\n${c.yellow}⚠ [${result.error?.code ?? 'ERROR'}] ${result.error?.message ?? ''}${c.reset}`);
 			}
 			console.log('\n');
+			return result;
 		} catch (err: unknown) {
 			const msg = err instanceof Error ? err.message : String(err);
 			console.error(`\n${c.yellow}⚠ Error: ${msg}${c.reset}\n`);
+			lastError = msg;
+			return undefined;
 		} finally {
 			activeTurn = undefined;
 		}
@@ -364,14 +469,28 @@ async function main(): Promise<void> {
 	};
 
 	if (cliInput) {
-		console.log(`${c.green}${c.bold}You${c.reset} › ${cliInput}`);
-		await runChat(cliInput);
-		if (pendingApproval) {
+		if (!JSON_MODE) console.log(`${c.green}${c.bold}You${c.reset} › ${cliInput}`);
+		const result = await runChat(cliInput);
+		if (JSON_MODE) {
+			await printJson(result
+				? {
+					status: result.status,
+					text: result.text,
+					session_id: SESSION_ID,
+					...(result.approval ? { approval: result.approval } : {}),
+					...(result.input ? { input: result.input } : {}),
+					...(result.consent ? { consent: result.consent } : {}),
+					...(result.error ? { error: result.error } : {}),
+					...(result.usage ? { usage: result.usage } : {}),
+				}
+				: { status: 'failed', text: '', session_id: SESSION_ID, error: { code: 'TURN_ERROR', message: lastError } });
+		} else if (pendingApproval) {
 			// A one-shot run has nobody to ask: the call stays unapproved and
 			// never runs. Interactive mode, or an A2A client, can answer it.
 			console.error(`${c.yellow}⚠ The run stopped on a call that needs your approval; it did not run. Start the chat without a query to approve or refuse such calls.${c.reset}`);
-			process.exitCode = 2;
 		}
+		// 0 completed; 2 stopped for a person; 1 anything else.
+		process.exitCode = result?.status === 'completed' ? 0 : result?.status === 'input-required' ? 2 : 1;
 		// A one-shot query still contributes to long-term memory.
 		await ingest();
 		return;
@@ -490,9 +609,14 @@ function makePrinter() {
 	};
 }
 
-main().catch((err) => {
-	if (err.code !== 'ERR_USE_AFTER_CLOSE') {
-		console.error(err);
-		process.exit(1);
+main().catch(async (err) => {
+	if (err?.code === 'ERR_USE_AFTER_CLOSE') return;
+	if (JSON_MODE) {
+		// A failure before any turn: the object still comes, and says why.
+		const code = typeof err?.code === 'string' && /^[A-Z_]+$/.test(err.code) ? err.code : 'STARTUP_FAILED';
+		await printJson({ status: 'failed', error: { code, message: err instanceof Error ? err.message : String(err) } });
+	} else {
+		console.error(err instanceof Error && (err as { code?: string }).code ? `✗ ${err.message}` : err);
 	}
+	process.exit(1);
 });

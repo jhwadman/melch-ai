@@ -5,25 +5,25 @@
     "at": "2026-11-30"
   },
   "stats": {
-    "nodes": 1142,
-    "edges": 4568,
+    "nodes": 1152,
+    "edges": 4602,
     "byKind": {
-      "doc": 241,
+      "doc": 243,
       "provider": 8,
       "env": 120,
       "model": 13,
       "tool": 35,
-      "file": 274,
+      "file": 278,
       "syndicate": 37,
       "agent": 99,
       "mcp-server": 5,
       "table": 20,
-      "module": 224,
+      "module": 228,
       "script": 53,
       "external": 13
     },
     "byRelation": {
-      "links_to": 922,
+      "links_to": 930,
       "requires_env": 187,
       "routes_to": 13,
       "defined_in": 84,
@@ -33,10 +33,10 @@
       "uses_tool": 59,
       "connects_mcp": 6,
       "delegates_to": 1,
-      "imports": 1050,
+      "imports": 1062,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1393,
+      "derives_from": 1407,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4084,
+      "extracted": 4118,
       "inferred": 484
     },
     "isolated": 5
@@ -2440,6 +2440,18 @@
       }
     },
     {
+      "id": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
+      "kind": "doc",
+      "label": "ADR 0169: One bin named for the package runs the others in-process",
+      "source": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 181
+      }
+    },
+    {
       "id": "/memory/architecture.md",
       "kind": "doc",
       "label": "Memory architecture",
@@ -2640,7 +2652,19 @@
         "type": "runbook",
         "status": "stable",
         "trust": "unverified",
-        "words": 1029
+        "words": 1079
+      }
+    },
+    {
+      "id": "/operations/entry-command.md",
+      "kind": "doc",
+      "label": "The entry command (melchizedek-agents)",
+      "source": "/operations/entry-command.md",
+      "attrs": {
+        "type": "subsystem",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 865
       }
     },
     {
@@ -2820,7 +2844,7 @@
         "type": "protocol",
         "status": "stable",
         "trust": "unverified",
-        "words": 999
+        "words": 1291
       }
     },
     {
@@ -5664,6 +5688,12 @@
       "source": "tests/capstoneStarter.test.ts"
     },
     {
+      "id": "file:tests/chatCli.test.ts",
+      "kind": "file",
+      "label": "chatCli.test.ts",
+      "source": "tests/chatCli.test.ts"
+    },
+    {
       "id": "file:tests/chatCompletionsAdapter.test.ts",
       "kind": "file",
       "label": "chatCompletionsAdapter.test.ts",
@@ -5710,6 +5740,12 @@
       "source": "tests/claudeVision.test.ts"
     },
     {
+      "id": "file:tests/cli.test.ts",
+      "kind": "file",
+      "label": "cli.test.ts",
+      "source": "tests/cli.test.ts"
+    },
+    {
       "id": "file:tests/codeSandbox.test.ts",
       "kind": "file",
       "label": "codeSandbox.test.ts",
@@ -5734,6 +5770,12 @@
       "kind": "file",
       "label": "compile.test.ts",
       "source": "tests/compile.test.ts"
+    },
+    {
+      "id": "file:tests/connect.test.ts",
+      "kind": "file",
+      "label": "connect.test.ts",
+      "source": "tests/connect.test.ts"
     },
     {
       "id": "file:tests/contextOverflow.test.ts",
@@ -6521,6 +6563,12 @@
       "source": "tests/traceOff.test.ts"
     },
     {
+      "id": "file:tests/validateCli.test.ts",
+      "kind": "file",
+      "label": "validateCli.test.ts",
+      "source": "tests/validateCli.test.ts"
+    },
+    {
       "id": "file:tests/workflow.test.ts",
       "kind": "file",
       "label": "workflow.test.ts",
@@ -6842,6 +6890,15 @@
       }
     },
     {
+      "id": "module:lib/authoring.ts",
+      "kind": "module",
+      "label": "lib/authoring.ts",
+      "source": "lib/authoring.ts",
+      "attrs": {
+        "lines": 225
+      }
+    },
+    {
       "id": "module:lib/chatgpt/adapter.ts",
       "kind": "module",
       "label": "lib/chatgpt/adapter.ts",
@@ -6911,6 +6968,15 @@
       "source": "lib/config.ts",
       "attrs": {
         "lines": 170
+      }
+    },
+    {
+      "id": "module:lib/connect.ts",
+      "kind": "module",
+      "label": "lib/connect.ts",
+      "source": "lib/connect.ts",
+      "attrs": {
+        "lines": 318
       }
     },
     {
@@ -7000,7 +7066,7 @@
       "label": "lib/mcp/server.ts",
       "source": "lib/mcp/server.ts",
       "attrs": {
-        "lines": 708
+        "lines": 782
       }
     },
     {
@@ -7837,7 +7903,7 @@
       "label": "lib/skills.ts",
       "source": "lib/skills.ts",
       "attrs": {
-        "lines": 273
+        "lines": 292
       }
     },
     {
@@ -8552,6 +8618,15 @@
       }
     },
     {
+      "id": "module:scripts/cli.ts",
+      "kind": "module",
+      "label": "scripts/cli.ts",
+      "source": "scripts/cli.ts",
+      "attrs": {
+        "lines": 116
+      }
+    },
+    {
       "id": "module:scripts/context_report.ts",
       "kind": "module",
       "label": "scripts/context_report.ts",
@@ -8638,7 +8713,7 @@
       "label": "scripts/mcp_server.ts",
       "source": "scripts/mcp_server.ts",
       "attrs": {
-        "lines": 338
+        "lines": 356
       }
     },
     {
@@ -8701,7 +8776,7 @@
       "label": "scripts/skills_install.ts",
       "source": "scripts/skills_install.ts",
       "attrs": {
-        "lines": 153
+        "lines": 154
       }
     },
     {
@@ -8710,7 +8785,7 @@
       "label": "scripts/syndicate_chat.ts",
       "source": "scripts/syndicate_chat.ts",
       "attrs": {
-        "lines": 499
+        "lines": 623
       }
     },
     {
@@ -8720,6 +8795,15 @@
       "source": "scripts/telemetry_admin.ts",
       "attrs": {
         "lines": 154
+      }
+    },
+    {
+      "id": "module:scripts/validate.ts",
+      "kind": "module",
+      "label": "scripts/validate.ts",
+      "source": "scripts/validate.ts",
+      "attrs": {
+        "lines": 106
       }
     },
     {
@@ -20081,6 +20165,48 @@
       "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md:29"
     },
     {
+      "from": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
+      "to": "module:lib/authoring.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0169-one-entry-bin-dispatches-by-import.md frontmatter"
+    },
+    {
+      "from": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
+      "to": "module:lib/connect.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0169-one-entry-bin-dispatches-by-import.md frontmatter"
+    },
+    {
+      "from": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
+      "to": "module:scripts/cli.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0169-one-entry-bin-dispatches-by-import.md frontmatter"
+    },
+    {
+      "from": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
+      "to": "module:scripts/mcp_server.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0169-one-entry-bin-dispatches-by-import.md frontmatter"
+    },
+    {
+      "from": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
+      "to": "/operations/entry-command.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0169-one-entry-bin-dispatches-by-import.md:28"
+    },
+    {
+      "from": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
+      "to": "/protocols/mcp-server.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0169-one-entry-bin-dispatches-by-import.md:28"
+    },
+    {
       "from": "/memory/architecture.md",
       "to": "file:lib/memory/README.md",
       "rel": "derives_from",
@@ -22574,6 +22700,13 @@
     },
     {
       "from": "/operations/agent-skills.md",
+      "to": "/operations/entry-command.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/operations/agent-skills.md:44"
+    },
+    {
+      "from": "/operations/agent-skills.md",
       "to": "/operations/setup.md",
       "rel": "links_to",
       "tier": "extracted",
@@ -22592,6 +22725,90 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/operations/agent-skills.md:32"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "file:tests/chatCli.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md frontmatter"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "file:tests/cli.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md frontmatter"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "file:tests/connect.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md frontmatter"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "file:tests/validateCli.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md frontmatter"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "module:lib/authoring.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md frontmatter"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "module:lib/connect.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md frontmatter"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "module:scripts/cli.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md frontmatter"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "module:scripts/syndicate_chat.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md frontmatter"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "module:scripts/validate.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md frontmatter"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md:26"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "/operations/agent-skills.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md:44"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "/protocols/mcp-server.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md:45"
     },
     {
       "from": "/operations/failure-modes.md",
@@ -25255,6 +25472,13 @@
     },
     {
       "from": "/protocols/mcp-server.md",
+      "to": "module:lib/authoring.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/protocols/mcp-server.md frontmatter"
+    },
+    {
+      "from": "/protocols/mcp-server.md",
       "to": "module:lib/mcp/server.ts",
       "rel": "derives_from",
       "tier": "extracted",
@@ -25272,70 +25496,84 @@
       "to": "/decisions/0110-pauses-inside-delegated-subagents-reach-the-turn.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/protocols/mcp-server.md:43"
+      "evidence": "/protocols/mcp-server.md:50"
     },
     {
       "from": "/protocols/mcp-server.md",
       "to": "/decisions/0111-pauses-inside-nested-syndicates.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/protocols/mcp-server.md:43"
+      "evidence": "/protocols/mcp-server.md:50"
     },
     {
       "from": "/protocols/mcp-server.md",
       "to": "/decisions/0114-oauth-tokens-go-only-to-hosts-the-operator-binds.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/protocols/mcp-server.md:27"
+      "evidence": "/protocols/mcp-server.md:34"
     },
     {
       "from": "/protocols/mcp-server.md",
       "to": "/decisions/0119-workflow-routes-and-nodes-pause-the-turn.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/protocols/mcp-server.md:43"
+      "evidence": "/protocols/mcp-server.md:50"
     },
     {
       "from": "/protocols/mcp-server.md",
       "to": "/decisions/0120-nested-dispatch-syndicates-route-as-at-the-top.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/protocols/mcp-server.md:43"
+      "evidence": "/protocols/mcp-server.md:50"
     },
     {
       "from": "/protocols/mcp-server.md",
       "to": "/decisions/0122-static-credentials-go-only-to-hosts-the-operator-binds.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/protocols/mcp-server.md:27"
+      "evidence": "/protocols/mcp-server.md:34"
     },
     {
       "from": "/protocols/mcp-server.md",
       "to": "/decisions/0125-syndicates-as-mcp-tools.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/protocols/mcp-server.md:20"
+      "evidence": "/protocols/mcp-server.md:21"
     },
     {
       "from": "/protocols/mcp-server.md",
-      "to": "/operations/projects.md",
+      "to": "/decisions/0169-one-entry-bin-dispatches-by-import.md",
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/protocols/mcp-server.md:27"
     },
     {
       "from": "/protocols/mcp-server.md",
+      "to": "/operations/entry-command.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/protocols/mcp-server.md:27"
+    },
+    {
+      "from": "/protocols/mcp-server.md",
+      "to": "/operations/projects.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/protocols/mcp-server.md:34"
+    },
+    {
+      "from": "/protocols/mcp-server.md",
       "to": "/protocols/a2a.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/protocols/mcp-server.md:47"
+      "evidence": "/protocols/mcp-server.md:54"
     },
     {
       "from": "/protocols/mcp-server.md",
       "to": "/protocols/mcp.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/protocols/mcp-server.md:20"
+      "evidence": "/protocols/mcp-server.md:21"
     },
     {
       "from": "/protocols/mcp.md",
@@ -28551,6 +28789,41 @@
       "evidence": "lib/agentDialect.ts"
     },
     {
+      "from": "module:lib/authoring.ts",
+      "to": "module:lib/loadSyndicate.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/authoring.ts"
+    },
+    {
+      "from": "module:lib/authoring.ts",
+      "to": "module:lib/models/registry.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/authoring.ts"
+    },
+    {
+      "from": "module:lib/authoring.ts",
+      "to": "module:lib/syndicateSchema.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/authoring.ts"
+    },
+    {
+      "from": "module:lib/authoring.ts",
+      "to": "module:lib/tools/credentialUses.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/authoring.ts"
+    },
+    {
+      "from": "module:lib/authoring.ts",
+      "to": "module:lib/tools/oauthTools.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/authoring.ts"
+    },
+    {
       "from": "module:lib/chatgpt/adapter.ts",
       "to": "module:lib/chatgpt/oauth.ts",
       "rel": "imports",
@@ -28864,6 +29137,13 @@
       "rel": "requires_env",
       "tier": "extracted",
       "evidence": "lib/config.ts"
+    },
+    {
+      "from": "module:lib/connect.ts",
+      "to": "module:lib/skills.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/connect.ts"
     },
     {
       "from": "module:lib/dispatch.ts",
@@ -29504,6 +29784,13 @@
     },
     {
       "from": "module:lib/mcp/server.ts",
+      "to": "module:lib/authoring.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/mcp/server.ts"
+    },
+    {
+      "from": "module:lib/mcp/server.ts",
       "to": "module:lib/compile.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -29540,6 +29827,13 @@
     {
       "from": "module:lib/mcp/server.ts",
       "to": "module:lib/observability/metrics.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/mcp/server.ts"
+    },
+    {
+      "from": "module:lib/mcp/server.ts",
+      "to": "module:lib/project.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/mcp/server.ts"
@@ -35348,6 +35642,13 @@
       "evidence": "scripts/assistant_worker.ts"
     },
     {
+      "from": "module:scripts/cli.ts",
+      "to": "module:lib/connect.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/cli.ts"
+    },
+    {
       "from": "module:scripts/context_report.ts",
       "to": "module:lib/loadEnv.ts",
       "rel": "imports",
@@ -36504,6 +36805,13 @@
     },
     {
       "from": "module:scripts/syndicate_chat.ts",
+      "to": "module:lib/syndicateSchema.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/syndicate_chat.ts"
+    },
+    {
+      "from": "module:scripts/syndicate_chat.ts",
       "to": "env:CHAT_STREAMING",
       "rel": "requires_env",
       "tier": "extracted",
@@ -36627,6 +36935,20 @@
       "rel": "requires_env",
       "tier": "extracted",
       "evidence": "scripts/telemetry_admin.ts"
+    },
+    {
+      "from": "module:scripts/validate.ts",
+      "to": "module:lib/authoring.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/validate.ts"
+    },
+    {
+      "from": "module:scripts/validate.ts",
+      "to": "module:lib/project.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/validate.ts"
     },
     {
       "from": "module:scripts/wiki/build.ts",

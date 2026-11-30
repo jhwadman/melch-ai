@@ -15,9 +15,9 @@
  * A SKILL.md's frontmatter is read by the skills harness's own parser
  * (lib/tools/skills/frontmatter.ts), the one an agent's `skills:` uses.
  */
-import { closeSync, constants as fsConstants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readSync, readdirSync, readFileSync, statSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, constants as fsConstants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readSync, readdirSync, readFileSync, realpathSync, writeSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { MAX_SKILL_MD_CHARS, parseSkillMd } from './tools/skills/frontmatter.ts';
@@ -154,6 +154,65 @@ function walk(dir: string, base: string = dir): string[] {
   return out.sort();
 }
 
+/** Whether the nearest existing folder of `dst`, at or below `destination`, resolves outside it. */
+function leadsOutside(dst: string, destination: string): boolean {
+  if (!existsSync(destination)) return false;
+  let dir = dirname(dst);
+  while (!existsSync(dir) && dirname(dir) !== dir) dir = dirname(dir);
+  if (!resolve(dir).startsWith(resolve(destination))) return false;
+  const real = realpathSync(dir);
+  const root = realpathSync(destination);
+  return real !== root && !real.startsWith(root + sep);
+}
+
+/**
+ * Copy one file's bytes to `dst` on a single handle, never through a
+ * symlink (O_NOFOLLOW): created with O_EXCL when absent, else read and
+ * compared on the handle it would be written through. Returns what happened.
+ */
+function copyFile(dst: string, bytes: Buffer, opts: { force?: boolean; dryRun?: boolean }): 'written' | 'unchanged' | 'skipped' {
+  const NOFOLLOW = fsConstants.O_NOFOLLOW ?? 0;
+  if (!opts.dryRun) {
+    mkdirSync(dirname(dst), { recursive: true });
+    try {
+      const fd = openSync(dst, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | NOFOLLOW, 0o644);
+      try {
+        writeSync(fd, bytes);
+      } finally {
+        closeSync(fd);
+      }
+      return 'written';
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') {
+        if ((err as NodeJS.ErrnoException).code === 'ELOOP') return 'skipped';
+        throw err;
+      }
+    }
+  }
+  let fd: number;
+  try {
+    fd = openSync(dst, (opts.dryRun ? fsConstants.O_RDONLY : fsConstants.O_RDWR) | NOFOLLOW);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT' && opts.dryRun) return 'written';
+    if (code === 'ELOOP' || code === 'EISDIR') return 'skipped';
+    throw err;
+  }
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) return 'skipped';
+    if (readFileSync(fd).equals(bytes)) return 'unchanged';
+    if (!opts.force) return 'skipped';
+    if (!opts.dryRun) {
+      ftruncateSync(fd, 0);
+      writeSync(fd, bytes, 0, bytes.length, 0);
+    }
+    return 'written';
+  } finally {
+    closeSync(fd);
+  }
+}
+
 /** Copy the suite into every destination. Returns one result per destination. */
 export function installSkills(opts: InstallOptions = {}): InstallResult[] {
   const source = opts.source ?? resolveSkillsSource();
@@ -176,14 +235,12 @@ export function installSkills(opts: InstallOptions = {}): InstallResult[] {
         if (!resolve(dst).startsWith(resolve(destSkillDir))) throw new Error(`refusing to write outside ${destSkillDir}: ${rel}`);
         const label = relative(destination, dst);
         const bytes = readFileSync(src);
-        if (existsSync(dst)) {
-          if (statSync(dst).isFile() && readFileSync(dst).equals(bytes)) { result.unchanged.push(label); continue; }
-          if (!opts.force) { result.skipped.push(label); continue; }
-        }
-        if (!opts.dryRun) {
-          mkdirSync(dirname(dst), { recursive: true });
-          writeFileSync(dst, bytes);
-        }
+        // Never written through a link: a symlinked file, or a folder on the way that leads out of the destination.
+        // A folder on the way that resolves out of the destination is never written into.
+        if (leadsOutside(dst, destination)) { result.skipped.push(label); continue; }
+        const outcome = copyFile(dst, bytes, opts);
+        if (outcome === 'unchanged') { result.unchanged.push(label); continue; }
+        if (outcome === 'skipped') { result.skipped.push(label); continue; }
         result.written.push(label);
       }
     }

@@ -20,6 +20,8 @@
  *   --http                Streamable HTTP at /mcp instead of stdio
  *   --host <addr>         HTTP bind (MCP_HOST, default 127.0.0.1)
  *   --port <n>            HTTP port (MCP_PORT, default 4100)
+ *   --authoring           over HTTP, also serve melch_validate and melch_describe
+ *                         (always on over stdio)
  *
  * Environment (all optional):
  *   MCP_SERVER_SECRET     bearer every HTTP request presents; required, 32+
@@ -46,12 +48,14 @@ export interface McpCliArgs {
   http: boolean;
   host?: string;
   port?: number;
+  /** The authoring tools over HTTP (stdio always has them). */
+  authoring: boolean;
   help: boolean;
 }
 
 /** The bin's flags. Throws, naming the flag, on one it does not know. */
 export function parseMcpArgs(argv: string[]): McpCliArgs {
-  const out: McpCliArgs = { syndicates: [], http: false, help: false };
+  const out: McpCliArgs = { syndicates: [], http: false, authoring: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const value = () => {
@@ -62,6 +66,7 @@ export function parseMcpArgs(argv: string[]): McpCliArgs {
     if (a === '--help' || a === '-h') out.help = true;
     else if (a === '--http') out.http = true;
     else if (a === '--stdio') out.http = false;
+    else if (a === '--authoring') out.authoring = true;
     else if (a === '--syndicate') out.syndicates.push(value());
     else if (a === '--agents-dir') out.agentsDir = value();
     else if (a === '--host') out.host = value();
@@ -76,10 +81,12 @@ export function parseMcpArgs(argv: string[]): McpCliArgs {
 }
 
 const HELP = [
-  'Usage: melchizedek-mcp [--syndicate <id>]... [--agents-dir <dir>] [--http [--host <addr>] [--port <n>]]',
+  'Usage: melchizedek-mcp [--syndicate <id>]... [--agents-dir <dir>] [--http [--host <addr>] [--port <n>] [--authoring]]',
   '',
   'Serves syndicates as MCP tools: one tool per syndicate ({ message, session_id? }),',
   'plus melch_resume for a turn that paused (an approval, a question, an authorization).',
+  'Over stdio (and over HTTP with --authoring) also melch_validate({ file }) and melch_describe({ name })',
+  'for the files in the agents directory. With no agent files it serves no agent tools and stays up.',
   'stdio by default (Claude Code: claude mcp add melch -- npx melchizedek-mcp);',
   '--http serves Streamable HTTP at /mcp on 127.0.0.1; a wider --host needs MCP_SERVER_SECRET.',
   'Environment variables are listed at the top of scripts/mcp_server.ts.',
@@ -138,7 +145,7 @@ export async function startMcpServer(argv: string[] = process.argv.slice(2)): Pr
   const log = (m: string) => console.error(`[MCP] ${m}`);
   const warn = (m: string) => console.error(`[MCP] ⚠ ${m}`);
 
-  const { createMcpServer, mcpBindProblem, mcpHttpApp, serveMcpStdio, toolNameFor } = await import('../lib/mcp/server.ts');
+  const { createMcpServer, mcpBindProblem, mcpHttpApp, serveMcpStdio, toolNameFor, RESERVED_TOOL_NAMES } = await import('../lib/mcp/server.ts');
   const { loadSyndicate, nestedLoader } = await import('../lib/loadSyndicate.ts');
   const { syndicateOAuthHostProblems } = await import('../lib/tools/oauthTools.ts');
   const { syndicateCredentialHostProblems } = await import('../lib/tools/credentialUses.ts');
@@ -168,10 +175,18 @@ export async function startMcpServer(argv: string[] = process.argv.slice(2)): Pr
     } catch {
       files = [];
     }
-    if (!files.length) fatal(`No syndicates at the root of ${agentsDir}. Name one: melchizedek-mcp --syndicate <id> (a shipped example works: --syndicate tutor).`);
+    // An empty project still gets a live server: an agent config written
+    // before the first agent file then works once a file appears and the
+    // client restarts the server.
+    if (!files.length) warn(`No agent files at the root of ${agentsDir}: serving no agent tools. Add one (npx melchizedek-agents init), or name one: --syndicate <id>.`);
   }
   const syndicates: Array<{ id: string; config: import('../lib/loadSyndicate.ts').SyndicateYamlConfig }> = [];
   for (const file of files) {
+    const id = toolNameFor(path.basename(file));
+    if (RESERVED_TOOL_NAMES.includes(id)) {
+      warn(`Skipped ${file}: its tool name ${id} is one of the server's own (${RESERVED_TOOL_NAMES.join(', ')}); rename the file.`);
+      continue;
+    }
     try {
       const config = loadSyndicate(file, { bindings: bindings(), shippedFallback: named });
       // The operator's host allowlists hold here as on the A2A server (ADR 0114, ADR 0122).
@@ -185,14 +200,15 @@ export async function startMcpServer(argv: string[] = process.argv.slice(2)): Pr
       };
       const problems = [...syndicateOAuthHostProblems([config], { load }), ...syndicateCredentialHostProblems([config], { load })];
       if (problems.length) throw new Error(`refused by the operator's host allowlists:\n  - ${problems.join('\n  - ')}`);
-      syndicates.push({ id: toolNameFor(path.basename(file)), config });
+      syndicates.push({ id, config });
     } catch (err: unknown) {
       const why = (err as NodeJS.ErrnoException)?.code === 'ENOENT' ? 'not found' : err instanceof Error ? err.message : String(err);
       if (named) fatal(`${file}: ${why}`);
       warn(`Skipped ${file}: ${why.split('\n')[0]}`);
     }
   }
-  if (!syndicates.length) fatal('No syndicate loaded.');
+  if (!syndicates.length && files.length) warn('No agent file loaded: serving no agent tools.');
+  const authoring = !args.http || args.authoring;
 
   // ── Storage, budgets, tool credentials: as melchizedek-serve ─────────────
   const databaseUrl = process.env.DATABASE_URL?.trim() || undefined;
@@ -241,6 +257,8 @@ export async function startMcpServer(argv: string[] = process.argv.slice(2)): Pr
 
   const mcp = createMcpServer({
     syndicates,
+    authoring,
+    agentsDir,
     ...(pg ? { sessionService: pg.sessionService, turnLock: pg.turnLock, audit: pg.audit } : {}),
     ...(pg?.memoryService ? { memoryService: pg.memoryService } : {}),
     taskTimeoutMs: envInt('A2A_TASK_TIMEOUT_MS', 15 * 60 * 1000),
@@ -253,7 +271,7 @@ export async function startMcpServer(argv: string[] = process.argv.slice(2)): Pr
     log,
     warn,
   });
-  const toolList = syndicates.map((s) => s.id).join(', ');
+  const toolList = mcp.tools().map((t) => t.name).join(', ');
 
   const graceMs = envInt('A2A_SHUTDOWN_GRACE_MS', 25_000);
   let stopping = false;
@@ -278,7 +296,7 @@ export async function startMcpServer(argv: string[] = process.argv.slice(2)): Pr
     const { HEADER_VALUE_PATTERN } = await import('../lib/a2a/identity.ts');
     if (!HEADER_VALUE_PATTERN.test(scope)) fatal('MCP_USER_ID must match [A-Za-z0-9._-]{1,64}');
     await serveMcpStdio(mcp, { caller: { scopeKey: scope, caller: 'local' } });
-    log(`✓ Serving ${syndicates.length} syndicate tool(s) over stdio: ${toolList}`);
+    log(`✓ Serving ${syndicates.length} agent tool(s) over stdio: ${toolList}`);
     process.stdin.on('end', () => void stop('stdin closed'));
     return;
   }
@@ -309,7 +327,7 @@ export async function startMcpServer(argv: string[] = process.argv.slice(2)): Pr
   await new Promise<void>((resolve) => {
     app.listen(port, host, () => resolve());
   });
-  log(`✓ Serving ${syndicates.length} syndicate tool(s) at http://${host.includes(':') ? `[${host}]` : host}:${port}/mcp: ${toolList}`);
+  log(`✓ Serving ${syndicates.length} agent tool(s) at http://${host.includes(':') ? `[${host}]` : host}:${port}/mcp: ${toolList}`);
   log(`  auth     ${process.env.MCP_SERVER_SECRET?.trim() ? 'bearer MCP_SERVER_SECRET' : 'none (loopback only)'}`);
   log(`  storage  ${pg ? 'postgres' : 'in-memory (lost on restart)'}`);
   log(`  oauth    ${oauth.summary}`);

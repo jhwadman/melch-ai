@@ -9,6 +9,13 @@
  * (`adk_request_confirmation`), a workflow question (`ask_user`), or an OAuth
  * consent.
  *
+ * With `authoring`, two tools help write agent files (lib/authoring.ts):
+ * `melch_validate({ file })` checks one file in `agentsDir` with no key and
+ * no model call, and `melch_describe({ name })` returns what an application
+ * needs to call an agent. `file` and `name` resolve inside `agentsDir` or
+ * are refused. The bin turns them on over stdio and, with --authoring, over
+ * HTTP.
+ *
  * WHY it drives the A2A executor: every turn semantic the A2A server applies
  * (budgets, the concurrency caps, one turn at a time per conversation, the
  * approval answer read from the stored events, the deadline, cancellation,
@@ -58,9 +65,16 @@ import type { Policy } from '../a2a/policy.ts';
 import type { TaskRecord } from '../observability/metrics.ts';
 import type { AuditSink } from '../observability/audit.ts';
 import type { ToolCredentials } from '../tools/oauthConsent.ts';
+import { describeAgentFile, resolveInsideAgents, validateAgentFile } from '../authoring.ts';
+import { resolveAgentsDir } from '../project.ts';
 
 /** The tool that answers a paused turn. Never a syndicate's tool name. */
 export const RESUME_TOOL = 'melch_resume';
+/** The authoring tools (on with `authoring`). */
+export const VALIDATE_TOOL = 'melch_validate';
+export const DESCRIBE_TOOL = 'melch_describe';
+/** The server's own tool names: an agent file never takes one. */
+export const RESERVED_TOOL_NAMES: readonly string[] = [RESUME_TOOL, VALIDATE_TOOL, DESCRIBE_TOOL];
 
 /** MCP tool names (Claude Code and Codex accept these): letters, digits, `_` and `-`, at most 64. */
 const TOOL_NAME_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
@@ -94,8 +108,12 @@ export interface McpCaller {
 export const LOCAL_CALLER: McpCaller = { scopeKey: 'default', caller: 'local' };
 
 export interface McpServerOptions {
-  /** THE DELIBERATE ACT OF EXPOSURE: only these syndicates are tools. */
+  /** THE DELIBERATE ACT OF EXPOSURE: only these syndicates are tools. May be empty. */
   syndicates: McpSyndicate[];
+  /** Serve melch_validate and melch_describe over the files in `agentsDir`. Default false. */
+  authoring?: boolean;
+  /** The folder the authoring tools read (default: the project's agents folder). */
+  agentsDir?: string;
   /** The MCP server name in the handshake. Default `melchizedek`. */
   name?: string;
   /** The version in the handshake. */
@@ -142,7 +160,7 @@ export interface McpTurnOutcome {
 }
 
 export interface MelchMcpServer {
-  /** The tools/list entries: one per syndicate, then melch_resume. */
+  /** The tools/list entries: one per syndicate, then melch_resume, then the authoring tools when on. */
   tools(): Tool[];
   /** A low-level MCP Server for one connection, bound to its caller. */
   connect(caller: McpCaller): Server;
@@ -256,6 +274,7 @@ export function createMcpServer(options: McpServerOptions): MelchMcpServer {
   for (const s of options.syndicates) {
     if (!TOOL_NAME_PATTERN.test(s.id)) throw new Error(`MCP tool name '${s.id}' must match [A-Za-z0-9_-]{1,64}.`);
     if (s.id === RESUME_TOOL) throw new Error(`'${RESUME_TOOL}' is reserved for resuming a paused turn; rename the syndicate file.`);
+    if (options.authoring && (s.id === VALIDATE_TOOL || s.id === DESCRIBE_TOOL)) throw new Error(`'${s.id}' is the server's own authoring tool; rename the syndicate file.`);
     if (byName.has(s.id)) throw new Error(`Two syndicates would both be the MCP tool '${s.id}'.`);
     byName.set(s.id, s);
   }
@@ -425,7 +444,61 @@ export function createMcpServer(options: McpServerOptions): MelchMcpServer {
     },
   };
 
-  const tools = (): Tool[] => [...[...byName.values()].map(syndicateTool), resumeTool];
+  const agentsDir = options.authoring ? (options.agentsDir ?? resolveAgentsDir()) : undefined;
+  const validateTool: Tool = {
+    name: VALIDATE_TOOL,
+    title: 'Validate a melch agent file',
+    description:
+      'Checks one agent file in the project\'s agents folder the way the loader will: the YAML, the syndicate schema and every nested '
+      + 'yaml_reference, with no key and no model call. Returns ok, each problem as "path — message", and portability warnings, which never fail a file. '
+      + 'Run it after every edit to an agent file.',
+    inputSchema: {
+      type: 'object',
+      properties: { file: { type: 'string', description: 'The agent file, relative to the agents folder (for example research_desk.yaml).' } },
+      required: ['file'],
+      additionalProperties: false,
+    },
+  };
+  const describeTool: Tool = {
+    name: DESCRIBE_TOOL,
+    title: 'Describe a melch agent',
+    description:
+      'What an application needs to call an agent in the agents folder: its agents with their models and tools, the environment variable '
+      + 'names they read (never values), and its output schema when it declares one.',
+    inputSchema: {
+      type: 'object',
+      properties: { name: { type: 'string', description: 'The agent file\'s name, without .yaml (for example research_desk).' } },
+      required: ['name'],
+      additionalProperties: false,
+    },
+  };
+
+  const tools = (): Tool[] => [...[...byName.values()].map(syndicateTool), resumeTool, ...(agentsDir ? [validateTool, describeTool] : [])];
+
+  const authoringCall = (toolName: string, args: Record<string, unknown>): CallToolResult => {
+    const dir = agentsDir as string;
+    if (toolName === VALIDATE_TOOL) {
+      const where = resolveInsideAgents(dir, typeof args.file === 'string' ? args.file : '');
+      if ('error' in where) return textResult(where.error, true);
+      const report = validateAgentFile(where.rel, dir);
+      const lines = [
+        `${report.file}: ${report.ok ? 'valid' : `${report.problems.length} problem(s)`}`,
+        ...report.problems.map((p) => `- ${p}`),
+        ...report.warnings.map((w) => `- warning: ${w}`),
+      ];
+      return { content: [{ type: 'text', text: lines.join('\n') }], structuredContent: { ...report } };
+    }
+    const raw = typeof args.name === 'string' ? args.name.trim() : '';
+    const where = resolveInsideAgents(dir, /\.ya?ml$/i.test(raw) ? raw : `${raw}.yaml`);
+    if (!raw || 'error' in where) return textResult(!raw ? 'name is required: an agent file\'s name.' : (where as { error: string }).error, true);
+    try {
+      const description = describeAgentFile(where.rel, dir);
+      return { content: [{ type: 'text', text: JSON.stringify(description, null, 2) }], structuredContent: { ...description } };
+    } catch (err: unknown) {
+      const first = (err as { issues?: string[] }).issues?.[0] ?? (err instanceof Error ? err.message.split('\n')[0] : String(err));
+      return textResult(`${raw} does not load: ${(err as NodeJS.ErrnoException)?.code === 'ENOENT' ? 'not found' : first}. Run ${VALIDATE_TOOL} on it for every problem.`, true);
+    }
+  };
 
   const readSessionId = (raw: unknown): string | { error: string } => {
     if (raw === undefined || raw === null || raw === '') return randomUUID();
@@ -438,6 +511,7 @@ export function createMcpServer(options: McpServerOptions): MelchMcpServer {
   const call: MelchMcpServer['call'] = async (caller, toolName, rawArgs, extra = {}) => {
     const args = (rawArgs && typeof rawArgs === 'object' ? rawArgs : {}) as Record<string, unknown>;
     try {
+      if (agentsDir && (toolName === VALIDATE_TOOL || toolName === DESCRIBE_TOOL)) return authoringCall(toolName, args);
       if (toolName === RESUME_TOOL) {
         const sid = args.session_id;
         if (typeof sid !== 'string' || !SESSION_ID_PATTERN.test(sid)) return textResult('session_id is required: the session_id of the paused turn.', true);

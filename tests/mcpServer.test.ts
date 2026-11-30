@@ -16,7 +16,7 @@ delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -30,7 +30,7 @@ import { ReadBuffer, serializeMessage } from '@modelcontextprotocol/sdk/shared/s
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js';
 
-import { createMcpServer, mcpBindProblem, mcpHttpApp, serveMcpStdio, toolNameFor, RESUME_TOOL } from '../lib/mcp/server.ts';
+import { createMcpServer, mcpBindProblem, mcpHttpApp, serveMcpStdio, toolNameFor, DESCRIBE_TOOL, RESUME_TOOL, VALIDATE_TOOL } from '../lib/mcp/server.ts';
 import type { MelchMcpServer } from '../lib/mcp/server.ts';
 import { parseMcpArgs } from '../scripts/mcp_server.ts';
 import { loadSyndicate } from '../lib/loadSyndicate.ts';
@@ -167,7 +167,7 @@ let closeSessions: () => Promise<void> = async () => {};
 
 before(async () => {
   const syndicates = ['echo', 'mailer', 'slow', 'verdict', 'desk'].map((id) => ({ id, config: loadSyndicate(`${id}.yaml`) }));
-  mcp = createMcpServer({ syndicates, resolveModel, onTaskEnd: (r) => records.push(r), log: () => {}, warn: () => {} });
+  mcp = createMcpServer({ syndicates, resolveModel, authoring: true, agentsDir: dir, onTaskEnd: (r) => records.push(r), log: () => {}, warn: () => {} });
 
   const toServer = new PassThrough();
   const fromServer = new PassThrough();
@@ -198,9 +198,9 @@ after(async () => {
 const textOf = (r: any) => (r.content ?? []).map((c: any) => c.text ?? '').join('\n');
 
 for (const [label, client] of [['stdio', () => stdioClient], ['http', () => httpClient]] as const) {
-  test(`${label}: each syndicate is a tool, plus ${RESUME_TOOL}`, async () => {
+  test(`${label}: each syndicate is a tool, plus ${RESUME_TOOL} and, with authoring, ${VALIDATE_TOOL} and ${DESCRIBE_TOOL}`, async () => {
     const { tools } = await client().listTools();
-    assert.deepEqual(tools.map((t) => t.name).sort(), ['desk', 'echo', 'mailer', RESUME_TOOL, 'slow', 'verdict'].sort());
+    assert.deepEqual(tools.map((t) => t.name).sort(), ['desk', 'echo', 'mailer', RESUME_TOOL, 'slow', 'verdict', VALIDATE_TOOL, DESCRIBE_TOOL].sort());
     const echo = tools.find((t) => t.name === 'echo')!;
     assert.match(echo.description ?? '', /^Repeats how many things you have said\./);
     assert.deepEqual(echo.inputSchema.required, ['message']);
@@ -367,14 +367,116 @@ test('the bin over real stdio: stdout carries only the protocol', async () => {
   try {
     await client.connect(transport);
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map((t) => t.name).sort(), ['echo', 'mailer', RESUME_TOOL].sort());
+    assert.deepEqual(tools.map((t) => t.name).sort(), ['echo', 'mailer', RESUME_TOOL, VALIDATE_TOOL, DESCRIBE_TOOL].sort());
   } finally {
     await client.close().catch(() => {});
   }
 });
 
+/** The bin over real stdio in `agentsDir`; returns the tool names and what it printed on stderr. */
+async function binTools(agentsDir: string, extra: string[] = []): Promise<{ names: string[]; stderr: string }> {
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: ['--disable-warning=DEP0040', '--experimental-strip-types', 'scripts/mcp_server.ts', '--agents-dir', agentsDir, ...extra],
+    env: { ...(process.env as Record<string, string>), MELCHIZEDEK_DOTENV: 'off', DATABASE_URL: '' },
+    stderr: 'pipe',
+  });
+  let stderr = '';
+  transport.stderr?.on('data', (c: Buffer) => (stderr += c.toString()));
+  const client = new Client({ name: 'bin', version: '1.0.0' });
+  try {
+    await client.connect(transport);
+    const { tools } = await client.listTools();
+    return { names: tools.map((t) => t.name).sort(), stderr };
+  } finally {
+    await client.close().catch(() => {});
+  }
+}
+
+test('the bin starts in an empty agents folder, and in a missing one, with no agent tools', async () => {
+  const empty = mkdtempSync(join(tmpdir(), 'melch-mcp-empty-'));
+  try {
+    const r = await binTools(empty);
+    assert.deepEqual(r.names, [RESUME_TOOL, VALIDATE_TOOL, DESCRIBE_TOOL].sort());
+    assert.match(r.stderr, /No agent files at the root of .*serving no agent tools/);
+    const missing = await binTools(join(empty, 'nowhere'));
+    assert.deepEqual(missing.names, [RESUME_TOOL, VALIDATE_TOOL, DESCRIBE_TOOL].sort());
+  } finally {
+    rmSync(empty, { recursive: true, force: true });
+  }
+});
+
+test('the bin skips an agent file whose tool name is one of its own, and starts when every file is skipped', async () => {
+  const d = mkdtempSync(join(tmpdir(), 'melch-mcp-reserved-'));
+  try {
+    for (const name of ['melch_validate', 'melch_describe', 'melch_resume']) {
+      writeFileSync(join(d, `${name}.yaml`), ['syndicate_name: X', 'orchestrator:', '  name: A', '  model: ollama/x', '  instruction: Hi.'].join('\n'));
+    }
+    writeFileSync(join(d, 'broken.yaml'), 'syndicate_name: Broken\norchestrator: 3\n');
+    const r = await binTools(d);
+    assert.deepEqual(r.names, [RESUME_TOOL, VALIDATE_TOOL, DESCRIBE_TOOL].sort());
+    for (const name of ['melch_validate', 'melch_describe', 'melch_resume']) assert.match(r.stderr, new RegExp(`Skipped ${name}\\.yaml: its tool name ${name} is one of the server's own`));
+    assert.match(r.stderr, /Skipped broken\.yaml/);
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test(`${VALIDATE_TOOL}: a valid file, a file with problems, and paths outside the agents folder refused`, async () => {
+  const ok: any = await mcp.call({ scopeKey: 'default', caller: 'local' }, VALIDATE_TOOL, { file: 'echo.yaml' });
+  assert.equal(ok.isError, undefined);
+  assert.deepEqual(ok.structuredContent, { file: 'echo.yaml', ok: true, problems: [], warnings: [] });
+  writeFileSync(join(dir, 'zz_bad.yaml'), ['syndicate_name: Bad', 'orchestrator:', '  name: A', '  model: ollama/x', '  instrucion: Hi.', '  mcp_servers:', '    - name: local', '      url: http://127.0.0.1:7318/mcp', '      tools: [search]'].join('\n'));
+  try {
+    const bad: any = await mcp.call({ scopeKey: 'default', caller: 'local' }, VALIDATE_TOOL, { file: 'zz_bad.yaml' });
+    assert.equal(bad.structuredContent.ok, false);
+    assert.ok(bad.structuredContent.problems.some((p: string) => /^orchestrator\.instrucion — /.test(p)), JSON.stringify(bad.structuredContent));
+    assert.ok(bad.structuredContent.warnings.some((w: string) => /orchestrator\.mcp_servers\[0\]\.url — 127\.0\.0\.1:7318/.test(w)));
+  } finally {
+    rmSync(join(dir, 'zz_bad.yaml'), { force: true });
+  }
+  const outsideDir = mkdtempSync(join(tmpdir(), 'melch-mcp-outside-'));
+  writeFileSync(join(outsideDir, 'secret.yaml'), 'x: 1');
+  symlinkSync(join(outsideDir, 'secret.yaml'), join(dir, 'link.yaml'));
+  try {
+    for (const file of ['../echo.yaml', join(outsideDir, 'secret.yaml'), 'link.yaml', 'echo.txt', '']) {
+      const r: any = await mcp.call({ scopeKey: 'default', caller: 'local' }, VALIDATE_TOOL, { file });
+      assert.equal(r.isError, true, `${file} is refused`);
+      assert.equal(r.structuredContent, undefined);
+    }
+  } finally {
+    rmSync(join(dir, 'link.yaml'), { force: true });
+    rmSync(outsideDir, { recursive: true, force: true });
+  }
+});
+
+test(`${DESCRIBE_TOOL}: what an application needs to call an agent`, async () => {
+  const r: any = await mcp.call({ scopeKey: 'default', caller: 'local' }, DESCRIBE_TOOL, { name: 'verdict' });
+  assert.equal(r.isError, undefined, textOf(r));
+  const d = r.structuredContent;
+  assert.equal(d.name, 'verdict');
+  assert.deepEqual(d.agents, [{ name: 'Judge', model: 'scripted/judge', tools: [] }]);
+  assert.ok(Array.isArray(d.env));
+  assert.deepEqual(d.output_schema, { type: 'object', properties: { verdict: { type: 'string' } }, required: ['verdict'] });
+  const mailer: any = await mcp.call({ scopeKey: 'default', caller: 'local' }, DESCRIBE_TOOL, { name: 'mailer' });
+  assert.deepEqual(mailer.structuredContent.agents[0].tools, ['mcp_test_send']);
+  assert.equal(mailer.structuredContent.output_schema, undefined);
+  for (const name of ['../mailer', 'nowhere', '']) {
+    const refused: any = await mcp.call({ scopeKey: 'default', caller: 'local' }, DESCRIBE_TOOL, { name });
+    assert.equal(refused.isError, true, `${name} is refused`);
+  }
+});
+
+test('the authoring tools are off unless asked for, and their names are reserved when on', () => {
+  const plain = createMcpServer({ syndicates: [{ id: 'echo', config: loadSyndicate('echo.yaml') }], resolveModel, log: () => {}, warn: () => {} });
+  assert.deepEqual(plain.tools().map((t) => t.name), ['echo', RESUME_TOOL]);
+  assert.throws(() => createMcpServer({ authoring: true, agentsDir: dir, syndicates: [{ id: VALIDATE_TOOL, config: loadSyndicate('echo.yaml') }] }), /authoring tool/);
+  assert.deepEqual(createMcpServer({ syndicates: [] }).tools().map((t) => t.name), [RESUME_TOOL]);
+});
+
 test('flags and tool names', () => {
-  assert.deepEqual(parseMcpArgs(['--syndicate', 'a', 'b', '--http', '--port', '4200']), { syndicates: ['a', 'b'], http: true, help: false, port: 4200 });
+  assert.deepEqual(parseMcpArgs(['--syndicate', 'a', 'b', '--http', '--port', '4200']), { syndicates: ['a', 'b'], http: true, authoring: false, help: false, port: 4200 });
+  assert.equal(parseMcpArgs(['--http', '--authoring']).authoring, true);
   assert.throws(() => parseMcpArgs(['--bogus']), /Unknown flag/);
   assert.throws(() => parseMcpArgs(['--port']), /needs a value/);
   assert.equal(toolNameFor('research desk.v2.yaml'), 'research_desk_v2');
