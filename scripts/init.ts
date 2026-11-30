@@ -344,12 +344,28 @@ function main(): void {
   if (result.namespace) console.log(`✓ memory_namespace: ${result.namespace}`);
   if (result.envCreated) console.log('✓ created .env from the template — add the keys your models need');
   const inPackage = fileURLToPath(import.meta.url).includes(`${'node_modules'}`);
-  const run = (bin: string, script: string) => (inPackage ? `npx ${bin}` : `npm run ${script} --`);
-  console.log(`
-Next:
-  ${run('melchizedek-doctor', 'doctor')}                       which keys ${name}.yaml needs, and whether it is ready
-  ${run('melchizedek-chat', 'chat:syndicate')} --syndicate ${name}   talk to it
-  ${run('melchizedek-serve', 'start:a2a')} ${name}.yaml            serve it over A2A`);
+  console.log(nextSteps(name, inPackage));
+}
+
+/**
+ * The commands printed after a scaffold. From an installed package or npx
+ * (the script under node_modules) they go through the dispatcher, the one
+ * name on the registry that is this package; in a clone they are npm scripts.
+ */
+export function nextSteps(name: string, inPackage: boolean): string {
+  const lines = inPackage
+    ? [
+        ['npx melchizedek-agents doctor', `which keys ${name}.yaml needs, and whether it is ready`],
+        [`npx melchizedek-agents run ${name} -- "Hello"`, 'one turn; without a message, a chat'],
+        [`npx melchizedek-agents serve ${name}.yaml`, 'serve it over A2A'],
+      ]
+    : [
+        ['npm run doctor --', `which keys ${name}.yaml needs, and whether it is ready`],
+        [`npm run chat:syndicate -- --syndicate ${name}`, 'talk to it'],
+        [`npm run start:a2a -- ${name}.yaml`, 'serve it over A2A'],
+      ];
+  const width = Math.max(...lines.map(([cmd]) => cmd.length)) + 3;
+  return `\nNext:\n${lines.map(([cmd, what]) => `  ${cmd.padEnd(width)}${what}`).join('\n')}`;
 }
 
 const invokedAsMain = (() => {
