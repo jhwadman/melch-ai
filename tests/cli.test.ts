@@ -83,8 +83,7 @@ const REACHED: Record<string, RegExp> = {
   connect: /Usage: melchizedek-agents connect/,
 };
 
-const LATER = new Set(['run']); // its --help arrives with the chat flags
-for (const name of Object.keys(SUBCOMMANDS).filter((n) => !LATER.has(n))) {
+for (const name of Object.keys(SUBCOMMANDS)) {
   test(`${name} --help reaches its script`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'melch-cli-'));
     try {
