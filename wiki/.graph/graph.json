@@ -2416,10 +2416,10 @@
       }
     },
     {
-      "id": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md",
+      "id": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "kind": "doc",
-      "label": "ADR 0165: The repository root is the plugin each coding agent installs",
-      "source": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md",
+      "label": "ADR 0168: The repository root is the plugin each coding agent installs",
+      "source": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "attrs": {
         "type": "decision",
         "status": "stable",
@@ -19945,46 +19945,46 @@
       "evidence": "/decisions/0164-registered-tools-are-described-by-their-shape.md:25"
     },
     {
-      "from": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md",
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "to": "file:.claude-plugin/marketplace.json",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
     },
     {
-      "from": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md",
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "to": "file:.claude-plugin/plugin.json",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
     },
     {
-      "from": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md",
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "to": "file:mcp_config.json",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
     },
     {
-      "from": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md",
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "to": "file:plugin.json",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
     },
     {
-      "from": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md",
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "to": "file:tests/pluginManifest.test.ts",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md frontmatter"
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md frontmatter"
     },
     {
-      "from": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md",
+      "from": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "to": "/operations/agent-skills.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md:29"
+      "evidence": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md:29"
     },
     {
       "from": "/memory/architecture.md",
@@ -22389,7 +22389,7 @@
     },
     {
       "from": "/operations/agent-skills.md",
-      "to": "/decisions/0165-one-plugin-per-agent-from-the-repository-root.md",
+      "to": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/operations/agent-skills.md:46"
