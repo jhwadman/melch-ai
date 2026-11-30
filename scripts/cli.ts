@@ -25,6 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Subcommand → the script it runs (basename under scripts/), and its one-line summary. */
 export const SUBCOMMANDS: Record<string, { script: string; about: string }> = {
+  connect: { script: '', about: 'install the skills, the melchizedek MCP server entry and the AGENTS.md block into this project' },
   init: { script: 'init', about: 'scaffold a project (melchizedek-init)' },
   run: { script: 'syndicate_chat', about: 'run an agent: run <agent> [--json] [--session <id>] -- "message" (melchizedek-chat)' },
   doctor: { script: 'doctor', about: 'report which agents your keys unlock (melchizedek-doctor)' },
@@ -79,6 +80,10 @@ export async function dispatch(argv: string[]): Promise<number | undefined> {
   if (!entry) {
     console.error(`✗ unknown subcommand "${sub}"\n\n${HELP}`);
     return 2;
+  }
+  if (sub === 'connect') {
+    const { connectMain } = await import('../lib/connect.ts');
+    return connectMain(rest);
   }
   const script = scriptPathFor(entry.script);
   // argv first, then the import: the script reads it when it loads.
