@@ -222,7 +222,7 @@ function loadSyndicates(): LoadedSyndicate[] {
     // The root of config/agents is this deployment's own syndicates, private
     // since the deployment moved to its own repo (ADR 0022): a root file the
     // map does not name goes to /private/deployment/. A root file that shadows
-    // a shipped example or template is the gitignored live copy (ADR 0011)
+    // a shipped example or template is the gitignored live copy
     // and is documented nowhere.
     const isRoot = !file.includes('/');
     if (isRoot && (files.includes(`examples/${file}`) || files.includes(`templates/${file}`))) continue;

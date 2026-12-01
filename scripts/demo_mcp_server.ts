@@ -2,7 +2,7 @@
  * scripts/demo_mcp_server.ts — a small MCP server for the Lyceum Librarian demo.
  *
  * WHY this file exists:
- *   config/agents/librarian.yaml demonstrates the point of MCP: an agent whose
+ *   config/agents/examples/librarian.yaml demonstrates the point of MCP: an agent whose
  *   capabilities are not compiled in but DISCOVERED — the framework dials this
  *   server (lib/tools/mcpToolFactory.ts), lists its tools, and hands them to
  *   the Librarian subagent as live tools. This server is the "site" whose

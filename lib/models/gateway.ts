@@ -8,7 +8,7 @@
  *   OpenAI-compatible endpoint, so a model id whose direct key is absent can
  *   still be served. This module owns that decision and nothing else.
  *
- * THE RULE (plans/model-access-tiers.md, ADR 0012, ADR 0145):
+ * THE RULE (ADR 0012, ADR 0145):
  *   Direct adapters are canonical. By default a model id routes to its
  *   provider's own adapter whenever that provider's key is present, and
  *   only when the key is ABSENT and a gateway is configured does the id

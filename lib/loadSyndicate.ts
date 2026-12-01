@@ -853,7 +853,7 @@ export async function loadSyndicateFromRegistry(
     throw new Error(`Registry document ${registryId} not found`);
   }
 
-  // The registry row is the live copy of a file (scripts/deploy_agent.ts), so
+  // The registry row is the live copy of a file (published with scripts/registry.ts), so
   // it answers to the same schema; the label says where the bad copy lives.
   return resolveAndValidate(data.yaml_content, `registry:${registryId}`, loadOptions);
 }

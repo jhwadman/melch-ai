@@ -11,7 +11,8 @@ command, `npx melchizedek-agents`, connects a project to Claude Code, Codex,
 Antigravity and OpenCode, scaffolds an agent on the provider whose key is
 set, validates and runs it; the repository is a plugin for Claude Code and
 Antigravity; and the skill suite grows to thirteen (ADR 0167, ADR 0168,
-ADR 0169). No migration.
+ADR 0169). One migration, `0028`: a deployment on its own Postgres runs
+`npx melchizedek-agents db apply` before it starts on this version.
 
 ### Breaking — read before upgrading
 
@@ -133,6 +134,15 @@ change:
   clone, and from a package the published image is the way.
 - **`melchizedek-skills --help` prints its usage, and the installer never
   writes through a symlink,** even under `--force`.
+- **The strong Gemini tier is `gemini-4-neon`.** `MODEL_TIERS.gemini.strong`
+  writes `gemini-4-neon`; `gemini-4-argon` stays in that cell's `reads`, so a
+  file written on it is still read as strong and still moves to another
+  provider. The `prompt_writer` template names `gemini-4-neon` in its agents
+  and in the example files inside its instruction. Migration
+  `0028_gemini_4_neon_pricing` adds its price row ($3.00 in, $0.15 cached,
+  $15.00 out per million tokens, checked 2026-11-30), so no written tier id
+  is unpriced. The server refuses to start on a schema behind the one it
+  ships: apply the migration first.
 - **`VERSIONING.md` states the 1.x rule:** a breaking change is a major, a
   new export or bin a minor.
 
