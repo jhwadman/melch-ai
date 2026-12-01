@@ -15,11 +15,11 @@ The three memory modes (`memory_system:` in the YAML):
 - `internal-only`: the default; nothing persists past the process.
 - `session-only`: the running transcript (events and state) persists in the `adk_sessions` table, so a conversation survives a restart.
 - `long-term`: sessions persist, and at session end the transcript is distilled into structured memory facts in `adk_memory_facts`, embedded, and recalled in later sessions.
-- Without Supabase credentials, both persistent modes fall back to in-memory sessions and the startup banner says so. Long-term memory also needs GOOGLE_GENAI_API_KEY, because embeddings and fact extraction run on Gemini.
+- Without Supabase credentials, both persistent modes fall back to in-memory sessions and the startup banner says so. Long-term memory also needs an embedder: GOOGLE_GENAI_API_KEY by default, because embeddings and fact extraction run on Gemini, or `MEMORY_EMBEDDING_PROVIDER=openai` or `ollama` to embed elsewhere (lib/memory/providers.ts).
 Provision Supabase:
 - Create a project at supabase.com; put the Project URL and the service_role key in `.env` as `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
-- Run the SQL from `DOCUMENTATION.md` section 4 (the package ships this file; in a clone it is at the repository root) in the Supabase SQL Editor: it enables pgvector, creates `adk_sessions` and `adk_memory_facts` (a 768-dimension embedding beside `tag`, `fact_date`, `source`, `status`, `keys`, `superseded_by`), the indexes, and the similarity function `match_memory_facts`.
-- Upgrading an older install: `db/memory_v2.sql` in a clone is the upgrade path.
+- Install the schema with `npx melchizedek-agents db print` (paste what it prints into the Supabase SQL Editor) or `npx melchizedek-agents db apply` with `DATABASE_URL` set; `DOCUMENTATION.md` section 4 describes both. The schema enables pgvector, creates `adk_sessions` and `adk_memory_facts` (a 768-dimension embedding beside `tag`, `fact_date`, `source`, `status`, `keys`, `superseded_by`), the indexes, and the similarity function `match_memory_facts`.
+- Upgrading an older install: apply the schema again. The migrations in `db/migrations/` are numbered, each records itself, and they subsume `db/memory_v2.sql`.
 - Harden it: run `db/hardening.sql` in the same editor; it enables deny-by-default row-level security so the anon key cannot read the session or memory tables over the REST API.
 What gets stored:
 - Each record is one line: `[TAG | date: YYYY-MM-DD | source: <who asserted it> | status: active|historical | keys: k1, k2] record text`. Tags: FACT, PREFERENCE, DECISION, ACTION, CONTEXT, INSIGHT, CORRECTION, EPISODE (one narrative summary per session).
@@ -33,7 +33,7 @@ Wire the syndicate:
 - `memory_extraction_model:` (top level, optional): the model that extracts this syndicate's memory records; default MEMORY_EXTRACTION_MODEL.
 - `memory_retention_days:` (top level, optional): days facts in this syndicate's namespace are kept; requires its own `memory_namespace:`; the server prunes at load and daily.
 Prove it:
-- `npx melchizedek-chat --syndicate ares -- "Remember: my project is called athens-prod."` then `npx melchizedek-chat --syndicate ares -- "What do you know about my project?"` (clone: `npm run syndicate:ares -- "..."`). The second run recalls the first.
+- `npx melchizedek-agents run ares -- "Remember: my project is called athens-prod."` then `npx melchizedek-agents run ares -- "What do you know about my project?"` (clone: `npm run syndicate:ares -- "..."`). The second run recalls the first.
 Inspect and erase (clone commands; the scripts are not package executables):
 - `npm run memory -- list` shows every silo with counts; `npm run memory -- list --silo <key>` the records in one silo; `--dupes` groups likely restatements.
 - `npm run memory -- delete --silo <key> <id>` is a dry run that prints what would go; add `--yes` to delete; `--all --yes` erases one silo. Ids may be the 8-character prefix shown by list.
@@ -43,5 +43,5 @@ When recall returns nothing:
 - The tables exist but `match_memory_facts` was never created (rerun the SQL), or the query runs under a different `user_key` than the one that stored the facts.
 - Sessions do not persist between runs: `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY` is missing and the framework fell back to in-memory sessions.
 
-IDENTIFIERS (verbatim): memory_extraction_model:, memory_retention_days:, memory_system:, internal-only, session-only, long-term, adk_sessions, adk_memory_facts, match_memory_facts, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GOOGLE_GENAI_API_KEY, DOCUMENTATION.md, db/memory_v2.sql, db/hardening.sql, preload_memory, load_memory, memory_extraction_rules:, user_key, patient_advocate.yaml, npx melchizedek-chat --syndicate ares, npm run memory -- list, --silo, --dupes, --yes, npm run db:purge, SupabaseVectorMemoryService, melchizedek-agents/memory
+IDENTIFIERS (verbatim): memory_extraction_model:, memory_retention_days:, memory_system:, internal-only, session-only, long-term, adk_sessions, adk_memory_facts, match_memory_facts, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GOOGLE_GENAI_API_KEY, DOCUMENTATION.md, db/memory_v2.sql, db/hardening.sql, preload_memory, load_memory, memory_extraction_rules:, user_key, patient_advocate.yaml, npx melchizedek-agents run ares, npm run memory -- list, --silo, --dupes, --yes, npm run db:purge, SupabaseVectorMemoryService, melchizedek-agents/memory
 LIMITS: the record format line goes in a fenced block. Body under 160 lines.

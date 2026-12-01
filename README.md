@@ -29,7 +29,7 @@ One command per agent installs the agent skills and the `melchizedek` MCP server
 - **Native tools** — Web search, image generation, and a blind image-inventory tool that accepts only a file path, so the expected result can never reach the observer.
 - **Agent-to-Agent (A2A) serving** — Serve any syndicate over HTTP as a JSON-RPC endpoint with bearer auth and rate limiting.
 - **Knowledge bundle** — `wiki/` documents the framework as an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog) bundle; `lib/wiki/` builds, lints, and searches any such bundle (`npm run mcp:wiki` serves the tools to MCP clients).
-- **Coding agent skills** — Eleven skills in the open `SKILL.md` standard for Claude Code, Codex, Antigravity, Cursor, OpenCode, and Gemini CLI, five of them for onboarding a user from whatever credentials they have.
+- **Coding agent skills** — Thirteen skills in the open `SKILL.md` standard for Claude Code, Codex, Antigravity, Cursor, OpenCode, and Gemini CLI, five of them for onboarding a user from whatever credentials they have.
 
 ---
 

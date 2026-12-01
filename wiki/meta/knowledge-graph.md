@@ -7,7 +7,7 @@ tags:
   - graph
 generated:
   by: process:wiki-build
-  at: 2026-11-30
+  at: 2026-12-01
 sources:
   - resource: lib/wiki/entities.ts
   - resource: lib/wiki/extract.ts

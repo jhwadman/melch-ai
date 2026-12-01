@@ -21,10 +21,10 @@ Write the brief:
 - Facts come from the code, the manifest and the docs at hand; the reading agent gathers them into the brief before running. Put the exact command with its flags in FACTS, and list it again under IDENTIFIERS.
 - A template ships with this skill at `assets/brief.md` (relative to this skill's directory).
 Run it and capture the document:
-- One shot, output as one block: `CHAT_STREAMING=false npx melchizedek-chat --syndicate scribe -- "$(cat brief.md)" > scribe.out` (clone: `CHAT_STREAMING=false npm run syndicate:scribe -- "$(cat brief.md)" > scribe.out`).
+- One shot, output as one block: `CHAT_STREAMING=false npx melchizedek-agents run scribe -- "$(cat brief.md)" > scribe.out` (clone: `CHAT_STREAMING=false npm run syndicate:scribe -- "$(cat brief.md)" > scribe.out`).
 - The file holds the startup banner, the echoed brief after `You › `, dim lines naming the Auditor calls, and the document after the last line that begins `Scribe › `. Take everything after that last marker; strip terminal color codes if the consumer needs plain text. A one-line extraction:
   node -e "const t=require('fs').readFileSync('scribe.out','utf8').replace(/\x1b\[[0-9;]*m/g,'');const i=t.lastIndexOf('\nScribe › ');process.stdout.write(t.slice(i+10).trim()+'\n')" > document.md
-- Interactive use works too (`npx melchizedek-chat --syndicate scribe`, paste the brief, type `exit` when done), and a follow-up message in the same session can ask for a revision.
+- Interactive use works too (`npx melchizedek-agents run scribe`, paste the brief, type `exit` when done), and a follow-up message in the same session can ask for a revision.
 - A long skill file takes roughly half a minute to a minute; two audit rounds are normal.
 Review before you hand it over:
 - Check every IDENTIFIER appears verbatim; check every command in the document is one the brief gave; check nothing marked planned reads as shipped. The Auditor catches most of this; a person still reads the result.
@@ -33,5 +33,5 @@ Review before you hand it over:
 Writing a SKILL.md with it:
 - Under LIMITS give the exact frontmatter block (`name` equal to the directory name, lowercase with hyphens; `description` in double quotes, under 1024 characters, stating when to use the skill), the `##` headings in order, a line cap, and "every command in a fenced bash block". Put the shared facts of a suite in one block and prepend it to each brief so the skills agree.
 
-IDENTIFIERS (verbatim): scribe.yaml, GOOGLE_GENAI_API_KEY, assets/brief.md, CHAT_STREAMING=false npx melchizedek-chat --syndicate scribe, npm run syndicate:scribe, You › , Scribe › , exit
+IDENTIFIERS (verbatim): scribe.yaml, GOOGLE_GENAI_API_KEY, assets/brief.md, CHAT_STREAMING=false npx melchizedek-agents run scribe, npm run syndicate:scribe, You › , Scribe › , exit
 LIMITS: the run command and the extraction one-liner go in fenced bash blocks exactly as given. Body under 140 lines.

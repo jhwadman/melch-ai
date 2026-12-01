@@ -273,9 +273,10 @@ console.log(result.text);
   section of [`CHANGELOG.md`](./CHANGELOG.md).
   `npx melchizedek-doctor` prints which runtime is in use.
 - **Your coding agent can learn all of this.** The package ships a
-  eleven-skill suite (`skills/`, the open SKILL.md standard) covering
+  thirteen-skill suite (`skills/`, the open SKILL.md standard) covering
   onboarding (start with `melchizedek-onboard`), the catalog, authoring,
-  serving, memory, models, and the Scribe:
+  serving, calling an agent from an application, deploying, memory,
+  models, and the Scribe:
 
   ```bash
   npx melchizedek-skills install          # → .claude/skills + .agents/skills here
