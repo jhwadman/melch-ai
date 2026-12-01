@@ -38,8 +38,8 @@ export const MODEL_TIERS: Record<Base, Record<Tier, TierCell>> = {
     light: { id: 'gemini-3.5-flash-lite', reads: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'] },
     // The templates name gemini-4-hydrogen (1.17.0); a file written before still says gemini-3.8-flash, read as standard too.
     standard: { id: 'gemini-4-hydrogen', reads: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.7-flash'] },
-    // No price row yet: in TIER_UNPRICED.
-    strong: { id: 'gemini-4-argon', reads: ['gemini-4-argon'] },
+    // gemini-4-neon since 1.19.0 (priced in 0028); a file written before still says gemini-4-argon, read as strong too.
+    strong: { id: 'gemini-4-neon', reads: ['gemini-4-neon', 'gemini-4-argon'] },
   },
   anthropic: {
     light: { id: 'claude-haiku-4-5', reads: ['claude-haiku-4-5'] },
@@ -77,7 +77,7 @@ export const MODEL_TIERS: Record<Base, Record<Tier, TierCell>> = {
 };
 
 /** Written ids with no price row yet: they cost $0 in the ledger and budgets until they have one. */
-export const TIER_UNPRICED = new Set<string>(['gemini-4-argon']);
+export const TIER_UNPRICED = new Set<string>();
 
 /** The provider a model id routes to, by its prefix: providerForModel, the engine's one prefix table. Any id no prefix claims is Gemini's. */
 export function providerOfModel(model: string): ProviderId {

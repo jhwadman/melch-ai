@@ -5,15 +5,15 @@
     "at": "2026-12-01"
   },
   "stats": {
-    "nodes": 1157,
-    "edges": 4615,
+    "nodes": 1158,
+    "edges": 4616,
     "byKind": {
       "doc": 247,
       "provider": 8,
       "env": 120,
       "model": 13,
       "tool": 35,
-      "file": 279,
+      "file": 280,
       "syndicate": 37,
       "agent": 99,
       "mcp-server": 5,
@@ -36,7 +36,7 @@
       "imports": 1062,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1415,
+      "derives_from": 1416,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4131,
+      "extracted": 4132,
       "inferred": 484
     },
     "isolated": 5
@@ -2520,7 +2520,7 @@
         "type": "schema",
         "status": "stable",
         "trust": "unverified",
-        "words": 20753
+        "words": 20962
       }
     },
     {
@@ -5445,6 +5445,13 @@
       "attrs": {}
     },
     {
+      "id": "file:db/migrations/0028_gemini_4_neon_pricing.sql",
+      "kind": "file",
+      "label": "0028_gemini_4_neon_pricing.sql",
+      "source": "db/migrations/0028_gemini_4_neon_pricing.sql",
+      "attrs": {}
+    },
+    {
       "id": "file:db/telemetry.sql",
       "kind": "file",
       "label": "telemetry.sql",
@@ -6806,16 +6813,16 @@
       "source": "lib/config.ts (DEFAULT_GEMINI_MODEL)"
     },
     {
-      "id": "model:gemini-4-argon",
-      "kind": "model",
-      "label": "gemini-4-argon",
-      "source": "config/agents/templates/prompt_writer.yaml"
-    },
-    {
       "id": "model:gemini-4-hydrogen",
       "kind": "model",
       "label": "gemini-4-hydrogen",
       "source": "lib/config.ts (WIKI_AGENT_MODEL)"
+    },
+    {
+      "id": "model:gemini-4-neon",
+      "kind": "model",
+      "label": "gemini-4-neon",
+      "source": "config/agents/templates/prompt_writer.yaml"
     },
     {
       "id": "model:gpt-5-mini",
@@ -20745,6 +20752,13 @@
     },
     {
       "from": "/memory/schema.md",
+      "to": "file:db/migrations/0028_gemini_4_neon_pricing.sql",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/memory/schema.md frontmatter"
+    },
+    {
+      "from": "/memory/schema.md",
       "to": "file:db/telemetry.sql",
       "rel": "derives_from",
       "tier": "extracted",
@@ -20755,21 +20769,21 @@
       "to": "/decisions/0021-postgres-first-storage.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/schema.md:48"
+      "evidence": "/memory/schema.md:49"
     },
     {
       "from": "/memory/schema.md",
       "to": "/decisions/0150-the-registry-follows-database-url.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/schema.md:50"
+      "evidence": "/memory/schema.md:51"
     },
     {
       "from": "/memory/schema.md",
       "to": "/memory/architecture.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/schema.md:3565"
+      "evidence": "/memory/schema.md:3600"
     },
     {
       "from": "/memory/sessions.md",
@@ -27843,28 +27857,28 @@
     },
     {
       "from": "agent:prompt_writer/Architect",
-      "to": "model:gemini-4-argon",
+      "to": "model:gemini-4-neon",
       "rel": "uses_model",
       "tier": "extracted",
       "evidence": "config/agents/templates/prompt_writer.yaml"
     },
     {
       "from": "agent:prompt_writer/Auditor",
-      "to": "model:gemini-4-argon",
+      "to": "model:gemini-4-neon",
       "rel": "uses_model",
       "tier": "extracted",
       "evidence": "config/agents/templates/prompt_writer.yaml"
     },
     {
       "from": "agent:prompt_writer/Editor",
-      "to": "model:gemini-4-argon",
+      "to": "model:gemini-4-neon",
       "rel": "uses_model",
       "tier": "extracted",
       "evidence": "config/agents/templates/prompt_writer.yaml"
     },
     {
       "from": "agent:prompt_writer/Writer",
-      "to": "model:gemini-4-argon",
+      "to": "model:gemini-4-neon",
       "rel": "uses_model",
       "tier": "extracted",
       "evidence": "config/agents/templates/prompt_writer.yaml"
@@ -28374,18 +28388,18 @@
       "evidence": "lib/config.ts (DEFAULT_GEMINI_MODEL)"
     },
     {
-      "from": "model:gemini-4-argon",
-      "to": "provider:gemini",
-      "rel": "routes_to",
-      "tier": "extracted",
-      "evidence": "config/agents/templates/prompt_writer.yaml"
-    },
-    {
       "from": "model:gemini-4-hydrogen",
       "to": "provider:gemini",
       "rel": "routes_to",
       "tier": "extracted",
       "evidence": "lib/config.ts (WIKI_AGENT_MODEL)"
+    },
+    {
+      "from": "model:gemini-4-neon",
+      "to": "provider:gemini",
+      "rel": "routes_to",
+      "tier": "extracted",
+      "evidence": "config/agents/templates/prompt_writer.yaml"
     },
     {
       "from": "model:gpt-5-mini",

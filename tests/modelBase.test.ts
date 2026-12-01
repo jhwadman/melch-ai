@@ -79,7 +79,7 @@ test("prompt_writer's instruction text, its example files' model lines included,
     for (const [i, s] of src.subagents.entries()) assert.equal(out.subagents[i].instruction, s.instruction);
     if (base !== 'gemini') {
       assert.ok(r.changed.length > 0, `${base}: prompt_writer moved nothing`);
-      assert.ok(r.text.includes('model: gemini-4-argon'), 'the example files inside the instruction still say gemini-4-argon');
+      assert.ok(r.text.includes('model: gemini-4-neon'), 'the example files inside the instruction still say gemini-4-neon');
     }
   }
 });

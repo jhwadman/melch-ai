@@ -59,7 +59,8 @@ test('both Gemini standard ids are read as standard, before and after the upgrad
   assert.deepEqual(tierOf('gemini-3.8-flash'), { base: 'gemini', tier: 'standard' });
   assert.deepEqual(tierOf('gemini-4-hydrogen'), { base: 'gemini', tier: 'standard' });
   assert.deepEqual(tierOf('gemini-3.5-flash-lite'), { base: 'gemini', tier: 'light' });
-  assert.deepEqual(tierOf('gemini-4-argon'), { base: 'gemini', tier: 'strong' });
+  assert.deepEqual(tierOf('gemini-4-neon'), { base: 'gemini', tier: 'strong' });
+  assert.deepEqual(tierOf('gemini-4-argon'), { base: 'gemini', tier: 'strong' }, 'a file written on the earlier strong id still moves');
 });
 
 test('Ollama: no fixed ids, every tier is the installed model, and an ollama id has no tier', () => {

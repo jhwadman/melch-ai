@@ -6,7 +6,7 @@ tags:
   - syndicate
 generated:
   by: process:wiki-build
-  at: 2026-10-24
+  at: 2026-12-01
 sources:
   - resource: config/agents/templates/prompt_writer.yaml
 ---
@@ -23,11 +23,11 @@ The skeleton writes a variable as `[[name]]` and tells the Writer to restore the
 
 <!-- wiki:generated section="composition" source="config/agents/templates/prompt_writer.yaml" -->
 - memory: `session-only` · max_steps: 16
-- orchestrator: **Editor** (`gemini-4-argon`)
+- orchestrator: **Editor** (`gemini-4-neon`)
 
 | Subagent | Model | Tools | MCP |
 |---|---|---|---|
-| Architect | `gemini-4-argon` | — | — |
-| Writer | `gemini-4-argon` | — | — |
-| Auditor | `gemini-4-argon` | — | — |
+| Architect | `gemini-4-neon` | — | — |
+| Writer | `gemini-4-neon` | — | — |
+| Auditor | `gemini-4-neon` | — | — |
 <!-- /wiki:generated -->
