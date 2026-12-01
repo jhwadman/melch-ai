@@ -20,6 +20,6 @@ engine and npm package.
 ## Melchizedek agent skills
 
 The melchizedek-agents skills are installed in `.agents/skills/`, one directory per skill with a SKILL.md.
-To onboard someone, start with `melchizedek-onboard/SKILL.md`, or run `npx melchizedek-setup --auto`.
+To onboard someone, start with `melchizedek-onboard/SKILL.md`, or run `npx melchizedek-agents setup --auto`.
 Never ask for an API key in chat and never print a value from `.env`: the person types keys into `.env` themselves.
 <!-- melchizedek-skills:end -->

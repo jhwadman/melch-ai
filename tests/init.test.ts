@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parse as parseYaml } from 'yaml';
-import { chooseProvider, initProject, shippedSyndicates } from '../scripts/init.ts';
+import { chooseProvider, initProject, nextSteps, shippedSyndicates } from '../scripts/init.ts';
 import { validateSyndicateConfig } from '../lib/syndicateSchema.ts';
 import { providerForModel } from '../lib/models/providerMap.ts';
 import { loadSyndicate } from '../lib/loadSyndicate.ts';
@@ -181,4 +181,31 @@ test('the bin: --help names both flags', () => {
   assert.equal(r.status, 0);
   assert.match(r.stdout, /--provider <auto\|name>/);
   assert.match(r.stdout, /--model <id>/);
+});
+
+test('the Next: hints go through the dispatcher from a package, and are npm scripts in a clone', () => {
+  const pkg = nextSteps('desk', true);
+  for (const cmd of ['npx melchizedek-agents doctor', 'npx melchizedek-agents run desk -- "Hello"', 'npx melchizedek-agents serve desk.yaml']) {
+    assert.ok(pkg.includes(cmd), `package hint names ${cmd}`);
+  }
+  assert.deepStrictEqual(pkg.match(/npx melchizedek-(?!agents )\S*/g), null, 'no bare bin name, which npx would look up on the registry');
+  assert.ok(!pkg.includes('npm run'));
+
+  const clone = nextSteps('desk', false);
+  for (const cmd of ['npm run doctor', 'npm run chat:syndicate -- --syndicate desk', 'npm run start:a2a -- desk.yaml']) {
+    assert.ok(clone.includes(cmd), `clone hint names ${cmd}`);
+  }
+  assert.ok(!clone.includes('npx'));
+});
+
+test('run from a clone, init prints the npm-script hints', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'melch-init-next-'));
+  const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', '--experimental-strip-types', join(import.meta.dirname, '..', 'scripts', 'init.ts')], {
+    cwd: dir,
+    encoding: 'utf-8',
+    env: { ...process.env, GOOGLE_GENAI_API_KEY: '', GEMINI_API_KEY: '', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', XAI_API_KEY: '', MOONSHOT_API_KEY: '', DEEPSEEK_API_KEY: '', MODEL_GATEWAY_API_KEY: '', MELCHIZEDEK_DOTENV: 'off' },
+  });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes('npm run chat:syndicate -- --syndicate conversational'), r.stdout);
+  assert.ok(!/npx melchizedek-/.test(r.stdout));
 });

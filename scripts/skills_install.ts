@@ -52,7 +52,7 @@ const USAGE = `melchizedek-skills — install the Melchizedek agent-skills suite
   --agents-md  also write a pointer block into ./AGENTS.md (created if absent; only the
              block between its markers is ever rewritten). Project installs only.
 
-Onboarding starts with the melchizedek-onboard skill, or: npx melchizedek-setup
+Onboarding starts with the melchizedek-onboard skill, or: npx melchizedek-agents setup
 `;
 
 export function parseArgs(argv: string[]): { command: string; opts: InstallOptions & { agentsMd?: boolean } } {

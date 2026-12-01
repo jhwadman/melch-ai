@@ -10,14 +10,14 @@
  * the first commands to try. The levels and guides live in lib/onboarding.ts;
  * ONBOARDING.md is generated from the same function.
  *
- *   npx melchizedek-setup                     # the menu (interactive terminal)
- *   npx melchizedek-setup --auto              # detect from the environment, names only
- *   npx melchizedek-setup --level gateway     # one guide, by id or number
- *   npx melchizedek-setup --level 2 --write-env   # also create .env from .env.example
- *   npx melchizedek-setup --list
- *   npx melchizedek-setup --markdown          # ONBOARDING.md, regenerated
- *   npx melchizedek-setup --chatgpt-signin    # Sign in with ChatGPT, local only (ADR 0126)
- *   npx melchizedek-setup --chatgpt-signout | --chatgpt-status
+ *   npx melchizedek-agents setup                     # the menu (interactive terminal)
+ *   npx melchizedek-agents setup --auto              # detect from the environment, names only
+ *   npx melchizedek-agents setup --level gateway     # one guide, by id or number
+ *   npx melchizedek-agents setup --level 2 --write-env   # also create .env from .env.example
+ *   npx melchizedek-agents setup --list
+ *   npx melchizedek-agents setup --markdown          # ONBOARDING.md, regenerated
+ *   npx melchizedek-agents setup --chatgpt-signin    # Sign in with ChatGPT, local only (ADR 0126)
+ *   npx melchizedek-agents setup --chatgpt-signout | --chatgpt-status
  *
  * Never prints a value. `--write-env` never overwrites `.env`, leaves every
  * name blank, and refuses unless `git check-ignore` confirms `.env` is ignored.

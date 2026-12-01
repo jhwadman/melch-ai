@@ -52,7 +52,7 @@ export function schemaBehindMessage(check: SchemaCheck): string {
   const have = check.db === null ? 'no recorded schema version' : `schema version ${check.db}`;
   return (
     `The database has ${have}; this server needs version ${check.shipped}. ` +
-    'Run `npx melchizedek-db apply` (or `npm run db -- apply`) against it, ' +
+    'Run `npx melchizedek-agents db apply` (or `npm run db -- apply`) against it, ' +
     'or set ALLOW_SCHEMA_MISMATCH=true to start anyway.'
   );
 }

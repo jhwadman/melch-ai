@@ -2,7 +2,7 @@
 
 # Onboarding: start from what you have
 
-Start with `npx melchizedek-setup` (in a clone, `npm run setup`). It opens a menu of the levels below and prints the guide for the one you pick; `--auto` reads your environment, names only, and prints the guide for the highest level it detects. Every guide lists variable names and shapes, never values: you type the values into `.env` yourself.
+Start with `npx melchizedek-agents setup` (in a clone, `npm run setup`). It opens a menu of the levels below and prints the guide for the one you pick; `--auto` reads your environment, names only, and prints the guide for the highest level it detects. Every guide lists variable names and shapes, never values: you type the values into `.env` yourself.
 
 In a clone, the commands are spelled as npm scripts (`npm run doctor`, `npm run chat:syndicate -- --syndicate <name>`); the menu prints that spelling there.
 
@@ -29,7 +29,7 @@ Every agent whose model id starts with `ollama/` runs on your machine through Ol
 |---|---|---|
 | `OLLAMA_BASE_URL` | http://localhost:11434/v1 | optional: only for a non-default Ollama endpoint |
 
-**Confirm:** `npx melchizedek-doctor`: the providers line shows `Ollama (local) local`, and the keyless files read `ready — local, no key`.
+**Confirm:** `npx melchizedek-agents doctor`: the providers line shows `Ollama (local) local`, and the keyless files read `ready — local, no key`.
 
 **Runs at this level:**
 
@@ -38,8 +38,8 @@ Every agent whose model id starts with `ollama/` runs on your machine through Ol
 **First commands:**
 
 ```bash
-npx melchizedek-init --template conversational
-npx melchizedek-chat --syndicate conversational
+npx melchizedek-agents init --template conversational
+npx melchizedek-agents run conversational
 ```
 
 **Notes:**
@@ -47,7 +47,7 @@ npx melchizedek-chat --syndicate conversational
 - Server-side search tools (web_search, google_search, x_search) are not available on Ollama; the doctor lists what each agent drops.
 - Ollama serves a 4,096-token context by default; start it with `OLLAMA_CONTEXT_LENGTH=16384 ollama serve` before summarizing web pages.
 
-**Onboarding skill:** `melchizedek-onboard-local` (`npx melchizedek-setup --level local` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-local` (`npx melchizedek-agents setup --level local` prints this guide)
 
 ## 2. One provider's API key
 
@@ -65,7 +65,7 @@ The model id's prefix picks the provider, and that provider's key funds it. One 
 | `DEEPSEEK_API_KEY` | an API key from https://platform.deepseek.com/api_keys | DeepSeek: model ids deepseek-* |
 | `TYPESAFE_API_KEY` | an API key from https://console.typesafe.ai/keys | TypeSafe Jev: model ids jev-* (a decision model: it answers an output.schema, never prose) |
 
-**Confirm:** `npx melchizedek-doctor`: the providers line shows a ✓ beside your provider, and the files of that tier read `ready`.
+**Confirm:** `npx melchizedek-agents doctor`: the providers line shows a ✓ beside your provider, and the files of that tier read `ready`.
 
 **Runs at this level:**
 
@@ -81,8 +81,8 @@ The model id's prefix picks the provider, and that provider's key funds it. One 
 **First commands:**
 
 ```bash
-npx melchizedek-init --template research_brief
-npx melchizedek-chat --syndicate research_brief
+npx melchizedek-agents init --template research_brief
+npx melchizedek-agents run research_brief
 ```
 
 **Notes:**
@@ -90,7 +90,7 @@ npx melchizedek-chat --syndicate research_brief
 - Set only the one variable you have; leave the others blank. The doctor names, per file, the variable that would unblock it.
 - To run a shipped file on your provider, change its `model:` lines (for example `gemini-4-hydrogen` to `claude-sonnet-4-6`); `doctor` then shows it ready.
 
-**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-setup --level one-provider` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-agents setup --level one-provider` prints this guide)
 
 ## 3. Several providers
 
@@ -108,7 +108,7 @@ Each key funds its own provider, and a syndicate may mix them: one agent on Clau
 | `DEEPSEEK_API_KEY` | an API key from https://platform.deepseek.com/api_keys | DeepSeek: model ids deepseek-* |
 | `TYPESAFE_API_KEY` | an API key from https://console.typesafe.ai/keys | TypeSafe Jev: model ids jev-* (a decision model: it answers an output.schema, never prose) |
 
-**Confirm:** `npx melchizedek-doctor`: a ✓ beside each provider you set; `multi-provider` files read `ready` once every provider they use has its key.
+**Confirm:** `npx melchizedek-agents doctor`: a ✓ beside each provider you set; `multi-provider` files read `ready` once every provider they use has its key.
 
 **Runs at this level:**
 
@@ -118,15 +118,15 @@ Each key funds its own provider, and a syndicate may mix them: one agent on Clau
 **First commands:**
 
 ```bash
-npx melchizedek-init --template model_zoo
-npx melchizedek-chat --syndicate model_zoo
+npx melchizedek-agents init --template model_zoo
+npx melchizedek-agents run model_zoo
 ```
 
 **Notes:**
 
 - A provider you have no key for can still be served by a gateway (level 4); a direct key set beside it wins for its own provider.
 
-**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-setup --level several-providers` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-agents setup --level several-providers` prints this guide)
 
 ## 4. A gateway key
 
@@ -143,7 +143,7 @@ One key serves every cloud model id whose direct key is absent, through the gate
 | `MODEL_GATEWAY_PREFER` | direct | gateway | optional: gateway sends every cloud id through the gateway even beside a direct key (one bill); direct, the default, lets each provider's own key win |
 | `MODEL_GATEWAY_EXCEPT` | gemini,xai | optional: providers that take the opposite of the preference (never ollama) |
 
-**Confirm:** `npx melchizedek-doctor`: a `gateway` line with no ✗, and providers without a direct key marked `◇ via gateway`.
+**Confirm:** `npx melchizedek-agents doctor`: a `gateway` line with no ✗, and providers without a direct key marked `◇ via gateway`.
 
 **Runs at this level:**
 
@@ -152,8 +152,8 @@ One key serves every cloud model id whose direct key is absent, through the gate
 **First commands:**
 
 ```bash
-npx melchizedek-init --template research_brief
-npx melchizedek-chat --syndicate research_brief
+npx melchizedek-agents init --template research_brief
+npx melchizedek-agents run research_brief
 ```
 
 **Notes:**
@@ -162,7 +162,7 @@ npx melchizedek-chat --syndicate research_brief
 - A gateway is for billing and breadth, not for grounding: for a search-heavy agent, keep the provider that does the searching on its own key (its native search, citations and all) and let the gateway serve the rest; a direct key beside the gateway key does that by default, and MODEL_GATEWAY_EXCEPT keeps it so under MODEL_GATEWAY_PREFER=gateway.
 - Long-term memory embeds through the gateway when it carries the same embedding model (Vercel carries google/gemini-embedding-001). OpenRouter has no Gemini one: set GOOGLE_GENAI_API_KEY, or MEMORY_EMBEDDING_PROVIDER=openai to embed text-embedding-3-small at 768 through it; a store already embedded with Gemini must be re-embedded if the model changes, and the store refuses a different model at start (the doctor's memory line says what would embed).
 
-**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-setup --level gateway` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-agents setup --level gateway` prints this guide)
 
 ## 5. Cloud platform credentials
 
@@ -184,7 +184,7 @@ The model id still picks the provider; these variables pick the cloud it is reac
 | `AZURE_OPENAI_API_KEY` | an Azure OpenAI key | optional: without it, Entra ID (`npm install @azure/identity`) |
 | `ANTHROPIC_MODEL_MAP` | JSON: {"yaml-id":"platform-id"} | optional: Bedrock or Vertex model ids (OPENAI_MODEL_MAP for Azure deployments, GEMINI_MODEL_MAP likewise) |
 
-**Confirm:** `npx melchizedek-doctor`: one `endpoint` line per provider on a cloud platform, with no ✗; the credential chain itself is not exercised by the doctor.
+**Confirm:** `npx melchizedek-agents doctor`: one `endpoint` line per provider on a cloud platform, with no ✗; the credential chain itself is not exercised by the doctor.
 
 **Runs at this level:**
 
@@ -195,8 +195,8 @@ The model id still picks the provider; these variables pick the cloud it is reac
 **First commands:**
 
 ```bash
-npx melchizedek-init --template research_brief
-npx melchizedek-chat --syndicate research_brief
+npx melchizedek-agents init --template research_brief
+npx melchizedek-agents run research_brief
 ```
 
 **Notes:**
@@ -204,7 +204,7 @@ npx melchizedek-chat --syndicate research_brief
 - The Vertex AI, Bedrock and Azure paths are tested against mocks and have not been run against the live clouds from this repository; the doctor says so.
 - Anthropic's and OpenAI's server-side web_search are not sent on Bedrock, Claude on Vertex AI or Azure; Gemini grounding works on Vertex AI.
 
-**Onboarding skill:** `melchizedek-onboard-cloud` (`npx melchizedek-setup --level cloud-platform` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-cloud` (`npx melchizedek-agents setup --level cloud-platform` prints this guide)
 
 ## 6. Per-caller keys when serving over A2A (BYOK)
 
@@ -217,7 +217,7 @@ The A2A server lets each caller fund its own inference: the caller sends its key
 | `A2A_KEY_MODE` | byok | callers' X-API-Key funds X-Provider (default: server) |
 | `A2A_SERVER_SECRET` | 64 hex characters (`openssl rand -hex 32`) | the bearer secret callers present (or caller tokens: level 7) |
 
-**Confirm:** `npx melchizedek-doctor`: a `serving` line reading `A2A_KEY_MODE=byok` with no ✗.
+**Confirm:** `npx melchizedek-agents doctor`: a `serving` line reading `A2A_KEY_MODE=byok` with no ✗.
 
 **Runs at this level:**
 
@@ -226,8 +226,8 @@ The A2A server lets each caller fund its own inference: the caller sends its key
 **First commands:**
 
 ```bash
-npx melchizedek-init --template conversational
-npx melchizedek-serve conversational.yaml
+npx melchizedek-agents init --template conversational
+npx melchizedek-agents serve conversational.yaml
 ```
 
 **Notes:**
@@ -235,7 +235,7 @@ npx melchizedek-serve conversational.yaml
 - Under A2A_AUTH=secret, byok also scopes data by a hash of the caller's key; with caller tokens or JWTs the identity scopes data and byok only pays.
 - Without A2A_SERVER_SECRET or caller tokens the server binds 127.0.0.1 only; set one before anyone else calls it.
 
-**Onboarding skill:** `melchizedek-onboard-serve` (`npx melchizedek-setup --level byok` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-serve` (`npx melchizedek-agents setup --level byok` prints this guide)
 
 ## 7. Serving with caller tokens (A2A_AUTH)
 
@@ -246,7 +246,7 @@ A2A_AUTH decides who a caller is, and so whose data a request touches. `callers`
 | Variable | Shape | What it does |
 |---|---|---|
 | `A2A_AUTH` | callers | jwt | header | secret | the identity mode (required with PUBLIC_URL) |
-| `A2A_CALLERS` | name:sha256[:scope];name:sha256[:scope] | callers: mint each with `melchizedek-serve --new-caller <name>` |
+| `A2A_CALLERS` | name:sha256[:scope];name:sha256[:scope] | callers: mint each with `npx melchizedek-agents serve --new-caller <name>` |
 | `A2A_JWT_ISSUER` | https://your-idp.example/ | jwt: required iss |
 | `A2A_JWT_AUDIENCE` | an audience string | jwt: required aud |
 | `A2A_JWT_JWKS_URL` | https URL of the JWKS | jwt: RS256/ES256 keys (or A2A_JWT_SECRET, HS256, 32+ characters) |
@@ -256,7 +256,7 @@ A2A_AUTH decides who a caller is, and so whose data a request touches. `callers`
 | `A2A_SERVED_AGENTS` | comma list of agent ids, or * | which agents the server answers (required with PUBLIC_URL) |
 | `A2A_TRUST_PROXY` | 1 behind one load balancer, or false | required with PUBLIC_URL |
 
-**Confirm:** `npx melchizedek-doctor`: a `serving` line naming your A2A_AUTH mode with no ✗.
+**Confirm:** `npx melchizedek-agents doctor`: a `serving` line naming your A2A_AUTH mode with no ✗.
 
 **Runs at this level:**
 
@@ -265,9 +265,9 @@ A2A_AUTH decides who a caller is, and so whose data a request touches. `callers`
 **First commands:**
 
 ```bash
-npx melchizedek-init --template support_triage
-npx melchizedek-serve --new-caller my-backend --token-file "$HOME/my-backend.token"
-npx melchizedek-serve support_triage.yaml
+npx melchizedek-agents init --template support_triage
+npx melchizedek-agents serve --new-caller my-backend --token-file "$HOME/my-backend.token"
+npx melchizedek-agents serve support_triage.yaml
 ```
 
 **Notes:**
@@ -275,7 +275,7 @@ npx melchizedek-serve support_triage.yaml
 - `--new-caller --token-file` writes the token to a new mode-600 file outside the project and prints only the `A2A_CALLERS` entry (a hash); move the token into the calling backend's secret store and delete the file. Without `--token-file` the token is printed once, so do not run it where a transcript is kept.
 - Prefer callers or jwt on a public URL: under `secret`, any holder of the secret can act as any user by naming them in X-User-Id.
 
-**Onboarding skill:** `melchizedek-onboard-serve` (`npx melchizedek-setup --level caller-tokens` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-serve` (`npx melchizedek-agents setup --level caller-tokens` prints this guide)
 
 ## 8. OAuth tool grants for end users
 
@@ -291,7 +291,7 @@ A tool declared with `auth: { oauth2 }` (or an MCP server with `mcp_auth`) sends
 | `OAUTH_CALLBACK_IDENTITY` | required | state | required (default) needs A2A_AUTH=header behind a gateway |
 | `DATABASE_URL` | postgres://… | durable sealed store; without it, grants live in process memory |
 
-**Confirm:** `npx melchizedek-doctor`: an `oauth` line with no ✗, and each `⚿` grant line naming no unset variable.
+**Confirm:** `npx melchizedek-agents doctor`: an `oauth` line with no ✗, and each `⚿` grant line naming no unset variable.
 
 **Runs at this level:**
 
@@ -301,10 +301,10 @@ A tool declared with `auth: { oauth2 }` (or an MCP server with `mcp_auth`) sends
 **First commands:**
 
 ```bash
-npx melchizedek-init --template systems_operator
+npx melchizedek-agents init --template systems_operator
 # uncomment its mcp_auth block, then:
-npx melchizedek-doctor   # names the client id and secret variables the grant reads
-npx melchizedek-serve systems_operator.yaml
+npx melchizedek-agents doctor   # names the client id and secret variables the grant reads
+npx melchizedek-agents serve systems_operator.yaml
 ```
 
 **Notes:**
@@ -312,11 +312,11 @@ npx melchizedek-serve systems_operator.yaml
 - Each grant's client id and secret are read from variables the YAML names (client_id_env, client_secret_env); the framework's own settings are refused there.
 - This level sits on top of a serving level: set A2A_AUTH first (level 7).
 
-**Onboarding skill:** `melchizedek-onboard-serve` (`npx melchizedek-setup --level oauth-grants` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-serve` (`npx melchizedek-agents setup --level oauth-grants` prints this guide)
 
 ## 9. Sign in with ChatGPT (local only)
 
-OpenAI's own Sign in with ChatGPT lets an open-source app that runs on your machine use your ChatGPT plan for OpenAI requests. `melchizedek-setup --chatgpt-signin` opens your browser; once you approve, OpenAI model ids (`gpt-*`, `o<digit>*`) run on your plan whenever OPENAI_API_KEY is not set. The engine registers as its own app with OpenAI and never reads another app's sign-in. Local only: the A2A server, the worker and every other served surface refuse to start while it is the OpenAI path.
+OpenAI's own Sign in with ChatGPT lets an open-source app that runs on your machine use your ChatGPT plan for OpenAI requests. `npx melchizedek-agents setup --chatgpt-signin` opens your browser; once you approve, OpenAI model ids (`gpt-*`, `o<digit>*`) run on your plan whenever OPENAI_API_KEY is not set. The engine registers as its own app with OpenAI and never reads another app's sign-in. Local only: the A2A server, the worker and every other served surface refuse to start while it is the OpenAI path.
 
 **Set in `.env`** (names and shapes only; you type the values yourself):
 
@@ -326,7 +326,7 @@ OpenAI's own Sign in with ChatGPT lets an open-source app that runs on your mach
 | `MELCHIZEDEK_CHATGPT_SIGNIN` | off | optional: ignore a stored sign-in in this process |
 | `OPENAI_API_KEY` | leave blank | a key, when set, wins over the sign-in |
 
-**Confirm:** `npx melchizedek-doctor`: the providers line shows `✓ OpenAI ChatGPT sign-in, local only`, and the `chatgpt` line reads `signed in · carries OpenAI ids · local only`.
+**Confirm:** `npx melchizedek-agents doctor`: the providers line shows `✓ OpenAI ChatGPT sign-in, local only`, and the `chatgpt` line reads `signed in · carries OpenAI ids · local only`.
 
 **Runs at this level:**
 
@@ -336,21 +336,21 @@ OpenAI's own Sign in with ChatGPT lets an open-source app that runs on your mach
 **First commands:**
 
 ```bash
-npx melchizedek-setup --chatgpt-signin
-npx melchizedek-doctor
-npx melchizedek-init --template research_brief
+npx melchizedek-agents setup --chatgpt-signin
+npx melchizedek-agents doctor
+npx melchizedek-agents init --template research_brief
 # change its model: lines to a GPT id your ChatGPT account offers, then:
-npx melchizedek-chat --syndicate research_brief
+npx melchizedek-agents run research_brief
 ```
 
 **Notes:**
 
 - OpenAI documents this flow for open-source and personal projects that run locally (https://developers.openai.com/siwc/token-sharing-open-source). It is a preview: requests go to the Responses API on api.openai.com, streamed and not stored, without temperature, top_p or an output-token cap, and only models your account lists answer.
 - Your ChatGPT plan's usage limits apply. A limit reached is reported as an OpenAI error and is not retried.
-- `melchizedek-setup --chatgpt-status` shows where the sign-in is; `--chatgpt-signout` removes the tokens and revokes them at OpenAI. A stored sign-in is never copied into `.env` or the repository.
+- `npx melchizedek-agents setup --chatgpt-status` shows where the sign-in is; `--chatgpt-signout` removes the tokens and revokes them at OpenAI. A stored sign-in is never copied into `.env` or the repository.
 - To serve on the same machine, set OPENAI_API_KEY (or Azure OpenAI), or `MELCHIZEDEK_CHATGPT_SIGNIN=off` for the served process; `doctor --check` fails a served configuration that would run on the sign-in.
 
-**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-setup --level chatgpt-signin` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-agents setup --level chatgpt-signin` prints this guide)
 
 ## 10. Subscription sign-ins (Claude.ai, Gemini CLI, Codex CLI)
 
@@ -364,7 +364,7 @@ Not supported, on purpose. A consumer subscription sign-in authorizes that vendo
 | `ANTHROPIC_API_KEY` | an API key from https://console.anthropic.com | instead of a Claude.ai sign-in (or Bedrock / Vertex AI: level 5) |
 | `GOOGLE_GENAI_API_KEY` | an API key from https://aistudio.google.com (free tier) | instead of a Gemini CLI sign-in (or Vertex AI: level 5) |
 
-**Confirm:** `npx melchizedek-doctor`: the provider you chose shows a ✓; nothing reads another app's sign-in.
+**Confirm:** `npx melchizedek-agents doctor`: the provider you chose shows a ✓; nothing reads another app's sign-in.
 
 **Runs at this level:**
 
@@ -373,8 +373,8 @@ Not supported, on purpose. A consumer subscription sign-in authorizes that vendo
 **First commands:**
 
 ```bash
-npx melchizedek-init --template research_brief
-npx melchizedek-chat --syndicate research_brief
+npx melchizedek-agents init --template research_brief
+npx melchizedek-agents run research_brief
 ```
 
 **Notes:**
@@ -384,4 +384,4 @@ npx melchizedek-chat --syndicate research_brief
 - OpenAI: an API key, Azure OpenAI, or on your own machine Sign in with ChatGPT (level 9), which is the engine's own registration with OpenAI. The engine never reads the Codex CLI's stored login or uses its client id.
 - A coding agent signed in with a subscription (Claude Code, Codex, Gemini CLI) can still drive this repository: the sign-in pays for the coding agent, and the engine runs on the keys above.
 
-**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-setup --level subscription-signin` prints this guide)
+**Onboarding skill:** `melchizedek-onboard-keys` (`npx melchizedek-agents setup --level subscription-signin` prints this guide)

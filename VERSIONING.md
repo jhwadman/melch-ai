@@ -1,18 +1,24 @@
 # Versioning and compatibility
 
-`melchizedek-agents` is **pre-1.0**. This page says what that means for an
-upgrade, so you can plan one.
+`melchizedek-agents` is past 1.0: since 1.0.0, breaking changes come only in a
+major version. This page says what a version number means for an upgrade, so
+you can plan one.
 
 ## What a version number tells you
 
-- **Patch (0.17.0 → 0.17.1):** fixes and additions only. No setting,
-  default, export or YAML key changes meaning. Upgrade without reading
-  more than the CHANGELOG entry.
-- **Minor (0.17.x → 0.18.0):** may break things. Every breaking change is
-  listed first in the CHANGELOG under **Breaking — read before upgrading**,
-  with what to change. A change that makes a deployment refuse to start
-  names the fix in its boot message.
-- **1.0:** from then on, breaking changes only in a major version.
+- **Patch (x.y.z → x.y.z+1):** fixes only. No setting, default, export,
+  bin or YAML key is added or changes meaning. Upgrade without reading more
+  than the CHANGELOG entry.
+- **Minor (x.y → x.y+1):** additions that break nothing: a new export, bin,
+  subcommand, setting or YAML key, or a new value for one. What worked on the
+  previous minor works unchanged. Something marked **Deprecated** keeps
+  working until the next major (see Deprecation).
+- **Major (x → x+1):** a breaking change: something removed, renamed, or
+  given a different meaning or default. Every one is listed first in the
+  CHANGELOG under **Breaking — read before upgrading**, with what to change.
+  A change that makes a deployment refuse to start names the fix in its boot
+  message. The one exception is an unsafe default, which can change in a
+  minor (see Deprecation).
 
 ## What counts as public
 

@@ -5,12 +5,12 @@
  * Starts a project from a shipped template or example in one command, so a
  * first run is not "find a YAML inside node_modules and copy it by hand":
  *
- *   npx melchizedek-init                              # the conversational template
- *   npx melchizedek-init --template support_triage    # any template or example name
- *   npx melchizedek-init --template research_brief --as brief
- *   npx melchizedek-init --list
- *   npx melchizedek-init --provider anthropic         # the models moved to Anthropic's tiers
- *   npx melchizedek-init --model gpt-6.1-sol          # every agent on one model
+ *   npx melchizedek-agents init                       # the conversational template
+ *   npx melchizedek-agents init --template support_triage    # any template or example name
+ *   npx melchizedek-agents init --template research_brief --as brief
+ *   npx melchizedek-agents init --list
+ *   npx melchizedek-agents init --provider anthropic         # the models moved to Anthropic's tiers
+ *   npx melchizedek-agents init --model gpt-6.1-sol          # every agent on one model
  *
  * It writes `config/agents/<name>.yaml` (and any syndicate the template nests
  * through `yaml_reference`), points the file at the published JSON Schema so
@@ -344,12 +344,28 @@ function main(): void {
   if (result.namespace) console.log(`✓ memory_namespace: ${result.namespace}`);
   if (result.envCreated) console.log('✓ created .env from the template — add the keys your models need');
   const inPackage = fileURLToPath(import.meta.url).includes(`${'node_modules'}`);
-  const run = (bin: string, script: string) => (inPackage ? `npx ${bin}` : `npm run ${script} --`);
-  console.log(`
-Next:
-  ${run('melchizedek-doctor', 'doctor')}                       which keys ${name}.yaml needs, and whether it is ready
-  ${run('melchizedek-chat', 'chat:syndicate')} --syndicate ${name}   talk to it
-  ${run('melchizedek-serve', 'start:a2a')} ${name}.yaml            serve it over A2A`);
+  console.log(nextSteps(name, inPackage));
+}
+
+/**
+ * The commands printed after a scaffold. From an installed package or npx
+ * (the script under node_modules) they go through the dispatcher, the one
+ * name on the registry that is this package; in a clone they are npm scripts.
+ */
+export function nextSteps(name: string, inPackage: boolean): string {
+  const lines = inPackage
+    ? [
+        ['npx melchizedek-agents doctor', `which keys ${name}.yaml needs, and whether it is ready`],
+        [`npx melchizedek-agents run ${name} -- "Hello"`, 'one turn; without a message, a chat'],
+        [`npx melchizedek-agents serve ${name}.yaml`, 'serve it over A2A'],
+      ]
+    : [
+        ['npm run doctor --', `which keys ${name}.yaml needs, and whether it is ready`],
+        [`npm run chat:syndicate -- --syndicate ${name}`, 'talk to it'],
+        [`npm run start:a2a -- ${name}.yaml`, 'serve it over A2A'],
+      ];
+  const width = Math.max(...lines.map(([cmd]) => cmd.length)) + 3;
+  return `\nNext:\n${lines.map(([cmd, what]) => `  ${cmd.padEnd(width)}${what}`).join('\n')}`;
 }
 
 const invokedAsMain = (() => {

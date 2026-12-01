@@ -11,7 +11,7 @@ description: "Onboard an operator who will serve Melchizedek agents to other peo
 | 7 | `caller-tokens` | who a caller is: `A2A_AUTH=callers`, `jwt`, `header` or `secret` |
 | 8 | `oauth-grants` | tools that send a third-party token for each end user |
 
-They sit on top of a model level (1 to 5): settle how the server's own models are paid for first. Print a guide with `npx melchizedek-setup --level <id>` (in a clone, `npm run setup -- --level <id>`).
+They sit on top of a model level (1 to 5): settle how the server's own models are paid for first. Print a guide with `npx melchizedek-agents setup --level <id>` (in a clone, `npm run setup -- --level <id>`).
 
 ## Identity first (level 7)
 
@@ -19,12 +19,12 @@ They sit on top of a model level (1 to 5): settle how the server's own models ar
 2. For `callers`, mint a token per backend so it never lands in a transcript:
 
    ```bash
-   npx melchizedek-serve --new-caller my-backend --token-file "$HOME/my-backend.token"
+   npx melchizedek-agents serve --new-caller my-backend --token-file "$HOME/my-backend.token"
    ```
 
    It writes the token to a new mode-600 file and prints only the `A2A_CALLERS` entry, which holds the token's SHA-256. The operator adds that entry to `.env`, moves the token into the calling backend's secret store, and deletes the file. Do not run `--new-caller` without `--token-file` in an agent session.
 3. On a public deployment, `PUBLIC_URL` makes the server refuse to start until `A2A_AUTH`, `A2A_SERVED_AGENTS` and `A2A_TRUST_PROXY` are set explicitly. That is intended; set them, do not work around it.
-4. Run `npx melchizedek-doctor`: the `serving` line names the mode and, with a ✗, any variable the server would stop on.
+4. Run `npx melchizedek-agents doctor`: the `serving` line names the mode and, with a ✗, any variable the server would stop on.
 
 ## Who pays (level 6)
 

@@ -27,6 +27,8 @@ The package has twelve bins. `melchizedek-agents` (`scripts/cli.ts`) is the one 
 
 ## Dispatch
 
+The bin names `melchizedek-setup`, `melchizedek-serve` and the rest exist only once the package is installed in a project: with nothing installed, `npx melchizedek-<name>` asks the registry for a package of that name, which is not this one. So every command the package prints or ships for a person with nothing installed goes through `npx melchizedek-agents`: the onboarding guides' package form (`lib/onboarding.ts`, and `ONBOARDING.md` generated from it), the onboarding skills, the `AGENTS.md` block `connect` writes, `.env.example`, the README, and `init`'s closing hints (`nextSteps` in `scripts/init.ts`: `npx melchizedek-agents doctor`, `run <name> -- "Hello"` and `serve <name>.yaml` when the script runs under `node_modules`, the npm scripts in a clone). A bin with no subcommand, `melchizedek-codemod` and `melchizedek-mcp` in an MCP client's launch line, is named with the package: `npx -y -p melchizedek-agents melchizedek-<name>`.
+
 | Subcommand | Runs |
 |---|---|
 | `connect` | `lib/connect.ts` (below) |

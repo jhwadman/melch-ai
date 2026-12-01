@@ -138,22 +138,22 @@ export function shippedIndex(root: string = packageRoot()): ShippedIndex {
 // ── Commands, spelled per form ───────────────────────────────────────────────
 
 const CMD = {
-  doctor: { package: 'npx melchizedek-doctor', clone: 'npm run doctor' },
-  setup: { package: 'npx melchizedek-setup', clone: 'npm run setup --' },
+  doctor: { package: 'npx melchizedek-agents doctor', clone: 'npm run doctor' },
+  setup: { package: 'npx melchizedek-agents setup', clone: 'npm run setup --' },
 } as const;
 
 function init(form: CommandForm, template: string): string {
-  return form === 'package' ? `npx melchizedek-init --template ${template}` : `npm run init -- --template ${template}`;
+  return form === 'package' ? `npx melchizedek-agents init --template ${template}` : `npm run init -- --template ${template}`;
 }
 function chat(form: CommandForm, name: string): string {
-  return form === 'package' ? `npx melchizedek-chat --syndicate ${name}` : `npm run chat:syndicate -- --syndicate ${name}`;
+  return form === 'package' ? `npx melchizedek-agents run ${name}` : `npm run chat:syndicate -- --syndicate ${name}`;
 }
 function serve(form: CommandForm, file: string): string {
-  return form === 'package' ? `npx melchizedek-serve ${file}` : `npm run start:a2a -- ${file}`;
+  return form === 'package' ? `npx melchizedek-agents serve ${file}` : `npm run start:a2a -- ${file}`;
 }
 function newCaller(form: CommandForm, name: string): string {
   const flags = `--new-caller ${name} --token-file "$HOME/${name}.token"`;
-  return form === 'package' ? `npx melchizedek-serve ${flags}` : `npm run start:a2a -- ${flags}`;
+  return form === 'package' ? `npx melchizedek-agents serve ${flags}` : `npm run start:a2a -- ${flags}`;
 }
 
 // ── The levels ───────────────────────────────────────────────────────────────
@@ -363,7 +363,7 @@ export const LEVELS: readonly Level[] = [
       'A2A_AUTH decides who a caller is, and so whose data a request touches. `callers` gives each calling backend its own bearer token (the config holds only its SHA-256); `jwt` accepts your identity provider\'s tokens; `header` trusts a user header set by an authenticating gateway that alone holds the secret; `secret` (the default) is one shared bearer secret.',
     env: [
       { name: 'A2A_AUTH', shape: 'callers | jwt | header | secret', purpose: 'the identity mode (required with PUBLIC_URL)' },
-      { name: 'A2A_CALLERS', shape: 'name:sha256[:scope];name:sha256[:scope]', purpose: `callers: mint each with \`melchizedek-serve --new-caller <name>\`` },
+      { name: 'A2A_CALLERS', shape: 'name:sha256[:scope];name:sha256[:scope]', purpose: `callers: mint each with \`npx melchizedek-agents serve --new-caller <name>\`` },
       { name: 'A2A_JWT_ISSUER', shape: 'https://your-idp.example/', purpose: 'jwt: required iss' },
       { name: 'A2A_JWT_AUDIENCE', shape: 'an audience string', purpose: 'jwt: required aud' },
       { name: 'A2A_JWT_JWKS_URL', shape: 'https URL of the JWKS', purpose: 'jwt: RS256/ES256 keys (or A2A_JWT_SECRET, HS256, 32+ characters)' },
@@ -403,7 +403,7 @@ export const LEVELS: readonly Level[] = [
       `carries a commented grant to uncomment: ${s.grantExamples.length ? s.grantExamples.join(', ') : 'none'}`,
     ],
     first: {
-      package: [init('package', 'systems_operator'), '# uncomment its mcp_auth block, then:', 'npx melchizedek-doctor   # names the client id and secret variables the grant reads', serve('package', 'systems_operator.yaml')],
+      package: [init('package', 'systems_operator'), '# uncomment its mcp_auth block, then:', 'npx melchizedek-agents doctor   # names the client id and secret variables the grant reads', serve('package', 'systems_operator.yaml')],
       clone: [init('clone', 'systems_operator'), '# uncomment the mcp_auth block in config/agents/systems_operator.yaml, then:', 'npm run doctor   # names the client id and secret variables the grant reads', serve('clone', 'systems_operator.yaml')],
     },
     notes: [
@@ -418,7 +418,7 @@ export const LEVELS: readonly Level[] = [
     menu: 'A ChatGPT plan, on your own machine (Sign in with ChatGPT, local only)',
     title: 'Sign in with ChatGPT (local only)',
     summary:
-      "OpenAI's own Sign in with ChatGPT lets an open-source app that runs on your machine use your ChatGPT plan for OpenAI requests. `melchizedek-setup --chatgpt-signin` opens your browser; once you approve, OpenAI model ids (`gpt-*`, `o<digit>*`) run on your plan whenever OPENAI_API_KEY is not set. The engine registers as its own app with OpenAI and never reads another app's sign-in. Local only: the A2A server, the worker and every other served surface refuse to start while it is the OpenAI path.",
+      "OpenAI's own Sign in with ChatGPT lets an open-source app that runs on your machine use your ChatGPT plan for OpenAI requests. `npx melchizedek-agents setup --chatgpt-signin` opens your browser; once you approve, OpenAI model ids (`gpt-*`, `o<digit>*`) run on your plan whenever OPENAI_API_KEY is not set. The engine registers as its own app with OpenAI and never reads another app's sign-in. Local only: the A2A server, the worker and every other served surface refuse to start while it is the OpenAI path.",
     env: [
       { name: CHATGPT_SIGNIN_FILE_ENV, shape: 'a path outside any git repository (default ~/.melchizedek/chatgpt-signin.json)', purpose: 'optional: where the sign-in is stored, mode 600' },
       { name: CHATGPT_SIGNIN_ENV, shape: 'off', purpose: 'optional: ignore a stored sign-in in this process' },
@@ -427,13 +427,13 @@ export const LEVELS: readonly Level[] = [
     confirm: 'the providers line shows `✓ OpenAI ChatGPT sign-in, local only`, and the `chatgpt` line reads `signed in · carries OpenAI ids · local only`.',
     runs: (s) => [`OpenAI files: ${list(s.byTier.openai)}`, `with no key at all: ${list(s.byTier.keyless)}`],
     first: {
-      package: ['npx melchizedek-setup --chatgpt-signin', 'npx melchizedek-doctor', init('package', 'research_brief'), '# change its model: lines to a GPT id your ChatGPT account offers, then:', chat('package', 'research_brief')],
+      package: ['npx melchizedek-agents setup --chatgpt-signin', 'npx melchizedek-agents doctor', init('package', 'research_brief'), '# change its model: lines to a GPT id your ChatGPT account offers, then:', chat('package', 'research_brief')],
       clone: ['npm run setup -- --chatgpt-signin', 'npm run doctor', "# change a syndicate's model: lines to a GPT id your ChatGPT account offers, then:", 'npm run chat:syndicate'],
     },
     notes: [
       'OpenAI documents this flow for open-source and personal projects that run locally (https://developers.openai.com/siwc/token-sharing-open-source). It is a preview: requests go to the Responses API on api.openai.com, streamed and not stored, without temperature, top_p or an output-token cap, and only models your account lists answer.',
       "Your ChatGPT plan's usage limits apply. A limit reached is reported as an OpenAI error and is not retried.",
-      '`melchizedek-setup --chatgpt-status` shows where the sign-in is; `--chatgpt-signout` removes the tokens and revokes them at OpenAI. A stored sign-in is never copied into `.env` or the repository.',
+      '`npx melchizedek-agents setup --chatgpt-status` shows where the sign-in is; `--chatgpt-signout` removes the tokens and revokes them at OpenAI. A stored sign-in is never copied into `.env` or the repository.',
       'To serve on the same machine, set OPENAI_API_KEY (or Azure OpenAI), or `MELCHIZEDEK_CHATGPT_SIGNIN=off` for the served process; `doctor --check` fails a served configuration that would run on the sign-in.',
     ],
     skill: 'melchizedek-onboard-keys',
@@ -512,7 +512,7 @@ export function renderOnboardingDoc(shipped: ShippedIndex = shippedIndex()): str
     '',
     '# Onboarding: start from what you have',
     '',
-    'Start with `npx melchizedek-setup` (in a clone, `npm run setup`). It opens a menu of the levels below and prints the guide for the one you pick; `--auto` reads your environment, names only, and prints the guide for the highest level it detects. Every guide lists variable names and shapes, never values: you type the values into `.env` yourself.',
+    'Start with `npx melchizedek-agents setup` (in a clone, `npm run setup`). It opens a menu of the levels below and prints the guide for the one you pick; `--auto` reads your environment, names only, and prints the guide for the highest level it detects. Every guide lists variable names and shapes, never values: you type the values into `.env` yourself.',
     '',
     'In a clone, the commands are spelled as npm scripts (`npm run doctor`, `npm run chat:syndicate -- --syndicate <name>`); the menu prints that spelling there.',
     '',

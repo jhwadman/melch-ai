@@ -322,7 +322,7 @@ async function main(): Promise<void> {
 			console.error(
 				`${c.yellow}⚠ ${PROVIDERS[p].label} requires ${PROVIDERS[p].keyEnv}, which is not set.${c.reset}`,
 			);
-			if (p === 'openai') console.error(`${c.dim}  (Or sign in with ChatGPT on this machine: add --chatgpt-signin, or run melchizedek-setup --chatgpt-signin.)${c.reset}`);
+			if (p === 'openai') console.error(`${c.dim}  (Or sign in with ChatGPT on this machine: add --chatgpt-signin, or run npx melchizedek-agents setup --chatgpt-signin.)${c.reset}`);
 		}
 		console.error(`${c.dim}  (Only syndicates whose every agent uses an ollama/* model run keyless.)${c.reset}`);
 		process.exit(1);
