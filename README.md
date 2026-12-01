@@ -6,7 +6,7 @@ Gemini, Claude, GPT, Grok, Kimi, and DeepSeek each run on the engine's own adapt
 
 ## Install in your coding agent
 
-One command per agent installs the agent skills and the `melchizedek` MCP server. These arrive with the next release, 1.19.0; until it is published, use the [Quick Start](#quick-start) below.
+One command per agent installs the agent skills and the `melchizedek` MCP server. They need melchizedek-agents 1.19.0 or newer.
 
 | Agent | Command |
 |---|---|
