@@ -4,6 +4,138 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
+## 1.19.0 — 2026-11-30
+
+A minor release for working from a coding agent with nothing installed: one
+command, `npx melchizedek-agents`, connects a project to Claude Code, Codex,
+Antigravity and OpenCode, scaffolds an agent on the provider whose key is
+set, validates and runs it; the repository is a plugin for Claude Code and
+Antigravity; and the skill suite grows to thirteen (ADR 0167, ADR 0168,
+ADR 0169). No migration.
+
+### Breaking — read before upgrading
+
+A YAML that loaded on 1.18 loads unchanged. Three command-line behaviours
+change:
+
+- **`melchizedek-chat` refuses an unknown `--flag`.** A word that starts
+  with `--` before a bare `--` and is not a flag now exits 2 naming it;
+  before, it was read as part of the message. Put a message that starts
+  with `--` after a bare `--`.
+- **A failed one-shot turn exits 1.** `melchizedek-chat` with a message
+  exits 0 on `completed`, 2 on a usage error or `input-required` (an
+  approval, a question or an authorization waits for a person), and 1
+  otherwise; before, a failed turn printed a warning and exited 0. A script
+  that ignored the exit code is unaffected; one that treated 0 as "it ran"
+  now sees the failure.
+- **`melchizedek-mcp` starts with an empty agents folder.** With no agent
+  file at the root of the agents folder, or every file skipped, the server
+  starts with no agent tools; before, it exited 1. A supervisor that relied
+  on that exit to detect a wrong folder reads the server's stderr line
+  instead.
+
+`melchizedek-skills install --for codex --global` now writes
+`~/.agents/skills`, the folder Codex reads; it no longer writes
+`~/.codex/skills`.
+
+### Added
+
+- **`npx melchizedek-agents`, one command for a coding agent.** A twelfth
+  bin, named for the package, so `npx melchizedek-agents <subcommand>` works
+  with nothing installed. It runs the existing bins' scripts in-process
+  (`init`, `doctor`, `serve`, `mcp`, `skills`, `db`, `registry`, `setup`)
+  and adds three subcommands (ADR 0169):
+  - `connect` writes the agent skills into `.claude/skills/` and
+    `.agents/skills/`, a `melchizedek` MCP server entry for Claude Code,
+    Codex, Antigravity and OpenCode (`--for cursor,gemini` writes those two
+    instead), and the `AGENTS.md` block, all inside the project. Other
+    servers in a config are kept, an identical entry is reported unchanged,
+    a file that does not parse is left alone, and nothing is written through
+    a symlink. `--dry-run`, `--no-mcp`, `--no-agents-md`, `--force`.
+  - `run <agent> [--json] [--session <id>] -- "message"` runs one turn.
+    `--json` prints one object on stdout and nothing else: `{ status, text,
+    session_id, approval?, input?, consent?, error?, usage? }`. A failure
+    before any turn prints `{ status: "failed", error: { code, message } }`,
+    with `MISSING_KEY`, `NOT_FOUND`, `INVALID_CONFIG`, `LOAD_FAILED` or
+    `STARTUP_FAILED`. `--session` continues a stored session and needs
+    Supabase sessions.
+  - `validate [file|dir] [--json]` checks agent files with no key and no
+    model call, exits 1 on any problem, and warns without failing on a
+    server url or a skills folder that exists only on this machine.
+- **`melchizedek-chat` gains `--help`, `--json` and `--session <id>`**, the
+  flags `run` passes through.
+- **`melch_validate` and `melch_describe` on `melchizedek-mcp`.** Over
+  stdio they are on; over HTTP they need `--authoring`. `melch_validate({
+  file })` returns `{ file, ok, problems, warnings }`. `melch_describe({
+  name })` returns `{ name, description, agents: [{ name, model, tools }],
+  env, output_schema? }`: what an application needs to call the agent, with
+  variable names and never a value. Both read only inside the agents folder.
+  An agent file whose tool name would be `melch_validate`, `melch_describe`
+  or `melch_resume` is skipped with a line on stderr. `createMcpServer`
+  takes `authoring` and `agentsDir`; new exports `VALIDATE_TOOL`,
+  `DESCRIBE_TOOL` and `RESERVED_TOOL_NAMES` (`./mcp`).
+- **`melchizedek-init` runs the copy on the key you have.** `init` loads
+  `.env` first and, with `--provider auto` (the default), moves the copied
+  template and every file it nests onto the first provider whose key is
+  set: gemini, anthropic, openai, xai, then moonshot and deepseek. A
+  `MODEL_GATEWAY_API_KEY` with no provider key counts as gemini, and with
+  no key the file is kept as shipped. Each Gemini model becomes that
+  provider's light, standard or strong id, and a local `ollama/…` model is
+  read as the light tier. Settings and Gemini-only tools the new model
+  cannot use are taken out; models of other providers stay. `--provider
+  <name>` names the provider (`ollama` keeps the file as shipped),
+  `--model <id>` sets every agent to one id and names any setting that
+  model refuses, and the two together exit 2. `init` prints the provider it
+  chose and the variable that decided it, never the value. New entries
+  `melchizedek-agents/modelTiers` and `melchizedek-agents/modelBase`
+  (ADR 0167).
+- **The repository is a plugin for Claude Code and Antigravity.** One
+  command installs the skills and the `melchizedek` MCP server (`npx -y -p
+  melchizedek-agents melchizedek-mcp`): `claude plugin install melchizedek
+  --marketplace jhwadman/melch-ai`, or `agy plugin install
+  https://github.com/jhwadman/melch-ai`. `.claude-plugin/plugin.json`,
+  `.claude-plugin/marketplace.json`, the root `plugin.json` and
+  `mcp_config.json` ship in the package (ADR 0168).
+- **An `antigravity` target for `melchizedek-skills install`:**
+  `.agents/skills` in a project, `~/.gemini/config/skills` at home.
+- **Thirteen agent skills.** Two are new: `melchizedek-integrate` (call a
+  served or deployed agent from an application: the A2A JSON-RPC and REST
+  routes, conversations, streaming and polling, `RemoteA2AAgent`, the MCP
+  route, the auth modes, `melch_describe` for an agent's contract) and
+  `melchizedek-deploy` (the published image, the registry's versions and
+  rollback, the database schema, the variables a public server refuses to
+  start without).
+
+### Changed
+
+- **Setup starts from the package.** `AGENT_SETUP.md` §1 is a prompt a
+  person pastes into their coding agent in their own project folder: it
+  runs `connect`, `init`, `doctor` and `validate`, puts no value in `.env`,
+  never asks for a key in chat, and reports which variables to set and the
+  exact first `run`. The clone path moves to §5. `QUICKSTART.md` and the
+  README lead with the same path.
+- **Commands for a person with nothing installed go through `npx
+  melchizedek-agents`.** The onboarding guides `melchizedek-setup` prints,
+  the onboarding skills, `init`'s next steps and the skills use
+  `npx melchizedek-agents <subcommand>`; a bare `npx melchizedek-<bin>`
+  stays only after an install step. The bare names are not packages on the
+  registry.
+- **The six Scribe-written skills and `skills/README.md` are rewritten**
+  for the commands above, Antigravity, Streamable HTTP for MCP, the
+  Postgres task store, the DeepSeek and TypeSafe keys, and
+  `melchizedek-agents db print` / `apply` for the schema.
+- **The skills CLI offers only the user skills.** The contributor skills
+  in `.claude/skills/` carry `metadata.internal`, so `npx skills add
+  jhwadman/melch-ai` lists thirteen.
+- **The Scribe's briefs are out of the package.** `skills/briefs/` is
+  `skill-briefs/` in the repository and no longer ships. `Dockerfile` and
+  `compose.yaml`, which the shipped docs cite, now ship; they build from a
+  clone, and from a package the published image is the way.
+- **`melchizedek-skills --help` prints its usage, and the installer never
+  writes through a symlink,** even under `--force`.
+- **`VERSIONING.md` states the 1.x rule:** a breaking change is a major, a
+  new export or bin a minor.
+
 ## 1.18.0 — 2026-11-22
 
 A minor release for tools an application defines without code: a credential
