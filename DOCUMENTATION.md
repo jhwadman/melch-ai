@@ -1955,13 +1955,15 @@ them, and an unknown subcommand exits 2.
   under `--json`): an MCP server url on `127.0.0.1:7318`, and an absolute
   `skills.dir`.
 
-**Teach your coding agent the framework**: `skills/` holds eleven Agent
+**Teach your coding agent the framework**: `skills/` holds thirteen Agent
 Skills (the open SKILL.md standard — a directory per skill, `name` and
 `description` frontmatter) that give Claude Code, Codex, Cursor,
 OpenCode or Gemini CLI the catalog of syndicates and the procedures in
 this document: `melchizedek` (find and run, delegate a task),
-`melchizedek-author`, `melchizedek-serve`, `melchizedek-memory`,
-`melchizedek-models`, `melchizedek-scribe`, and five onboarding skills
+`melchizedek-author`, `melchizedek-serve`, `melchizedek-integrate`
+(call a served agent from an application), `melchizedek-deploy`,
+`melchizedek-memory`, `melchizedek-models`, `melchizedek-scribe`, and
+five onboarding skills
 that route a person by the credentials they have — `melchizedek-onboard`
 (the triage) and `melchizedek-onboard-local`, `-keys`, `-cloud` and
 `-serve` (the authentication levels each owns). `npx melchizedek-skills

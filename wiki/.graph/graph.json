@@ -2,7 +2,7 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-11-30"
+    "at": "2026-12-01"
   },
   "stats": {
     "nodes": 1153,
@@ -2652,7 +2652,7 @@
         "type": "runbook",
         "status": "stable",
         "trust": "unverified",
-        "words": 1122
+        "words": 1146
       }
     },
     {
@@ -22632,91 +22632,91 @@
       "to": "/agents/scribe.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:35"
+      "evidence": "/operations/agent-skills.md:37"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0014-agent-skills-suite.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:56"
+      "evidence": "/operations/agent-skills.md:58"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0047-provider-neutral-reasoning-key.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:34"
+      "evidence": "/operations/agent-skills.md:36"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0049-claude-requests-by-model-generation.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:34"
+      "evidence": "/operations/agent-skills.md:36"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:34"
+      "evidence": "/operations/agent-skills.md:36"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0117-tool-choice-and-effort-above-high-in-v2.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:34"
+      "evidence": "/operations/agent-skills.md:36"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0123-onboarding-levels-from-one-generator.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:50"
+      "evidence": "/operations/agent-skills.md:52"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/decisions/0168-one-plugin-per-agent-from-the-repository-root.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:46"
+      "evidence": "/operations/agent-skills.md:48"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/memory/architecture.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:33"
+      "evidence": "/operations/agent-skills.md:35"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/memory/schema.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:33"
+      "evidence": "/operations/agent-skills.md:35"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/models/provider-routing.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:34"
+      "evidence": "/operations/agent-skills.md:36"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/operations/entry-command.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:44"
+      "evidence": "/operations/agent-skills.md:46"
     },
     {
       "from": "/operations/agent-skills.md",
       "to": "/operations/setup.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/agent-skills.md:36"
+      "evidence": "/operations/agent-skills.md:38"
     },
     {
       "from": "/operations/agent-skills.md",

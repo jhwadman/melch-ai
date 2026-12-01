@@ -23,8 +23,8 @@ const SERVER = { command: 'npx', args: ['-y', '-p', 'melchizedek-agents', 'melch
 const pkg = readJson('package.json');
 const SKILL_NAMES = listSkills(join(ROOT, 'skills')).map((s) => s.name);
 
-test('the suite has eleven skills', () => {
-  assert.strictEqual(SKILL_NAMES.length, 11);
+test('the suite has thirteen skills', () => {
+  assert.strictEqual(SKILL_NAMES.length, 13);
 });
 
 test('Claude Code plugin.json: name, skills directory that exists, the melchizedek server', () => {

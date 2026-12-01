@@ -2,83 +2,87 @@
 
 ## What this is
 
-This directory contains a suite of eleven Agent Skills built to the open SKILL.md standard: one directory per skill, a SKILL.md file with `name` and `description` frontmatter, and optional supporting files. The skills teach a coding agent how to onboard a person from the credentials they have, and how to find, run, author, serve, remember with, and write with Melchizedek syndicates. They ship in the npm package melchizedek-agents and in the public repository, inside `skills/`.
+This directory contains thirteen Agent Skills in the open SKILL.md standard: one directory per skill, a `SKILL.md` file with `name` and `description` frontmatter, and optional supporting files. They teach a coding agent how to onboard a person from available credentials, and how to find, run, author, serve, call from an application, deploy, remember with, and write with Melchizedek syndicates. They ship in the `melchizedek-agents` npm package and in the public repository under `skills/`.
 
 ## The skills
 
-- `melchizedek`: The entry point. Teaches where the syndicates are, what each starter-pack file does and costs, the doctor, running one interactively or one shot, and delegating a task from a coding agent.
-- `melchizedek-author`: Teaches designing or editing a syndicate YAML: layout, keys, instruction anatomy, tools by name, the two constraints that break a file, and offline validation.
-- `melchizedek-serve`: Teaches the A2A server, securing and calling it, MCP tools for a subagent, and serving your own tools over MCP.
-- `melchizedek-memory`: Teaches Supabase sessions and long-term memory: modes, schema, tools, extraction rules, inspection, and erasure.
-- `melchizedek-models`: Teaches model ids and providers, keys, keyless Ollama, the gateway fallback, per-agent settings, and the errors.
-- `melchizedek-scribe`: Teaches writing documents from a brief with the Scribe syndicate.
+- `melchizedek`: the entry point covering where the syndicates are, what each starter-pack file does and costs, the doctor, running a syndicate interactively or one shot with JSON output, validating a file, and delegating a task from a coding agent.
+- `melchizedek-author`: designing or editing a syndicate YAML, covering layout, keys, instruction anatomy, tools by name, the two constraints that break a file, and offline validation.
+- `melchizedek-serve`: the A2A server, securing and calling it, MCP tools for a subagent, serving your agents to a coding agent with `melchizedek-mcp`, and serving your own tools over MCP.
+- `melchizedek-integrate`: calling a served or deployed agent from your own application, covering the A2A JSON-RPC and REST routes, streaming, `RemoteA2AAgent`, the MCP route, auth modes and per-caller tokens, and reading an agent's contract with `melch_describe`.
+- `melchizedek-deploy`: running the server in production, covering the published image, the registry's versions and rollback, the database schema, and the variables a public server refuses to start without.
+- `melchizedek-memory`: Supabase sessions and long-term memory, covering modes, schema, tools, extraction rules, inspection, and erasure.
+- `melchizedek-models`: model ids and providers, keys, keyless Ollama, the gateway fallback, per-agent settings, and errors.
+- `melchizedek-scribe`: writing documents from a brief with the Scribe syndicate.
 
-Five onboarding skills route a person by what they have and walk the startup guide for it (`npx melchizedek-setup --level <id>` prints each guide):
+Five hand-written onboarding skills print their facts from this command:
 
-- `melchizedek-onboard`: The triage. Asks what the person has and routes to one of ten authentication levels and the skill below that owns it.
-- `melchizedek-onboard-local`: No key: Ollama and the keyless syndicates.
-- `melchizedek-onboard-keys`: One provider's key, several, a gateway key, Sign in with ChatGPT on the person's own machine, and the honest answer for a Codex, Claude.ai or Gemini CLI sign-in.
-- `melchizedek-onboard-cloud`: Vertex AI, Amazon Bedrock and Azure OpenAI credentials.
-- `melchizedek-onboard-serve`: Serving to others: per-caller keys (BYOK), caller identities (`A2A_AUTH`), and OAuth tool grants.
+```bash
+npx melchizedek-agents setup --level <id>
+```
+
+- `melchizedek-onboard`: triages the user to one of ten authentication levels.
+- `melchizedek-onboard-local`
+- `melchizedek-onboard-keys`
+- `melchizedek-onboard-cloud`
+- `melchizedek-onboard-serve`
 
 ## Install
 
-Install the skills using any of three methods.
+Run one command in your project folder with nothing installed:
 
-Install from the package into this project's `.claude/skills/` and `.agents/skills/`:
+```bash
+npx melchizedek-agents connect
+```
+
+It writes the skills into `.claude/skills/` and `.agents/skills/`, adds a `melchizedek` MCP server entry for Claude Code, Codex, Antigravity, and OpenCode (`--for cursor,gemini` targets Cursor and Gemini CLI), and writes a pointer block in `AGENTS.md`. Pass `--dry-run` to preview writes, or pass `--no-mcp` and `--no-agents-md` to omit those outputs. Restart your coding agent afterwards.
+
+To install skills and the MCP server together as a plugin, run the command for your agent:
+
+```bash
+claude plugin install melchizedek --marketplace jhwadman/melch-ai
+agy plugin install https://github.com/jhwadman/melch-ai
+```
+
+To install only the skills from the package into `.claude/skills/` and `.agents/skills/`, install `melchizedek-agents` first and run:
 
 ```bash
 npm install melchizedek-agents
 npx melchizedek-skills install
 ```
 
-Between them, `.claude/skills/` and `.agents/skills/` reach Claude Code, Codex, Antigravity, Cursor, OpenCode, and Gemini CLI. In a clone of the repository, run the install script (flags after `--`):
+In a repository clone, run the script with `--` before any flags:
 
 ```bash
-npm run skills:install -- --for all
+npm run skills:install -- <flags>
 ```
 
-The command accepts these flags:
-- `--for <targets>` picks platforms from `claude, agents, codex, antigravity, cursor, opencode, gemini, all`.
-- `--global` writes the home-directory locations instead.
-- `--dir <path>` writes one explicit directory.
-- `--only <names>` installs a subset.
-- `--force` overwrites a file that differs.
-- `--dry-run` prints without writing.
-- `--agents-md` also writes a pointer block into the project's `AGENTS.md` (created when absent; only the block between its markers is ever rewritten).
-
-You can inspect target paths and available skills:
+Available flags: `--for` (platforms from `claude, agents, codex, antigravity, cursor, opencode, gemini, all`), `--global` (writes home-directory locations), `--dir` (writes one explicit directory), `--only` (installs a subset), `--force` (overwrites differing files), `--dry-run` (prints without writing), and `--agents-md` (also writes a pointer block into the project's `AGENTS.md`). Two helper commands inspect targets and skills:
 
 ```bash
-npx melchizedek-skills paths
-npx melchizedek-skills list
+npx melchizedek-agents skills paths
+npx melchizedek-agents skills list
 ```
 
-The installer copies files from the package's own `skills/` directory, follows no symlinks, writes nothing outside the chosen directories, and leaves a file that already exists with different content alone unless you pass `--force`.
-
-Install with the skills CLI from the public repository:
+To install chosen skills from the public repository with the skills CLI, run:
 
 ```bash
 npx skills add jhwadman/melch-ai
 ```
 
-This command lists the skills and installs the chosen skills into the chosen agents.
-
-Install by hand by copying any `skills/<name>/` directory into a target location listed below.
+To install by hand, copy any `skills/<name>/` directory into a location from the table below. The installer copies files from the package's `skills/` directory, follows no symlinks, writes nothing outside the chosen directories, and leaves existing differing files alone unless you pass `--force`.
 
 ## Where each agent reads skills
 
 | Agent | Project location | Global location |
-|---|---|---|
+| --- | --- | --- |
 | Claude Code | `.claude/skills/` | `~/.claude/skills/` |
 | Codex | `.agents/skills/` | `~/.agents/skills/` |
 | Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` |
 | Cursor | `.cursor/skills/` or `.agents/skills/` | `~/.cursor/skills/` or `~/.agents/skills/` |
-| OpenCode | `.opencode/skills/`, `.claude/skills/` or `.agents/skills/` | `~/.config/opencode/skills/`, `~/.claude/skills/` or `~/.agents/skills/` |
+| OpenCode | `.opencode/skills/`, `.claude/skills/`, or `.agents/skills/` | `~/.config/opencode/skills/`, `~/.claude/skills/`, or `~/.agents/skills/` |
 | Gemini CLI | `.gemini/skills/` or `.agents/skills/` | `~/.gemini/skills/` or `~/.agents/skills/` |
 
 ## How the prose was written
 
-The five onboarding skills are short procedures written by hand: they print their facts from `melchizedek-setup` instead of restating them, so the facts live in one place (`lib/onboarding.ts`). The Scribe syndicate (`config/agents/examples/scribe.yaml`, a Gemini agent that writes a document from a technical brief and audits it against the brief) wrote every other SKILL.md body from one brief per skill. The briefs live in the repository's `skill-briefs/` directory and do not ship in the package. A person then reviewed each file. The briefs carry the facts; the Scribe carries the voice. To change a skill, change the facts and rerun with the melchizedek-scribe skill.
-
-The suite shares the MIT license of the package.
+The Scribe syndicate (`config/agents/examples/scribe.yaml`, a Gemini agent that writes a document from a technical brief and audits it against the brief) wrote each `SKILL.md` body from one brief per skill, and a person reviewed the output. The briefs live in `skill-briefs/` in the repository and do not ship in the package. To change a skill, edit its brief and rerun `melchizedek-scribe`. The package ships these skills under the MIT license.
