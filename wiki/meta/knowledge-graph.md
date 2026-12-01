@@ -28,7 +28,7 @@ Two tiers, never mixed ([ADR 0005](/decisions/0005-entity-graph-layer.md)):
 
 | Kind | Id form | Now | What it is |
 |---|---|---|---|
-| `file` | `file:<name>` | 279 | a repo file that is not a source module (DDL, config, prose) |
+| `file` | `file:<name>` | 280 | a repo file that is not a source module (DDL, config, prose) |
 | `doc` | `/dir/doc.md` | 243 | a concept document in the bundle — identity is its bundle path |
 | `module` | `module:<name>` | 228 | one source module |
 | `env` | `env:<name>` | 120 | an environment variable the code reads |
