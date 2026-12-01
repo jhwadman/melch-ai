@@ -64,6 +64,26 @@ Confirm, in order:
 Publishing is a maintainer's act: ask before running it, naming the version
 and what changed in one line.
 
+Also check the release path itself:
+
+- Dependency source: every new dependency comes from the npm registry under its
+  expected name and scope (watch for a lookalike or an internal name that a
+  public package could shadow); a git or URL spec is a reason to stop;
+  `package-lock.json` changed only for the packages you meant, and the release
+  runs `npm ci`, not `npm install`.
+- Build inputs are pinned: GitHub Actions stay on a commit SHA, the Postgres
+  image on its digest, `@google/genai` and `zod` exact.
+- What the tarball holds: the `npm pack --dry-run` list matches `files` in
+  `package.json`; no `.env`, fixture key, absolute local path or `tests/`.
+- Who publishes, and what: only `release.yml` (the `npm` environment, trusted
+  publishing, no stored token), from a tag that matches `package.json`, and the
+  tarball staged is the one CI built from an empty `dist/` after tsc and the
+  tests passed; the tarball-consumer step of `ci.yml` is the same shape.
+- Provenance and rollback: the staged version carries provenance and the
+  CycloneDX SBOM is on the GitHub Release. A published version cannot be
+  reused, so the way back is a new patch version that restores the old
+  behaviour, decided before approving `npm stage approve`.
+
 ## How a release ships
 
 A maintainer pushes a version tag (`git tag v0.18.0 && git push origin

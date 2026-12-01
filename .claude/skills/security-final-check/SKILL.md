@@ -37,6 +37,10 @@ route that bypasses them is a spend defect as much as a security one.
   model-supplied string reaching SQL, a path, a URL or a shell. The zod schema
   is the validation (`tool-contract`); outbound URLs pass the SSRF guard.
 
+When the change touches a side-effecting tool, memory or retrieval, an MCP
+surface, a delegated task or rendered model output, trace it with
+[model-mediated-tracing.md](model-mediated-tracing.md).
+
 **4. No secret enters a log, a transcript, a ledger row, or a tool result.**
 Inspect presence, never values (`secrets-hygiene`). Check every new print,
 including error paths.
@@ -68,3 +72,37 @@ No `.env`, no credentials, no captured transcript carrying user text.
 State it plainly: what you checked, what you found, and **PASS** or the
 specific thing that blocks. If a check did not apply, say which and why.
 `owasp-security` is the standard's framing behind these checks.
+
+**Coverage.** Name the units you covered (checks 1 to 7, and for each the
+surface it was run against) and give each one state: covered, finding,
+blocked, deferred or out of scope. A scoped or quick pass says it is partial
+and never implies the rest is fine. A later pass starts from the earlier
+list's gaps.
+
+**Every candidate ends in exactly one state.**
+
+- **confirmed** — a full trace from an input a lower-trust party controls to
+  the sink, plus an observed result (a failing test, a wrong return value, a
+  rendered payload on a local fixture). Only a confirmed finding gets a
+  severity, and **confirmed blocks PASS**.
+- **needs validation** — the trace is real but one fact cannot be seen from the
+  repo (a deployment setting, a provider's behaviour, a header set elsewhere).
+  Name that exact fact and a safe way to check it. No severity. Not a parking
+  place for a hunch.
+- **rejected** — disproved by the code or a visible control. Keep one line so
+  the next pass does not raise it again.
+
+A missing second layer of defence, where the first holds, is a hardening note,
+not a finding.
+
+**Severity never exceeds the impact actually shown.**
+
+| Level | Anchor, in this repo's terms |
+|---|---|
+| critical | an unauthenticated caller gets code execution, a provider key, the whole ledger or any caller's identity |
+| high | an explicit control fully defeated with real consequence: the authenticator or budget bypassed, another caller's sessions or memory read, stored script served, the A2A server stopped remotely |
+| medium | a real boundary crossed with limited reach or uncommon preconditions |
+| low | non-secret internals disclosed, or large effort for small gain |
+| note | confirmed, minimal impact |
+
+High or medium: was the control defeated, or only weakened?
