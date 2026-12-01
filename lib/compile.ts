@@ -672,7 +672,7 @@ export async function compileSubagentSpec(subCfg: SubagentYamlConfig, opts: Comp
  * The spec of a syndicate's orchestrator. In DELEGATE mode its subagents
  * come first among its tools, as delegations; in PLAN-DISPATCH mode it gets
  * none (a classifier answers with its outputSchema — see
- * config/agents/critic.yaml), and the caller dispatches to a route's own
+ * config/agents/examples/critic.yaml), and the caller dispatches to a route's own
  * spec itself.
  */
 export async function compileSpec(

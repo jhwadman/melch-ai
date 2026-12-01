@@ -50,6 +50,10 @@ Defining a contract publishes nothing. A tool becomes reachable only by:
 Keep both acts in files a reviewer reads. A registry that auto-enumerated a
 directory would make the exposure surface invisible.
 
+A tool that changes state or reaches a sink is also traced the way
+`security-final-check` describes in
+[model-mediated-tracing.md](../security-final-check/model-mediated-tracing.md).
+
 ## Before you finish
 
 - Is the schema the only place the shape is written?

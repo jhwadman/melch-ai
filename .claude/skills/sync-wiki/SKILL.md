@@ -28,8 +28,11 @@ the decision records.
    agent depending on a tool, a decision constraining a module — is asserted
    with evidence through `wiki_relate` into `wiki/.graph/relations.json`.
 
-4. **Record the judgment call.** A choice between real alternatives gets an
-   ADR in `wiki/decisions/`, in the same change, as short as this:
+4. **Record the judgment call.** Write an ADR in `wiki/decisions/`, in the
+   same change, only when all three hold: the choice is hard to reverse, it
+   would surprise a future reader of the code, and it came from a real
+   trade-off between alternatives. Otherwise the subsystem doc (step 1) is
+   enough. The shape, as short as this:
 
    ```markdown
    # ADR NNNN: <the decision, ~12 words>
@@ -53,6 +56,16 @@ the decision records.
    (`db/migrations/`); the prose docs point to it. The package surface is
    described in `README.md`, `DOCUMENTATION.md` and `CHANGELOG.md` — a change
    to what consumers import touches all three.
+
+## An occasional drift pass
+
+`npm run wiki:check` proves links and structure, not claims. Now and then, and
+before a release, take each subsystem doc, find the code it describes, read
+the current code and report only where they diverge: a feature described and
+absent, a field or key missing, a hardcoded value where the doc says dynamic, a
+different mechanism than described. Behaviour in the code that no doc mentions
+is also drift. Say nothing about what matches. Fix the doc in the present
+tense; a divergence that is a code bug goes to the owner, not into the doc.
 
 ## Done means
 

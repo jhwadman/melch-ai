@@ -29,7 +29,7 @@ Two tiers, never mixed ([ADR 0005](/decisions/0005-entity-graph-layer.md)):
 | Kind | Id form | Now | What it is |
 |---|---|---|---|
 | `file` | `file:<name>` | 280 | a repo file that is not a source module (DDL, config, prose) |
-| `doc` | `/dir/doc.md` | 243 | a concept document in the bundle — identity is its bundle path |
+| `doc` | `/dir/doc.md` | 247 | a concept document in the bundle — identity is its bundle path |
 | `module` | `module:<name>` | 228 | one source module |
 | `env` | `env:<name>` | 120 | an environment variable the code reads |
 | `agent` | `agent:<name>` | 99 | one orchestrator or subagent inside a syndicate |
@@ -50,9 +50,9 @@ A document keeps its OKF identity — the bundle path — so the two namespaces 
 
 | Relation | Tier | Reads as | Now | Meaning |
 |---|---|---|---|---|
-| `derives_from` | extracted | A derives from B | 1409 | declared in the document’s `sources:` frontmatter |
+| `derives_from` | extracted | A derives from B | 1416 | declared in the document’s `sources:` frontmatter |
 | `imports` | extracted | A imports B | 1062 | a static import edge between source files |
-| `links_to` | extracted | A links to B | 931 | a resolved markdown link between documents |
+| `links_to` | extracted | A links to B | 935 | a resolved markdown link between documents |
 | `requires_env` | extracted | A requires B | 187 | this environment variable must be set for the node to work |
 | `contains` | extracted | A contains B | 99 | the first is composed of the second |
 | `uses_model` | extracted | A runs on B | 99 | the agent is configured with this model id |

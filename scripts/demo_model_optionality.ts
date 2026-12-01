@@ -3,7 +3,7 @@
  *
  * Sends ONE prompt ("explain quantum mechanics", or your own words after the
  * script name) to a lightweight agent of EVERY provider declared in
- * config/agents/model_zoo.yaml, purely by reading each agent's `model:`
+ * config/agents/examples/model_zoo.yaml, purely by reading each agent's `model:`
  * string and letting lib/models/registry.ts route it. Each agent runs as a
  * one-agent syndicate through runSyndicateTurn, the turn runner every
  * surface uses, on the engine's own loop:

@@ -42,26 +42,73 @@ One file, `plans/<topic>.md`, titled with the topic and opening with
    `Part | Where | Problem` of what exists today (file paths, verified).
 2. **The design** — the one idea, as ordered layers or moves; what was
    considered and not used, and why.
-3. **Phase 0 … Phase N** — each `## Phase n: <name> (<size>)`, with the files
-   it changes, its tests, and what it ends with that can be run.
+3. **Phase 0 … Phase N** — each `## Phase n: <name> (<size>)`, with the exact
+   repo-relative paths it creates, modifies or deletes, its tests, and what it
+   ends with that can be run (`npx tsc --noEmit` and `npm test` clean). It
+   passes the **zero-decision test**: a fresh session could build it without
+   choosing a schema, path, key name, dependency or edge-case behaviour. Each
+   such choice is decided in the plan or listed under open questions.
 4. **Cross-cutting** — **Docs** (each wiki doc that moves, via `sync-wiki`),
    **Package surface** (additive = minor, breaking = major; `package-surface`),
-   **Security** (what `security-final-check` will ask), **Order and
+   **Security** (what `security-final-check` will ask), **Migrations** (when
+   `db/migrations/` changes: staged, see below), **Order and
    dependencies** (which phases can run in parallel and where they meet),
    **Estimate**, **Out of scope**.
-5. **Open questions** — each with a *Recommendation:*.
+5. **Open questions** — each with a *Recommendation:*, worded so that "yes"
+   accepts it, and ordered by dependency (see §4).
 6. **Baseline** — numbers measured before Phase 1, filled by Phase 0 when the
    work claims an effect.
 
 Sizes are focused working days, not calendar promises. A real choice the plan
 makes becomes an ADR when it is built, not before.
 
-## 3. Stop for the owner's review
+**Migrations are staged.** A schema change is a new numbered file in
+`db/migrations/` (applied by `npm run db -- apply`), and the plan splits it:
+add the column nullable and ship; write both, backfill in batches, switch
+reads; drop the old column in a separate, later release. The plan names how to
+go back before merge and the gate that proves it: the `postgres` job in
+`.github/workflows/ci.yml` applies twice, and `tests/embeddedPostgres.test.ts`
+does the same offline.
+
+## 3. Cold-read the plan
+
+Before the owner sees it, a fresh subagent with no conversation history gets
+the plan file and the files it links, and nothing else: no opinion of the plan,
+no expected findings. No fresh subagent available: say so at the gate; a
+re-read in the authoring session is not this step.
+
+1. It writes back what the plan proposes and how the system works today,
+   in its own words. A wrong paraphrase is a finding; a section it cannot
+   paraphrase is a blocker.
+2. It checks every file, function, command, table or endpoint the plan cites
+   as existing. A statement the code contradicts is a blocker. Files the plan
+   proposes to create are not findings.
+3. It applies the zero-decision test to every phase.
+4. Findings return as blocker, major or nit, each naming its plan section.
+
+Answer each finding with fix, contest, escalate or decline. A contest cites
+something the reader could open (a file and symbol, an ADR); "it was
+intentional" is not evidence, and a comprehension gap is never contested, the
+plan lacks context. Evidence only the owner holds is escalated, listed first at
+the gate. Never lower a severity; contest it and say why.
+
+One round is the default; a second fresh reader only if the first raised a
+blocker that was then fixed; stop after three and list what is open. A reader
+that failed or timed out is recorded "not run", never "no findings". The plan
+gate says which of these happened.
+
+## 4. Stop for the owner's review
 
 Present the plan and wait. Carry on only with work that does not depend on an
 open answer.
 
-## 4. Split into sessions
+Open decisions form a tree. Put every question whose prerequisites are settled
+in one numbered round, each with its recommendation; a question that depends on
+an open one waits for the next round. Facts are the lead's job: anything the
+repo can answer is looked up (by a subagent if large), never asked. Only
+decisions go to the owner.
+
+## 5. Split into sessions
 
 1. **The lead writes the contract first**: the types, the `defineTool`
    schemas, the YAML keys in `config/agents/syndicateSchema.yaml`, the
@@ -79,6 +126,8 @@ Build <piece> of plans/<topic>.md, Phase <n>.
 Read first: <wiki docs>, <contract files>. Load skills: <names>.
 You own: <paths>. Do not edit: <contract files and every other session's paths>.
 In order: <numbered steps>.
+Decisions already made: <the plan's answers to schema, paths, key names, edge cases>.
+  Anything not listed there and not obvious from the contract: stop and ask, do not choose.
 Done means: npx tsc --noEmit and npm test pass; <named acceptance checks> hold;
   the wiki doc for what you changed is updated and npm run wiki:check is clean.
 Report: files written, commands run with their output, anything you could not verify.
@@ -89,17 +138,23 @@ Do not: commit, push, tag, publish, add a dependency, change the contract,
 A brief names its acceptance checks by their source (the plan's phase, a test
 file), never "make it work".
 
-## 5. Verify each piece as the lead
+## 6. Verify each piece as the lead
 
 A session's report is a claim. Before accepting it:
 
 1. Run the gates in `commit-review` §3 yourself and read the output.
 2. Read the diff against the brief's ownership list; anything outside it is a finding.
 3. Run `commit-review`, then `security-final-check`.
+4. A finding one agent raised is handed to a different fresh agent to disprove:
+   give it the artifact and the contract it must meet, not the finder's
+   conclusion or reasoning; it re-reads every cited line itself. A malformed
+   answer is discarded and re-run, not repaired. Unrefuted findings are
+   reported; refuted ones are dropped with a line saying why. A one-session
+   piece too small to have fanned out skips this.
 
 A piece that fails goes back to its session with the failing check quoted.
 
-## 6. Merge in order, then prepare the release
+## 7. Merge in order, then prepare the release
 
 Merge in dependency order, re-running the gates after each. Update the plan
 file's phase status and fill **Baseline** with measured results. At the

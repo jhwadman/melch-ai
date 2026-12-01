@@ -149,8 +149,6 @@ export {
   providerStatuses,
   logProviderStatuses,
   resolveModel,
-  // Listed as root exports in the 0.12.0 changelog but shipped only as a
-  // subpath until 0.16.0.
   describeCapabilities,
   capabilitySummary,
   planTransport,

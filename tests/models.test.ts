@@ -900,7 +900,7 @@ test('GptAdapter sends lowercase function schemas and the native web_search', as
 // ── Engine tool objects reach every non-Gemini adapter with their schema ─────
 // Plain objects carry a `parameters` key. A subagent tool and load_memory
 // keep their schema only in declaration() (or their zod schema), and reading
-// `.parameters` sent `{}` — the root cause of plans/gpt-agenttool-delegation.md.
+// `.parameters` sent `{}` — the root cause this test guards against.
 // These use the engine's own tools, declared as a request carries them
 // (contractToolDeclaration).
 

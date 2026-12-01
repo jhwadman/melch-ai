@@ -24,6 +24,8 @@ Skills in `.claude/skills/` define the lifecycle of a change:
 
 Work spanning sessions, phases or a release follows **`phase-implementation`** (plans in `plans/`, the owner's three gates).
 
+Something broken, failing or flaky follows **`bug-diagnosis`**: a red command before a theory.
+
 **`owasp-security`** is the standard's framing behind the gate — background
 reading for a change that opens a new surface.
 

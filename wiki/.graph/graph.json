@@ -5,10 +5,10 @@
     "at": "2026-12-01"
   },
   "stats": {
-    "nodes": 1154,
-    "edges": 4606,
+    "nodes": 1158,
+    "edges": 4616,
     "byKind": {
-      "doc": 243,
+      "doc": 247,
       "provider": 8,
       "env": 120,
       "model": 13,
@@ -23,7 +23,7 @@
       "external": 13
     },
     "byRelation": {
-      "links_to": 931,
+      "links_to": 935,
       "requires_env": 187,
       "routes_to": 13,
       "defined_in": 84,
@@ -36,7 +36,7 @@
       "imports": 1062,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1410,
+      "derives_from": 1416,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4122,
+      "extracted": 4132,
       "inferred": 484
     },
     "isolated": 5
@@ -2416,6 +2416,30 @@
       }
     },
     {
+      "id": "/decisions/0165-x-search-on-the-x-api-as-an-own-tool.md",
+      "kind": "doc",
+      "label": "ADR 0165: X search is the engine's own X API tool, with its pictures read",
+      "source": "/decisions/0165-x-search-on-the-x-api-as-an-own-tool.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 138
+      }
+    },
+    {
+      "id": "/decisions/0166-image-tools-are-function-tools-not-subagents.md",
+      "kind": "doc",
+      "label": "ADR 0166: Image tools are function tools, not AgentTool subagents",
+      "source": "/decisions/0166-image-tools-are-function-tools-not-subagents.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 114
+      }
+    },
+    {
       "id": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
       "kind": "doc",
       "label": "ADR 0167: melchizedek-init rebases the copy onto the provider whose key is set",
@@ -2449,6 +2473,30 @@
         "status": "stable",
         "trust": "unverified",
         "words": 181
+      }
+    },
+    {
+      "id": "/decisions/0170-deterministic-route-overrides-before-the-classifier.md",
+      "kind": "doc",
+      "label": "ADR 0170: Deterministic route overrides run before the classifier",
+      "source": "/decisions/0170-deterministic-route-overrides-before-the-classifier.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 152
+      }
+    },
+    {
+      "id": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md",
+      "kind": "doc",
+      "label": "ADR 0171: Each clinical-evidence channel carries a grade ceiling set in code",
+      "source": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 124
       }
     },
     {
@@ -7052,7 +7100,7 @@
       "label": "lib/index.ts",
       "source": "lib/index.ts",
       "attrs": {
-        "lines": 189
+        "lines": 187
       }
     },
     {
@@ -7565,7 +7613,7 @@
       "label": "lib/observability/tracer.ts",
       "source": "lib/observability/tracer.ts",
       "attrs": {
-        "lines": 1012
+        "lines": 1010
       }
     },
     {
@@ -20108,6 +20156,41 @@
       "evidence": "/decisions/0164-registered-tools-are-described-by-their-shape.md:25"
     },
     {
+      "from": "/decisions/0165-x-search-on-the-x-api-as-an-own-tool.md",
+      "to": "module:lib/tools/xApiSearchTool.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0165-x-search-on-the-x-api-as-an-own-tool.md frontmatter"
+    },
+    {
+      "from": "/decisions/0165-x-search-on-the-x-api-as-an-own-tool.md",
+      "to": "/tools/web-tools.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0165-x-search-on-the-x-api-as-an-own-tool.md:23"
+    },
+    {
+      "from": "/decisions/0166-image-tools-are-function-tools-not-subagents.md",
+      "to": "module:lib/tools/generateImageTool.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0166-image-tools-are-function-tools-not-subagents.md frontmatter"
+    },
+    {
+      "from": "/decisions/0166-image-tools-are-function-tools-not-subagents.md",
+      "to": "module:lib/tools/inspectImageTool.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0166-image-tools-are-function-tools-not-subagents.md frontmatter"
+    },
+    {
+      "from": "/decisions/0166-image-tools-are-function-tools-not-subagents.md",
+      "to": "/tools/tool-contracts.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0166-image-tools-are-function-tools-not-subagents.md:24"
+    },
+    {
       "from": "/decisions/0167-init-rebases-the-copy-onto-the-provider-whose-key-is-set.md",
       "to": "module:lib/modelBase.ts",
       "rel": "derives_from",
@@ -20218,6 +20301,41 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/decisions/0169-one-entry-bin-dispatches-by-import.md:28"
+    },
+    {
+      "from": "/decisions/0170-deterministic-route-overrides-before-the-classifier.md",
+      "to": "module:lib/dispatch.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0170-deterministic-route-overrides-before-the-classifier.md frontmatter"
+    },
+    {
+      "from": "/decisions/0170-deterministic-route-overrides-before-the-classifier.md",
+      "to": "/overview/script-orchestration.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0170-deterministic-route-overrides-before-the-classifier.md:22"
+    },
+    {
+      "from": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md",
+      "to": "module:lib/tools/science/trials.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md frontmatter"
+    },
+    {
+      "from": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md",
+      "to": "module:lib/tools/science/types.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md frontmatter"
+    },
+    {
+      "from": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md",
+      "to": "/tools/evidence-tools.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md:24"
     },
     {
       "from": "/memory/architecture.md",

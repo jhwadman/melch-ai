@@ -1,6 +1,6 @@
 ---
 name: commit-review
-description: Review of one melch-ai change before it is committed or merged — fixing exactly what is under review, the contracts that must move together (the package surface, migrations, the turn seam, tool contracts, agent YAML, the derived wiki), the CI gates run locally, the eight checks only a change can get wrong, and a verdict of PASS or a list of blockers. Use on a staged change, a working-tree diff, a commit, a branch or a pull request, or when a request says "review this", "is this ready to commit", "check the diff", "before I merge". Runs after sync-wiki and before security-final-check, which stays last. Not for a whole-repo sweep, not for the threat model (use security-final-check), and not for writing the wiki (use sync-wiki).
+description: Review of one melch-ai change before it is committed or merged — fixing exactly what is under review, the contracts that must move together (the package surface, migrations, the turn seam, tool contracts, agent YAML, the derived wiki), the CI gates run locally, the checks only a change can get wrong, and a verdict of PASS or a list of blockers. Use on a staged change, a working-tree diff, a commit, a branch or a pull request, or when a request says "review this", "is this ready to commit", "check the diff", "before I merge". Runs after sync-wiki and before security-final-check, which stays last. Not for a whole-repo sweep, not for the threat model (use security-final-check), and not for writing the wiki (use sync-wiki).
 metadata:
   internal: true
 ---
@@ -106,6 +106,29 @@ the verdict.
 | 6 | **A new dependency earns its place.** | a package was added for what the platform or thirty lines would do, or `@google/adk` became anything but a peer, or no ADR says why |
 | 7 | **The description matches the diff.** | the summary claims something the diff does not do, or omits something it does |
 | 8 | **Stale documents are updated in the same change.** | a wiki doc, a skill, `README.md`, `DOCUMENTATION.md` or `CLAUDE.md` now says something false; a real choice has no ADR in `wiki/decisions/` |
+| 9 | **No bar was lowered.** | a gate now passes because a threshold, test or check got weaker (list below), not because the code got right |
+| 10 | **Tests are neither tautological nor written in bulk.** | an expected value is computed the way the code computes it, so the test passes by construction; or a pile of tests was written before any code and tests an imagined shape, not behaviour |
+| 11 | **A new layer earns its place.** | deleting the new module, wrapper or helper would make the complexity vanish (a pass-through); or a new interface, adapter or option has one implementation and no second one exists |
+
+**Check 9, the bars here.** Read the diff for: a number lowered in the coverage
+step of `.github/workflows/ci.yml` (`--test-coverage-lines=85`,
+`--test-coverage-branches=78`, `--test-coverage-functions=80`); a test skipped,
+deleted or loosened, or a `.only`; a new `@ts-ignore` or `@ts-expect-error`
+where `npx tsc --noEmit` would otherwise fail; a new entry in the allowlist of
+`tests/importGraph.test.ts`; a removed or softened step of the `postgres` job
+("migrations … apply, and re-apply cleanly", the storage integration suite) or
+of the tarball-consumer step; a node version dropped from the `test` matrix;
+`--audit-level` raised past `high`; an empty `catch` or swallowed error. Raising
+a bar needs no comment. Lowering one is a blocker unless the change says so in
+plain words and the owner accepted it.
+
+**Check 10.** Expected values in a test are literals, a fixture under
+`tests/fixtures/`, or come from an independent source. Work goes one failing
+test, then the code that passes it.
+
+**Check 11.** Deletion test: imagine the new piece gone; if the complexity
+disappears it was a pass-through, if it reappears in every caller it earns its
+place. A seam waits for its second implementation.
 
 ## 5. Findings, fixes, verdict
 
