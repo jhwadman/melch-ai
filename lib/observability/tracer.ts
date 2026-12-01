@@ -171,7 +171,6 @@ class JsonConsoleExporter implements SpanExporter {
       }
       if (!printConsoleSpans()) continue;
       if (!PRINT_ALL_SPANS && QUIET_SCOPES.has(spanScopeName(span))) continue;
-      // Create a clean JSON representation of the span
       const jsonSpan = {
         traceId: span.spanContext().traceId,
         spanId: span.spanContext().spanId,
@@ -403,7 +402,6 @@ export function agentForSpan(spanId: string | undefined): string | null {
 export function initializeTracing() {
   if (isOtelInitialized) return;
 
-  // Set up the global OpenTelemetry provider.
   const spanProcessors: any[] = [
     new SpanLineageProcessor(),
     new SimpleSpanProcessor(new JsonConsoleExporter()),
