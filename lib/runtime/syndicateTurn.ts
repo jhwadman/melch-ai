@@ -1315,7 +1315,7 @@ async function runTurnInner(
         (compileOpts.resolveModel ?? ((m) => m))(model);
         for (const yaml of declared.values()) {
           if (yaml.yaml_reference || yaml.a2a_agent_url) continue;
-          withReasoning(toEngineAgent(yaml) as { name: string; reasoning?: SubagentYamlConfig['reasoning']; generateContentConfig?: object }, model);
+          withReasoning(toEngineAgent(yaml) as { name: string; reasoning?: SubagentYamlConfig['reasoning']; thinkingConfig?: SubagentYamlConfig['thinkingConfig']; generateContentConfig?: object }, model);
         }
       } catch (err) {
         result.status = 'failed';
@@ -1443,7 +1443,8 @@ async function runTurnInner(
               } else {
                 spec = await compileSubagentSpec({ ...yaml, ...(typeof model === 'string' ? { model } : {}) } as SubagentYamlConfig, compileOpts);
               }
-              if (reasoning !== undefined) spec.generateContentConfig = { ...spec.generateContentConfig, ...withReasoning({ name, reasoning, generateContentConfig: {} }, spec.modelId) };
+              // A call's reasoning loses to the agent's own thinkingConfig, as the YAML's does (ADR 0172).
+              if (reasoning !== undefined && spec.thinkingConfig === undefined) spec.generateContentConfig = { ...spec.generateContentConfig, ...withReasoning({ name, reasoning, generateContentConfig: {} }, spec.modelId) };
               if (typeof temperature === 'number') spec.generateContentConfig = { ...spec.generateContentConfig, temperature };
               return { agent: nativeOf(spec), outputSchema: !!spec.outputSchema };
             })();

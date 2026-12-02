@@ -204,6 +204,17 @@ test('code_execution keeps its agent on Gemini, and a file that needs Gemini for
   assert.equal(needsGemini(text, 'openai'), 'Code execution needs a Gemini key');
 });
 
+test('thinkingConfig keeps its agent on Gemini, where alone the file loads (ADR 0172)', () => {
+  const text = `syndicate_name: "T"\norchestrator:\n  name: "Lead"\n  model: "gemini-3.8-flash"\n  instruction: "Hi"\nsubagents:\n  - name: "Thinker"\n    description: "d"\n    thinkingConfig:\n      thinkingLevel: LOW\n    instruction: "Hi"\n  - name: "Helper"\n    description: "d"\n    model: "gemini-3.5-flash-lite"\n    instruction: "Hi"\n`;
+  validate(text, 't.yaml');
+  const r = rebase(text, 'openai');
+  // The subagent inherits the orchestrator's model, so the orchestrator stays; the rebased file still loads.
+  validate(r.text, 't.yaml');
+  assert.deepEqual(r.kept.map((k) => [k.path, k.why]), [['orchestrator.model', "thinkingConfig is Gemini's own payload, so this agent stays on Gemini; write reasoning to move it."]]);
+  assert.deepEqual(r.changed.map((c) => c.to), ['gpt-6-luna']);
+  assert.equal(needsGemini(text, 'openai'), 'thinkingConfig needs a Gemini key');
+});
+
 test("from: 'any' moves every tiered model; the default moves Gemini's alone", () => {
   const text = `syndicate_name: "A"\norchestrator:\n  name: "Lead"\n  model: claude-sonnet-4-6\n  instruction: "Hi"\nsubagents:\n  - name: "Fast"\n    description: "d"\n    model: gemini-3.5-flash-lite\n    instruction: "Hi"\n`;
   assert.deepEqual(rebase(text, 'openai').changed.map((c) => c.to), ['gpt-6-luna']);

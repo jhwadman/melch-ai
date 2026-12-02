@@ -25,6 +25,6 @@ sources:
 
 **Instead of:** translating only inside each adapter (then), writing only the provider's native field, refusing a budget on effort-only providers, mapping Kimi K3 `high` to `max`, letting `reasoning` override the older spelling
 
-**Superseded by:** [ADR 0049](/decisions/0049-claude-requests-by-model-generation.md) (the Claude adapter reads the effort word on its adaptive generations); [ADR 0115](/decisions/0115-yaml-schema-v2-provider-neutral-keys.md) (v1 `thinkingConfig`/`reasoningEffort` deprecated); [ADR 0117](/decisions/0117-tool-choice-and-effort-above-high-in-v2.md) (`xhigh` and `max` become levels)
+**Superseded by:** [ADR 0049](/decisions/0049-claude-requests-by-model-generation.md) (the Claude adapter reads the effort word on its adaptive generations); [ADR 0115](/decisions/0115-yaml-schema-v2-provider-neutral-keys.md) (v1 `thinkingConfig`/`reasoningEffort` deprecated); [ADR 0117](/decisions/0117-tool-choice-and-effort-above-high-in-v2.md) (`xhigh` and `max` become levels); [ADR 0172](/decisions/0172-agent-thinking-config-sent-as-written.md) (an agent may write Gemini's payload instead, and in code a thinking config wins over `reasoning` where the compiler refused both)
 
 How it works: [Provider routing](/models/provider-routing.md)

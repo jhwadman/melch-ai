@@ -477,9 +477,30 @@ orchestrator:
   # claude-*, max on kimi-k3 and deepseek-* (xhigh rounds up to it), xhigh on gpt-5.2 and
   # later and grok-4.7. Elsewhere the model's highest setting is sent and
   # the span carries llm.reasoning.weakened; a gateway gets high.
-  # Cannot be combined with generateContentConfig.thinkingConfig or
+  # Cannot be combined with thinkingConfig (below), nor with
+  # generateContentConfig.thinkingConfig or
   # generateContentConfig.reasoningEffort, its deprecated v1 spelling.
   reasoning: medium
+
+  # ── thinkingConfig ────────────────────────────────────────
+  # [optional] Gemini's own thinking payload, sent as written (ADR 0172).
+  # Use it in place of `reasoning` when the exact payload matters:
+  #   thinkingLevel:   MINIMAL | LOW | MEDIUM | HIGH | XHIGH
+  #   thinkingBudget:  tokens; 0 = off where the model allows it, -1 = dynamic
+  #   includeThoughts: true returns the thought summaries
+  # Nothing is mapped, added or held at the model's ceiling: a level the
+  # model does not take (MINIMAL on Gemini 4, XHIGH on Gemini 3) reaches the
+  # API, which answers 400. includeThoughts is not added either, so without
+  # it the turn shows no thinking.
+  # A gemini model only: on any other model the file does not load. A
+  # fallback_model reads the nearest `reasoning` level instead, and so does
+  # a model gateway (MODEL_GATEWAY) serving a Gemini id with no Gemini key.
+  # One of the two per agent: a file that sets `reasoning` and
+  # `thinkingConfig` does not load. A config built in code that sets both
+  # runs on thinkingConfig, and reasoning is ignored.
+  # thinkingConfig:
+  #   thinkingLevel: LOW
+  #   includeThoughts: true
 
   # ── sampling ──────────────────────────────────────────────
   # [optional] How the model samples, on any provider (ADR 0115). Exactly
@@ -543,8 +564,9 @@ orchestrator:
   # outputSchema beside it. Still loads and behaves as before, with one
   # deprecation line per file; `npx melchizedek-codemod <file>` rewrites
   # it into sampling, output, reasoning and tool_choice. A v2 key beside
-  # its v1 spelling is a load error. Only toolConfig's VALIDATED mode and
-  # Gemini's dynamic budget (thinkingBudget: -1) have no v2 form. topK,
+  # its v1 spelling is a load error. Only toolConfig's VALIDATED mode has
+  # no v2 form (Gemini's dynamic budget is thinkingConfig.thinkingBudget: -1
+  # on the agent). topK,
   # seed, the penalties, candidateCount, safetySettings and
   # includeThoughts reach no provider.
 

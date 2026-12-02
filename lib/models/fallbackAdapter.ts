@@ -25,6 +25,7 @@
  * THE FALLBACK'S REQUEST: the caller's request with `model` rewritten to the
  * fallback's id. `reasoning` goes unchanged, and the fallback adapter maps it
  * to its own provider's field (ADR 0047), never the primary's mapping.
+ * `thinkingConfig`, the primary's own Gemini payload, is left out (ADR 0172).
  *
  * The wrapper reports the primary's `provider` and `model`; each adapter
  * reports its own call to telemetry.
@@ -101,6 +102,9 @@ export class FallbackAdapter implements ModelAdapter {
 
   private async *onFallback(request: ModelRequest, why: string): AsyncGenerator<ModelResponse, void> {
     this.log(`[models] ${why}; answering from ${this.fallback.model}.`);
-    yield* this.fallback.generate({ ...request, model: this.fallback.model });
+    // The agent's thinkingConfig is the payload for its own model (ADR 0172):
+    // the fallback reads `reasoning`, the nearest neutral setting, as any model does.
+    const { thinkingConfig: _thinkingConfig, ...rest } = request;
+    yield* this.fallback.generate({ ...rest, model: this.fallback.model });
   }
 }

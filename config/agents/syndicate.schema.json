@@ -190,6 +190,34 @@
           ],
           "description": "How hard this agent reasons, on any provider: none | low | medium | high | xhigh | max, or { budget_tokens: <int> }. xhigh and max reach the models that take them; elsewhere they go as the model's highest setting (ADR 0117). Replaces generateContentConfig.thinkingConfig and reasoningEffort (ADR 0047)."
         },
+        "thinkingConfig": {
+          "type": "object",
+          "properties": {
+            "thinkingLevel": {
+              "description": "How much the model thinks, in Gemini's spelling. Each model takes its own subset; the API refuses the rest.",
+              "type": "string",
+              "enum": [
+                "MINIMAL",
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "XHIGH"
+              ]
+            },
+            "thinkingBudget": {
+              "description": "Thinking tokens. 0 = off where the model allows it, -1 = dynamic.",
+              "type": "integer",
+              "minimum": -1,
+              "maximum": 9007199254740991
+            },
+            "includeThoughts": {
+              "description": "Return the thought summaries. Unset, Gemini returns none, so the turn shows no thinking.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Gemini's thinking payload for this agent, sent as written: nothing is mapped, added or held at a model's ceiling (ADR 0172). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key."
+        },
         "sampling": {
           "type": "object",
           "properties": {
@@ -1360,6 +1388,34 @@
               }
             ],
             "description": "How hard this agent reasons, on any provider: none | low | medium | high | xhigh | max, or { budget_tokens: <int> }. xhigh and max reach the models that take them; elsewhere they go as the model's highest setting (ADR 0117). Replaces generateContentConfig.thinkingConfig and reasoningEffort (ADR 0047)."
+          },
+          "thinkingConfig": {
+            "type": "object",
+            "properties": {
+              "thinkingLevel": {
+                "description": "How much the model thinks, in Gemini's spelling. Each model takes its own subset; the API refuses the rest.",
+                "type": "string",
+                "enum": [
+                  "MINIMAL",
+                  "LOW",
+                  "MEDIUM",
+                  "HIGH",
+                  "XHIGH"
+                ]
+              },
+              "thinkingBudget": {
+                "description": "Thinking tokens. 0 = off where the model allows it, -1 = dynamic.",
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 9007199254740991
+              },
+              "includeThoughts": {
+                "description": "Return the thought summaries. Unset, Gemini returns none, so the turn shows no thinking.",
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "description": "Gemini's thinking payload for this agent, sent as written: nothing is mapped, added or held at a model's ceiling (ADR 0172). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key."
           },
           "sampling": {
             "type": "object",

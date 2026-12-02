@@ -448,3 +448,20 @@ test('an ADK tool from a toolset or in extraTools is refused, naming 1.0.0', asy
   const built = await buildModelRequest(plainAgent({ tools: [ownSet] }), { session, invocationId: 'e-1' });
   assert.deepEqual(built.request.tools?.map((t) => t.name), ['native_step_lookup']);
 });
+
+test('thinkingConfig rides the agent\'s own step and is left out when another model answers (ADR 0172)', async () => {
+  const agent = plainAgent({ model: 'gemini-4-neon', thinkingConfig: { thinkingLevel: 'XHIGH' } });
+  const control = createTurnControl();
+  const primary = new ScriptedModel('gemini-4-neon', () => answer('ok'));
+  await step(control, primary, { agent });
+  assert.deepEqual(primary.requests[0]!.thinkingConfig, { thinkingLevel: 'XHIGH' });
+  assert.equal(primary.requests[0]!.reasoning, 'xhigh');
+
+  // The loop's fallback step: the same agent, answered under the fallback's id.
+  const fallback = new ScriptedModel('gemini-3-flash-preview', () => answer('ok'));
+  await step(control, fallback, { agent, model: 'gemini-3-flash-preview' });
+  assert.equal(fallback.requests[0]!.model, 'gemini-3-flash-preview');
+  assert.equal(fallback.requests[0]!.thinkingConfig, undefined);
+  assert.equal(fallback.requests[0]!.reasoning, 'xhigh', 'the fallback maps the neutral setting for its own model');
+  control.dispose();
+});

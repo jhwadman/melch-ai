@@ -134,6 +134,27 @@ test('script: agent() moves a call to a listed model, and refuses one not listed
   assert.equal(m.analyst!.calls, 0);
 });
 
+test('script: a call\'s reasoning loses to the agent\'s own thinkingConfig, and sets an agent without one (ADR 0172)', async () => {
+  const m = models();
+  const source = `export default async ({ agent }) => {
+    await agent('Analyst', 'think', { reasoning: 'high' });
+    await agent('Chat', 'think', { reasoning: 'high' });
+    return 'done';
+  };`;
+  const config = deskConfig(source, {
+    subagents: [
+      { name: 'Analyst', model: 'scripted/analyst', instruction: 'Analyze.', description: 'numbers', thinkingConfig: { thinkingLevel: 'LOW' } },
+      { name: 'Chat', model: 'scripted/chat', instruction: 'Chat.', description: 'small talk' },
+    ],
+  } as Partial<SyndicateYamlConfig>);
+  const r = await turner(config, m).run('go');
+  assert.equal(r.status, 'completed', JSON.stringify(r.error));
+  assert.deepEqual(m.analyst!.requests[0]!.thinkingConfig, { thinkingLevel: 'LOW' });
+  assert.equal(m.analyst!.requests[0]!.reasoning, 'low');
+  assert.equal(m.chat!.requests[0]!.thinkingConfig, undefined);
+  assert.equal(m.chat!.requests[0]!.reasoning, 'high');
+});
+
 test('script: parallel runs calls concurrently and returns them in call order', async () => {
   const slow = (name: string, ms: number) => new ScriptedModel(name, async () => {
     await new Promise((res) => setTimeout(res, ms));

@@ -294,9 +294,11 @@ export function rebase(text: string, base: Base, opts: RebaseOptions = {}): Reba
   const edits: Edit[] = [];
   const agents = agentsOf(root);
   const orchestrator = agents.find((a) => a.path === 'orchestrator');
-  const codeExecution = (a: AgentAt) => !!pairOf(a.map, 'code_execution');
-  // An agent with code_execution, or a subagent that runs on the orchestrator's model and has it, stays on Gemini.
-  const pinned = (a: AgentAt | undefined) => !!a && (codeExecution(a) || (a === orchestrator && agents.some((s) => s.inherits && codeExecution(s))));
+  // A key only a Gemini model takes: an agent with one, or a subagent that runs on the orchestrator's model and has it, stays on Gemini.
+  const pinnedBy = (key: string) => (a: AgentAt | undefined) => !!a && (!!pairOf(a.map, key) || (a === orchestrator && agents.some((s) => s.inherits && !!pairOf(s.map, key))));
+  const pinned = pinnedBy('code_execution');
+  // thinkingConfig is Gemini's payload, and a file that sets it on another model does not load (ADR 0172).
+  const pinnedByThinking = pinnedBy('thinkingConfig');
 
   /** The model `node` moves to, or null when it stays (with why in `kept`, unless it is already on the base). */
   const target = (path: string, node: Scalar, agent?: AgentAt): string | null => {
@@ -313,6 +315,7 @@ export function rebase(text: string, base: Base, opts: RebaseOptions = {}): Reba
     if (!t) return keep(`No tier is set for ${model}.`);
     if (!moves(t.base)) return keep(`On ${BASE_NAME[t.base]} by design; only ${from === 'any' ? 'tiered' : from.map((b) => BASE_NAME[b]).join(' and ')} models move.`);
     if (pinned(agent)) return keep('code_execution runs only on Gemini models, so this agent stays on Gemini.');
+    if (pinnedByThinking(agent)) return keep('thinkingConfig is Gemini\'s own payload, so this agent stays on Gemini; write reasoning to move it.');
     return modelFor(base, t.tier, opts.local);
   };
 
@@ -439,6 +442,7 @@ export function needsGemini(text: string, base: Base, opts: RebaseOptions = {}):
   if (!after) return null;
   const agents = agentsOf(after.root);
   if (agents.some((a) => !!pairOf(a.map, 'code_execution'))) return 'Code execution needs a Gemini key';
+  if (agents.some((a) => !!pairOf(a.map, 'thinkingConfig'))) return 'thinkingConfig needs a Gemini key';
   if (agents.some((a) => {
     const tools = pairOf(a.map, 'tools')?.value;
     return isSeq(tools) && tools.items.some((n) => isScalar(n) && n.value === 'generate_image');

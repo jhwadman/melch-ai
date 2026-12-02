@@ -408,6 +408,8 @@ export interface AgentNeedsInput {
   generateContentConfig?: { thinkingConfig?: { thinkingBudget?: number; includeThoughts?: boolean } };
   /** The provider-neutral reasoning key (ADR 0047). */
   reasoning?: ReasoningSetting;
+  /** The agent's own Gemini thinking payload (ADR 0172); it wins over `reasoning`. */
+  thinkingConfig?: { thinkingLevel?: string; thinkingBudget?: number };
   /** True when this agent delegates to subagents through tools (DELEGATE mode). */
   delegates?: boolean;
 }
@@ -420,8 +422,11 @@ export function requiredCapabilities(agent: AgentNeedsInput): Capability[] {
   if (agent.outputSchema) needs.add('structured_output');
   if (agent.outputSchema && (tools.length > 0 || agent.delegates)) needs.add('structured_output_with_tools');
   const thinking = agent.generateContentConfig?.thinkingConfig;
+  const own = agent.thinkingConfig;
   const thinks =
-    agent.reasoning !== undefined
+    own !== undefined
+      ? own.thinkingLevel !== 'MINIMAL' && own.thinkingBudget !== 0
+      : agent.reasoning !== undefined
       ? agent.reasoning !== 'none' && !(typeof agent.reasoning === 'object' && agent.reasoning.budget_tokens === 0)
       : !!thinking && (thinking.thinkingBudget ?? 0) !== 0;
   if (thinks && (tools.length > 0 || agent.delegates)) needs.add('thinking_with_tools');

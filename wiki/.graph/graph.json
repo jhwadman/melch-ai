@@ -2,18 +2,18 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-01"
+    "at": "2026-12-02"
   },
   "stats": {
-    "nodes": 1158,
-    "edges": 4616,
+    "nodes": 1160,
+    "edges": 4638,
     "byKind": {
-      "doc": 247,
+      "doc": 248,
       "provider": 8,
       "env": 120,
       "model": 13,
       "tool": 35,
-      "file": 280,
+      "file": 281,
       "syndicate": 37,
       "agent": 99,
       "mcp-server": 5,
@@ -23,7 +23,7 @@
       "external": 13
     },
     "byRelation": {
-      "links_to": 935,
+      "links_to": 947,
       "requires_env": 187,
       "routes_to": 13,
       "defined_in": 84,
@@ -33,10 +33,10 @@
       "uses_tool": 59,
       "connects_mcp": 6,
       "delegates_to": 1,
-      "imports": 1062,
+      "imports": 1063,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1416,
+      "derives_from": 1425,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4132,
+      "extracted": 4154,
       "inferred": 484
     },
     "isolated": 5
@@ -1032,7 +1032,7 @@
         "type": "decision",
         "status": "stable",
         "trust": "unverified",
-        "words": 146
+        "words": 169
       }
     },
     {
@@ -1812,7 +1812,7 @@
         "type": "decision",
         "status": "stable",
         "trust": "unverified",
-        "words": 113
+        "words": 129
       }
     },
     {
@@ -2500,6 +2500,18 @@
       }
     },
     {
+      "id": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "kind": "doc",
+      "label": "ADR 0172: An agent may write Gemini's thinking config, sent as written; it wins over reasoning",
+      "source": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 380
+      }
+    },
+    {
       "id": "/memory/architecture.md",
       "kind": "doc",
       "label": "Memory architecture",
@@ -2628,7 +2640,7 @@
         "type": "model-provider",
         "status": "stable",
         "trust": "unverified",
-        "words": 4256
+        "words": 4343
       }
     },
     {
@@ -2652,7 +2664,7 @@
         "type": "schema",
         "status": "stable",
         "trust": "unverified",
-        "words": 8753
+        "words": 8826
       }
     },
     {
@@ -2664,7 +2676,7 @@
         "type": "model-provider",
         "status": "stable",
         "trust": "unverified",
-        "words": 794
+        "words": 804
       }
     },
     {
@@ -2676,7 +2688,7 @@
         "type": "model-provider",
         "status": "stable",
         "trust": "unverified",
-        "words": 6635
+        "words": 6653
       }
     },
     {
@@ -2808,7 +2820,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 9852
+        "words": 9954
       }
     },
     {
@@ -6585,6 +6597,12 @@
       "source": "tests/taskTools.test.ts"
     },
     {
+      "id": "file:tests/thinkingConfigKey.test.ts",
+      "kind": "file",
+      "label": "thinkingConfigKey.test.ts",
+      "source": "tests/thinkingConfigKey.test.ts"
+    },
+    {
       "id": "file:tests/toolBaseRest.test.ts",
       "kind": "file",
       "label": "toolBaseRest.test.ts",
@@ -7010,7 +7028,7 @@
       "label": "lib/compile.ts",
       "source": "lib/compile.ts",
       "attrs": {
-        "lines": 735
+        "lines": 767
       }
     },
     {
@@ -7019,7 +7037,7 @@
       "label": "lib/compileNative.ts",
       "source": "lib/compileNative.ts",
       "attrs": {
-        "lines": 314
+        "lines": 315
       }
     },
     {
@@ -7055,7 +7073,7 @@
       "label": "lib/doctor.ts",
       "source": "lib/doctor.ts",
       "attrs": {
-        "lines": 1142
+        "lines": 1143
       }
     },
     {
@@ -7118,7 +7136,7 @@
       "label": "lib/loadSyndicate.ts",
       "source": "lib/loadSyndicate.ts",
       "attrs": {
-        "lines": 862
+        "lines": 869
       }
     },
     {
@@ -7199,7 +7217,7 @@
       "label": "lib/modelBase.ts",
       "source": "lib/modelBase.ts",
       "attrs": {
-        "lines": 449
+        "lines": 453
       }
     },
     {
@@ -7226,7 +7244,7 @@
       "label": "lib/models/capabilities.ts",
       "source": "lib/models/capabilities.ts",
       "attrs": {
-        "lines": 527
+        "lines": 532
       }
     },
     {
@@ -7280,7 +7298,7 @@
       "label": "lib/models/contract.ts",
       "source": "lib/models/contract.ts",
       "attrs": {
-        "lines": 514
+        "lines": 535
       }
     },
     {
@@ -7325,7 +7343,7 @@
       "label": "lib/models/fallbackAdapter.ts",
       "source": "lib/models/fallbackAdapter.ts",
       "attrs": {
-        "lines": 107
+        "lines": 111
       }
     },
     {
@@ -7352,7 +7370,7 @@
       "label": "lib/models/geminiAdapter.ts",
       "source": "lib/models/geminiAdapter.ts",
       "attrs": {
-        "lines": 1072
+        "lines": 1076
       }
     },
     {
@@ -7784,7 +7802,7 @@
       "label": "lib/runtime/native/request.ts",
       "source": "lib/runtime/native/request.ts",
       "attrs": {
-        "lines": 800
+        "lines": 807
       }
     },
     {
@@ -7802,7 +7820,7 @@
       "label": "lib/runtime/native/step.ts",
       "source": "lib/runtime/native/step.ts",
       "attrs": {
-        "lines": 367
+        "lines": 372
       }
     },
     {
@@ -7874,7 +7892,7 @@
       "label": "lib/runtime/syndicateTurn.ts",
       "source": "lib/runtime/syndicateTurn.ts",
       "attrs": {
-        "lines": 1941
+        "lines": 1942
       }
     },
     {
@@ -8054,7 +8072,7 @@
       "label": "lib/syndicateSchema.ts",
       "source": "lib/syndicateSchema.ts",
       "attrs": {
-        "lines": 1500
+        "lines": 1551
       }
     },
     {
@@ -12863,6 +12881,13 @@
     },
     {
       "from": "/decisions/0047-provider-neutral-reasoning-key.md",
+      "to": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0047-provider-neutral-reasoning-key.md:28"
+    },
+    {
+      "from": "/decisions/0047-provider-neutral-reasoning-key.md",
       "to": "/models/provider-routing.md",
       "rel": "links_to",
       "tier": "extracted",
@@ -17126,10 +17151,17 @@
     },
     {
       "from": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
-      "to": "/overview/native-loop.md",
+      "to": "/decisions/0172-agent-thinking-config-sent-as-written.md",
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md:29"
+    },
+    {
+      "from": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
+      "to": "/overview/native-loop.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md:31"
     },
     {
       "from": "/decisions/0116-a-steps-subagent-calls-run-at-once-under-max-concurrency.md",
@@ -20338,6 +20370,104 @@
       "evidence": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md:24"
     },
     {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "file:tests/thinkingConfigKey.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/compile.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/modelBase.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/models/contract.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/models/fallbackAdapter.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/models/geminiAdapter.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/runtime/native/request.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/runtime/native/step.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/syndicateSchema.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "/decisions/0047-provider-neutral-reasoning-key.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md:32"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md:32"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "/models/gemini-adapter.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md:36"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "/models/model-contract.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md:36"
+    },
+    {
+      "from": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "to": "/overview/native-loop.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-agent-thinking-config-sent-as-written.md:36"
+    },
+    {
       "from": "/memory/architecture.md",
       "to": "file:lib/memory/README.md",
       "rel": "derives_from",
@@ -21658,7 +21788,7 @@
       "to": "/decisions/0019-multi-model-parity-matrix.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:144"
+      "evidence": "/models/gemini-adapter.md:145"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21679,7 +21809,7 @@
       "to": "/decisions/0046-provider-reasoning-state-on-the-part.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:89"
+      "evidence": "/models/gemini-adapter.md:90"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21700,14 +21830,14 @@
       "to": "/decisions/0053-adapter-caller-charges-and-traces.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:71"
+      "evidence": "/models/gemini-adapter.md:72"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0059-memory-on-the-engines-own-interfaces.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:126"
+      "evidence": "/models/gemini-adapter.md:127"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21728,7 +21858,7 @@
       "to": "/decisions/0062-server-side-tools-as-markers.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:123"
+      "evidence": "/models/gemini-adapter.md:124"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21749,7 +21879,7 @@
       "to": "/decisions/0103-workflow-retry-spelling-and-signed-reflection-call.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:96"
+      "evidence": "/models/gemini-adapter.md:97"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21763,14 +21893,14 @@
       "to": "/decisions/0108-adk-reference-recorded-by-the-parity-suites.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:132"
+      "evidence": "/models/gemini-adapter.md:133"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0109-structured-output-beside-tools.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:151"
+      "evidence": "/models/gemini-adapter.md:152"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21785,6 +21915,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/models/gemini-adapter.md:62"
+    },
+    {
+      "from": "/models/gemini-adapter.md",
+      "to": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/gemini-adapter.md:63"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21805,7 +21942,7 @@
       "to": "/overview/native-loop.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:123"
+      "evidence": "/models/gemini-adapter.md:124"
     },
     {
       "from": "/models/jev-adapter.md",
@@ -22050,35 +22187,35 @@
       "to": "/decisions/0049-claude-requests-by-model-generation.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:216"
+      "evidence": "/models/model-contract.md:217"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0053-adapter-caller-charges-and-traces.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:128"
+      "evidence": "/models/model-contract.md:129"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0055-claude-adapter-keeps-the-adk-request.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:210"
+      "evidence": "/models/model-contract.md:211"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0056-responses-usage-meaning-on-the-adk-path.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:394"
+      "evidence": "/models/model-contract.md:395"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0057-chat-completions-shims-keep-the-adk-shape.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:394"
+      "evidence": "/models/model-contract.md:395"
     },
     {
       "from": "/models/model-contract.md",
@@ -22099,7 +22236,7 @@
       "to": "/decisions/0065-gemini-carried-parts-and-server-side-invocations.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:183"
+      "evidence": "/models/model-contract.md:184"
     },
     {
       "from": "/models/model-contract.md",
@@ -22113,28 +22250,28 @@
       "to": "/decisions/0088-native-parity-followups.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:384"
+      "evidence": "/models/model-contract.md:385"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0096-ollama-structured-output-sends-json-schema.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:299"
+      "evidence": "/models/model-contract.md:300"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0100-gemini-row-asserted-on-the-engine-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:183"
+      "evidence": "/models/model-contract.md:184"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0101-native-loop-security-gate.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:387"
+      "evidence": "/models/model-contract.md:388"
     },
     {
       "from": "/models/model-contract.md",
@@ -22148,7 +22285,7 @@
       "to": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:433"
+      "evidence": "/models/model-contract.md:434"
     },
     {
       "from": "/models/model-contract.md",
@@ -22162,14 +22299,14 @@
       "to": "/decisions/0144-typesafe-jev-decision-provider.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:305"
+      "evidence": "/models/model-contract.md:306"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0146-gateway-search-and-embeddings.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:301"
+      "evidence": "/models/model-contract.md:302"
     },
     {
       "from": "/models/model-contract.md",
@@ -22180,38 +22317,45 @@
     },
     {
       "from": "/models/model-contract.md",
+      "to": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/model-contract.md:107"
+    },
+    {
+      "from": "/models/model-contract.md",
       "to": "/memory/sessions.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:396"
+      "evidence": "/models/model-contract.md:397"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/models/chat-completions-adapters.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:271"
+      "evidence": "/models/model-contract.md:272"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/models/claude-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:199"
+      "evidence": "/models/model-contract.md:200"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/models/jev-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:305"
+      "evidence": "/models/model-contract.md:306"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/models/responses-adapters.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:267"
+      "evidence": "/models/model-contract.md:268"
     },
     {
       "from": "/models/model-contract.md",
@@ -22268,6 +22412,13 @@
       "rel": "derives_from",
       "tier": "extracted",
       "evidence": "/models/model-tiers.md frontmatter"
+    },
+    {
+      "from": "/models/model-tiers.md",
+      "to": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md:41"
     },
     {
       "from": "/models/model-tiers.md",
@@ -22471,6 +22622,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/models/provider-routing.md:46"
+    },
+    {
+      "from": "/models/provider-routing.md",
+      "to": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/provider-routing.md:176"
     },
     {
       "from": "/models/provider-routing.md",
@@ -24599,6 +24757,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/overview/native-loop.md:223"
+    },
+    {
+      "from": "/overview/native-loop.md",
+      "to": "/decisions/0172-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/overview/native-loop.md:71"
     },
     {
       "from": "/overview/native-loop.md",
@@ -33605,6 +33770,13 @@
     {
       "from": "module:lib/syndicateSchema.ts",
       "to": "module:lib/loadSyndicate.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/syndicateSchema.ts"
+    },
+    {
+      "from": "module:lib/syndicateSchema.ts",
+      "to": "module:lib/models/providerMap.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/syndicateSchema.ts"

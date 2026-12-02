@@ -70,7 +70,7 @@
  * and defineTool, as registerTool refuses one (ADR 0107).
  */
 
-import type { JsonSchema, Message, ModelRequest, NativeTool, ToolDeclaration } from '../../models/contract.ts';
+import type { GeminiThinkingConfig, JsonSchema, Message, ModelRequest, NativeTool, ToolDeclaration } from '../../models/contract.ts';
 import { contentsToMessages, reasoningOf, samplingOf, systemText, toolChoiceOf } from '../../models/genaiMapping.ts';
 import { outputSchemaBesideTools } from '../../models/capabilities.ts';
 import { providerForModel } from '../../models/providerMap.ts';
@@ -124,6 +124,8 @@ export interface NativeAgent {
   outputSchema?: Record<string, unknown>;
   /** As lib/compile.ts builds it: the YAML's config with `reasoning:` mapped in (withReasoning). */
   generateContentConfig?: Record<string, unknown>;
+  /** `thinkingConfig:` (ADR 0172): Gemini's thinking payload, sent as written; read in place of the config's reasoning fields. */
+  thinkingConfig?: GeminiThinkingConfig;
   includeContents?: 'default' | 'none';
   disallowTransferToParent?: boolean;
   disallowTransferToPeers?: boolean;
@@ -775,7 +777,11 @@ export async function buildModelRequest(agent: NativeAgent, ctx: RequestContext)
   for (const native of configNatives) nativeTools.add(native);
   const schema = cfg.responseJsonSchema ?? cfg.responseSchema;
   const jsonMode = !isObject(schema) && cfg.responseMimeType === 'application/json';
-  const reasoning = reasoningOf(cfg);
+  // The agent's own thinkingConfig wins over every reasoning field in the
+  // config (ADR 0172). The Gemini adapter sends it as written; `reasoning`
+  // is what it reads as, for an adapter that is not Gemini's.
+  const thinkingConfig = agent.thinkingConfig;
+  const reasoning = thinkingConfig !== undefined ? reasoningOf({ thinkingConfig } as never) : reasoningOf(cfg);
   const sampling = samplingOf(cfg);
   const systemPrompt = systemText(system);
   const messages: Message[] = answerEveryCall(contentsToMessages(contents as Parameters<typeof contentsToMessages>[0]).messages);
@@ -791,6 +797,7 @@ export async function buildModelRequest(agent: NativeAgent, ctx: RequestContext)
     ...(isObject(schema) ? { outputSchema: toContractJsonSchema(schema) as JsonSchema } : {}),
     ...(jsonMode ? { outputFormat: 'json' as const } : {}),
     ...(reasoning !== undefined ? { reasoning } : {}),
+    ...(thinkingConfig !== undefined ? { thinkingConfig: { ...thinkingConfig } } : {}),
     ...(sampling ? { sampling } : {}),
     stream: ctx.stream ?? false,
     ...(ctx.signal ? { signal: ctx.signal } : {}),
