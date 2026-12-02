@@ -56,7 +56,12 @@ behaviour changes for a config **built in code**:
 ### Changed
 
 - `config/agents/syndicate.schema.json` and `syndicateSchema.yaml` describe
-  the key. `melchizedek-codemod` is unchanged: it still rewrites a v1
+  the key.
+- The `prompt_writer` template knows the key: it writes `thinkingConfig`
+  only on a Gemini agent, never beside `reasoning`, and only when the
+  request names that exact Gemini payload; otherwise it writes `reasoning`.
+- The `melchizedek-models` skill covers `thinkingConfig:` beside
+  `reasoning:`. `melchizedek-codemod` is unchanged: it still rewrites a v1
   thinking config to `reasoning`.
 
 ## 1.19.0 — 2026-11-30
