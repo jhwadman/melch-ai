@@ -5,26 +5,26 @@
     "at": "2026-12-04"
   },
   "stats": {
-    "nodes": 1158,
-    "edges": 4617,
+    "nodes": 1165,
+    "edges": 4638,
     "byKind": {
-      "doc": 247,
+      "doc": 249,
       "provider": 8,
-      "env": 120,
+      "env": 121,
       "model": 13,
-      "tool": 35,
-      "file": 280,
+      "tool": 36,
+      "file": 281,
       "syndicate": 37,
       "agent": 99,
       "mcp-server": 5,
       "table": 20,
-      "module": 228,
+      "module": 230,
       "script": 53,
       "external": 13
     },
     "byRelation": {
-      "links_to": 935,
-      "requires_env": 187,
+      "links_to": 939,
+      "requires_env": 188,
       "routes_to": 13,
       "defined_in": 84,
       "documents": 61,
@@ -33,10 +33,10 @@
       "uses_tool": 59,
       "connects_mcp": 6,
       "delegates_to": 1,
-      "imports": 1063,
+      "imports": 1072,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1416,
+      "derives_from": 1423,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,10 +45,10 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4133,
+      "extracted": 4154,
       "inferred": 484
     },
-    "isolated": 5
+    "isolated": 6
   },
   "nodes": [
     {
@@ -2500,6 +2500,18 @@
       }
     },
     {
+      "id": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "kind": "doc",
+      "label": "ADR 0173: An agent's chart leaves the server as an A2UI artifact the client draws",
+      "source": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 256
+      }
+    },
+    {
       "id": "/memory/architecture.md",
       "kind": "doc",
       "label": "Memory architecture",
@@ -2880,7 +2892,7 @@
         "type": "protocol",
         "status": "stable",
         "trust": "unverified",
-        "words": 3996
+        "words": 4011
       }
     },
     {
@@ -2917,6 +2929,18 @@
         "status": "stable",
         "trust": "unverified",
         "words": 468
+      }
+    },
+    {
+      "id": "/tools/emit-visual.md",
+      "kind": "doc",
+      "label": "Emit visual",
+      "source": "/tools/emit-visual.md",
+      "attrs": {
+        "type": "tool",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 701
       }
     },
     {
@@ -4428,6 +4452,12 @@
       "source": "scripts/wiki/mcp_server.ts"
     },
     {
+      "id": "env:MELCHIZEDEK_A2UI_VISUALS",
+      "kind": "env",
+      "label": "MELCHIZEDEK_A2UI_VISUALS",
+      "source": "lib/a2ui/messages.ts"
+    },
+    {
       "id": "env:MELCHIZEDEK_AGENT_ID",
       "kind": "env",
       "label": "MELCHIZEDEK_AGENT_ID",
@@ -5687,6 +5717,12 @@
       "attrs": {}
     },
     {
+      "id": "file:tests/a2uiVisual.test.ts",
+      "kind": "file",
+      "label": "a2uiVisual.test.ts",
+      "source": "tests/a2uiVisual.test.ts"
+    },
+    {
       "id": "file:tests/adkSessionBridge.test.ts",
       "kind": "file",
       "label": "adkSessionBridge.test.ts",
@@ -6866,7 +6902,7 @@
       "label": "lib/a2a/app.ts",
       "source": "lib/a2a/app.ts",
       "attrs": {
-        "lines": 1433
+        "lines": 1435
       }
     },
     {
@@ -6875,7 +6911,7 @@
       "label": "lib/a2a/executor.ts",
       "source": "lib/a2a/executor.ts",
       "attrs": {
-        "lines": 1051
+        "lines": 1086
       }
     },
     {
@@ -6939,6 +6975,15 @@
       "source": "lib/a2a/turnLock.ts",
       "attrs": {
         "lines": 81
+      }
+    },
+    {
+      "id": "module:lib/a2ui/messages.ts",
+      "kind": "module",
+      "label": "lib/a2ui/messages.ts",
+      "source": "lib/a2ui/messages.ts",
+      "attrs": {
+        "lines": 92
       }
     },
     {
@@ -7100,7 +7145,7 @@
       "label": "lib/index.ts",
       "source": "lib/index.ts",
       "attrs": {
-        "lines": 187
+        "lines": 191
       }
     },
     {
@@ -7550,7 +7595,7 @@
       "label": "lib/observability/metadata.ts",
       "source": "lib/observability/metadata.ts",
       "attrs": {
-        "lines": 155
+        "lines": 158
       }
     },
     {
@@ -7874,7 +7919,7 @@
       "label": "lib/runtime/syndicateTurn.ts",
       "source": "lib/runtime/syndicateTurn.ts",
       "attrs": {
-        "lines": 1941
+        "lines": 1972
       }
     },
     {
@@ -8063,7 +8108,7 @@
       "label": "lib/toolRegistry.ts",
       "source": "lib/toolRegistry.ts",
       "attrs": {
-        "lines": 280
+        "lines": 285
       }
     },
     {
@@ -8127,6 +8172,15 @@
       "source": "lib/tools/credentialUses.ts",
       "attrs": {
         "lines": 181
+      }
+    },
+    {
+      "id": "module:lib/tools/emitVisualTool.ts",
+      "kind": "module",
+      "label": "lib/tools/emitVisualTool.ts",
+      "source": "lib/tools/emitVisualTool.ts",
+      "attrs": {
+        "lines": 97
       }
     },
     {
@@ -10036,6 +10090,12 @@
       "id": "tool:collections_search",
       "kind": "tool",
       "label": "collections_search",
+      "source": "lib/toolRegistry.ts"
+    },
+    {
+      "id": "tool:emit_visual",
+      "kind": "tool",
+      "label": "emit_visual",
       "source": "lib/toolRegistry.ts"
     },
     {
@@ -20338,6 +20398,27 @@
       "evidence": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md:24"
     },
     {
+      "from": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-visuals-as-a2ui-artifacts.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "to": "module:lib/tools/emitVisualTool.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-visuals-as-a2ui-artifacts.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "to": "/tools/emit-visual.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-visuals-as-a2ui-artifacts.md:26"
+    },
+    {
       "from": "/memory/architecture.md",
       "to": "file:lib/memory/README.md",
       "rel": "derives_from",
@@ -25603,6 +25684,13 @@
     },
     {
       "from": "/protocols/a2a.md",
+      "to": "/tools/emit-visual.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/protocols/a2a.md:118"
+    },
+    {
+      "from": "/protocols/a2a.md",
       "to": "/tools/task-tools.md",
       "rel": "links_to",
       "tier": "extracted",
@@ -26048,6 +26136,55 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/tools/ask-user.md:26"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "file:tests/a2uiVisual.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "module:lib/a2a/executor.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "module:lib/runtime/syndicateTurn.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "module:lib/tools/emitVisualTool.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md:22"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "/tools/run-code.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md:34"
     },
     {
       "from": "/tools/evidence-tools.md",
@@ -28480,6 +28617,13 @@
     },
     {
       "from": "module:lib/a2a/app.ts",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/a2a/app.ts"
+    },
+    {
+      "from": "module:lib/a2a/app.ts",
       "to": "module:lib/chatgpt/state.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -28663,6 +28807,13 @@
     {
       "from": "module:lib/a2a/executor.ts",
       "to": "module:lib/a2a/turnLock.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/a2a/executor.ts"
+    },
+    {
+      "from": "module:lib/a2a/executor.ts",
+      "to": "module:lib/a2ui/messages.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/a2a/executor.ts"
@@ -28932,6 +29083,13 @@
       "rel": "requires_env",
       "tier": "extracted",
       "evidence": "lib/a2a/remoteAgent.ts"
+    },
+    {
+      "from": "module:lib/a2ui/messages.ts",
+      "to": "env:MELCHIZEDEK_A2UI_VISUALS",
+      "rel": "requires_env",
+      "tier": "extracted",
+      "evidence": "lib/a2ui/messages.ts"
     },
     {
       "from": "module:lib/agentDialect.ts",
@@ -29544,6 +29702,13 @@
     },
     {
       "from": "module:lib/index.ts",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/index.ts"
+    },
+    {
+      "from": "module:lib/index.ts",
       "to": "module:lib/compile.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -29734,6 +29899,13 @@
     {
       "from": "module:lib/index.ts",
       "to": "module:lib/toolRegistry.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/index.ts"
+    },
+    {
+      "from": "module:lib/index.ts",
+      "to": "module:lib/tools/emitVisualTool.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/index.ts"
@@ -31525,6 +31697,13 @@
     },
     {
       "from": "module:lib/observability/metadata.ts",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/observability/metadata.ts"
+    },
+    {
+      "from": "module:lib/observability/metadata.ts",
       "to": "module:lib/observability/redact.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -32946,6 +33125,13 @@
     },
     {
       "from": "module:lib/runtime/syndicateTurn.ts",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/runtime/syndicateTurn.ts"
+    },
+    {
+      "from": "module:lib/runtime/syndicateTurn.ts",
       "to": "module:lib/agentDialect.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -33150,6 +33336,13 @@
     {
       "from": "module:lib/runtime/syndicateTurn.ts",
       "to": "module:lib/tools/auth.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/runtime/syndicateTurn.ts"
+    },
+    {
+      "from": "module:lib/runtime/syndicateTurn.ts",
+      "to": "module:lib/tools/emitVisualTool.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/runtime/syndicateTurn.ts"
@@ -33674,6 +33867,13 @@
     },
     {
       "from": "module:lib/toolRegistry.ts",
+      "to": "module:lib/tools/emitVisualTool.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/toolRegistry.ts"
+    },
+    {
+      "from": "module:lib/toolRegistry.ts",
       "to": "module:lib/tools/generateImageTool.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -33818,6 +34018,13 @@
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/tools/credentialUses.ts"
+    },
+    {
+      "from": "module:lib/tools/emitVisualTool.ts",
+      "to": "module:lib/tools/toolContract.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/tools/emitVisualTool.ts"
     },
     {
       "from": "module:lib/tools/examples.ts",

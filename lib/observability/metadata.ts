@@ -16,6 +16,7 @@
 
 import { REDACTION_PATTERNS, telemetryRedactor } from './redact.ts';
 import type { Redactor } from './redact.ts';
+import { A2UI_CAPABILITIES_KEY } from '../a2ui/messages.ts';
 
 export type MetadataValue = string | number | boolean;
 export type Metadata = Record<string, MetadataValue>;
@@ -132,6 +133,8 @@ export function requestMetadata(
     for (const [key, value] of Object.entries(source as Record<string, unknown>)) {
       if (Object.prototype.hasOwnProperty.call(out, key)) continue;
       if (options.reserved?.has(key)) continue;
+      // A2UI's renderer declaration (ADR 0173) is a protocol extension the executor reads itself: not metadata, and not worth a warning on every turn.
+      if (key === A2UI_CAPABILITIES_KEY) continue;
       if (metadataEntryProblem(key, value) || key.startsWith('agent.')) {
         skipped++;
         continue;
