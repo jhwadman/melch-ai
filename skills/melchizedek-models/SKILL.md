@@ -78,6 +78,8 @@ Set `reasoning:` beside `model:` to `none`, `low`, `medium`, `high`, `xhigh`, `m
 npm run doctor -- --matrix
 ```
 
+Use `thinkingConfig:` on the agent block only when you need Gemini's exact payload (`thinkingLevel` in uppercase `MINIMAL`..`XHIGH`, `thinkingBudget` with `-1` for dynamic, and `includeThoughts`). The engine passes `thinkingConfig:` verbatim without mapping or clamping, so an unsupported level (such as `MINIMAL` on Gemini 4 or `XHIGH` on Gemini 3) returns 400, and the turn omits thoughts unless `includeThoughts: true` appears. A file fails to load if an agent sets both `reasoning:` and `thinkingConfig:`, sets `thinkingConfig:` on a non-Gemini model, on a `yaml_reference` or `a2a_agent_url` subagent, with a lowercase level (`low` prompts `did you mean "LOW"?`), with an unknown field, or empty. A `fallback_model`, and a gateway serving a Gemini id, never receive the payload: they receive the `reasoning:` level it reads as (`LOW` reads as `low`), or keep their default when it has none (a budget of `-1`). A config built in code that sets both runs on `thinkingConfig`, and `reasoning` is ignored with one warning line.
+
 Set `sampling:` for `temperature` (never sent to Claude; DeepSeek ignores it while thinking), `top_p`, `stop`, and `max_output_tokens`. Thinking tokens count against `max_output_tokens`: the Claude adapter raises its ceiling to at least the thinking budget plus 2048 (`high` or default-thinking later Claude gets at least 18432), and non-streaming Claude calls fail if `budget_tokens` exceeds about 19000 because the Anthropic SDK rejects ceilings above about 21000.
 
 Set `tool_choice:` to `auto` (default), `none`, `required`, or `{ name: lookup }`; when a provider rejects forcing a tool, the adapter weakens it and records `llm.tool_choice.weakened`. On DeepSeek, structured output is JSON mode, and `web_search` is dropped with a warning.
@@ -86,7 +88,7 @@ Jev (`jev-*`) is a decision model that answers `output.schema` as typed decision
 
 Use `model_overrides:` keyed by `gemini`, `anthropic`, `openai`, `xai`, `moonshot`, `deepseek`, `typesafe`, or `ollama` with `instruction` (replaces the agent's instruction) or `instruction_append` (appends to it); a `fallback_model` keeps the same instruction.
 
-The v1 key `generateContentConfig:` (`thinkingConfig`, `reasoningEffort`, `thinkingLevel`, `includeThoughts`, `toolConfig`) still loads with a deprecation line, and fails when a v2 key is set beside its own v1 spelling (`sampling:`, `tool_choice:`, `output.mime`, `reasoning:`). Only `toolConfig.functionCallingConfig.mode: VALIDATED` and `thinkingBudget: -1` still require `generateContentConfig:`; the framework drops `topK`, `seed`, penalties, `candidateCount`, `safetySettings`, and `includeThoughts`. Rewrite v1 files with:
+The v1 key `generateContentConfig:` (with `thinkingConfig`, `reasoningEffort`, `thinkingLevel`, `includeThoughts` and `toolConfig` nested under it) still loads with a deprecation line, and fails when a v2 key is set beside its own v1 spelling (`sampling:`, `tool_choice:`, `output.mime`, `reasoning:`). Only `toolConfig.functionCallingConfig.mode: VALIDATED` still requires `generateContentConfig:`; Gemini's dynamic budget is `thinkingConfig: { thinkingBudget: -1 }` on the agent. The framework drops `topK`, `seed`, penalties, `candidateCount`, `safetySettings`, and `includeThoughts`. Rewrite v1 files with:
 
 ```bash
 npx -y -p melchizedek-agents melchizedek-codemod <file|dir>

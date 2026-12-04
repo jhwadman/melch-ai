@@ -212,6 +212,18 @@ export type ToolChoice = 'auto' | 'none' | 'required' | { name: string };
 export type ReasoningLevel = 'none' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 export type ReasoningSetting = ReasoningLevel | { budget_tokens: number };
 
+/**
+ * Gemini's thinking payload, as an agent's `thinkingConfig:` writes it
+ * (ADR 0173). The values are Gemini's own: a `thinkingLevel` in its uppercase
+ * spelling, a `thinkingBudget` in tokens (0 off, -1 dynamic), and whether the
+ * thought summaries come back.
+ */
+export interface GeminiThinkingConfig {
+  thinkingLevel?: string;
+  thinkingBudget?: number;
+  includeThoughts?: boolean;
+}
+
 // ── Request ──────────────────────────────────────────────────────────────────
 
 export interface Sampling {
@@ -276,6 +288,15 @@ export interface ModelRequest {
    * the provider's or the adapter's default.
    */
   reasoning?: ReasoningSetting;
+  /**
+   * The agent's own Gemini thinking payload (ADR 0173). The Gemini adapter
+   * sends it as written, in place of its mapping of `reasoning`: no level is
+   * held at the model's ceiling and `includeThoughts` is not added. Every
+   * other adapter ignores it and reads `reasoning`, which the request builder
+   * sets to the nearest neutral setting; a fallback model's request never
+   * carries it (lib/models/fallbackAdapter.ts).
+   */
+  thinkingConfig?: GeminiThinkingConfig;
   sampling?: Sampling;
   /** Stream text and thinking deltas as partial responses. */
   stream?: boolean;
