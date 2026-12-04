@@ -304,7 +304,6 @@ test('wire: a capable client gets the a2ui artifact beside the text answer, as t
   // The 0.3 wire wraps an array data value and drops the part's own metadata: the artifact's is what a client keys on.
   assert.deepEqual(artifact.parts[0].data.data.value, visualMessages(1, BARS, CAPTION));
 
-  const seen = stable(task);
-  if (process.env.UPDATE_FIXTURES === '1') writeFileSync(FIXTURE, `${JSON.stringify(seen, null, 2)}\n`);
-  assert.deepEqual(seen, JSON.parse(readFileSync(FIXTURE, 'utf8')));
+  // The fixture is edited by hand when the wire changes on purpose; the test never writes it.
+  assert.deepEqual(stable(task), JSON.parse(readFileSync(FIXTURE, 'utf8')));
 });

@@ -65,7 +65,8 @@ export function rendersVisuals(metadata: unknown): boolean {
   const version = (capabilities as Record<string, unknown>)[A2UI_VERSION];
   if (!version || typeof version !== 'object' || Array.isArray(version)) return false;
   const ids = (version as Record<string, unknown>).supportedCatalogIds;
-  return Array.isArray(ids) && ids.includes(VISUALS_CATALOG_ID);
+  // A whole-entry match: the catalog id is an identifier compared for equality, never searched for inside a string.
+  return Array.isArray(ids) && ids.some((id) => id === VISUALS_CATALOG_ID);
 }
 
 /** The two A2UI messages for the turn's `n`th visual (1-based). */
