@@ -4,6 +4,17 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
+## Unreleased
+
+- **`x_api_search` says how old its page is.** Every result opens with an
+  `AGE:` line (newest, median, oldest, and how many posts are older than
+  48 h). A relevance page whose median is past two days is marked
+  `OLD PAGE`, and a full recency page spanning under three hours is marked
+  `SHALLOW PAGE`, each with the search to run next. A `conversation_id:`
+  thread carries the line and no warning. The tool and `sort` descriptions
+  say the same. Defaults are unchanged. `ageLine` is exported beside
+  `renderBlock`.
+
 ## 1.19.0 — 2026-11-30
 
 A minor release for working from a coding agent with nothing installed: one
