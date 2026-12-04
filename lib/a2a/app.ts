@@ -594,7 +594,7 @@ export function compileAgentCard(
       // working updates and the answer as the final status message.
       streaming: true,
       pushNotifications: false,
-      // A2UI (ADR 0173): listed while the operator has visuals on.
+      // A2UI (ADR 0172): listed while the operator has visuals on.
       extensions: a2uiVisualsEnabled() ? [a2uiCardExtension()] : [],
     },
     securitySchemes,

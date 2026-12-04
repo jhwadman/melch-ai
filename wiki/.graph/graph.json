@@ -2500,10 +2500,10 @@
       }
     },
     {
-      "id": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "id": "/decisions/0172-visuals-as-a2ui-artifacts.md",
       "kind": "doc",
-      "label": "ADR 0173: An agent's chart leaves the server as an A2UI artifact the client draws",
-      "source": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "label": "ADR 0172: An agent's chart leaves the server as an A2UI artifact the client draws",
+      "source": "/decisions/0172-visuals-as-a2ui-artifacts.md",
       "attrs": {
         "type": "decision",
         "status": "stable",
@@ -6983,7 +6983,7 @@
       "label": "lib/a2ui/messages.ts",
       "source": "lib/a2ui/messages.ts",
       "attrs": {
-        "lines": 92
+        "lines": 93
       }
     },
     {
@@ -20398,25 +20398,25 @@
       "evidence": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md:24"
     },
     {
-      "from": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "from": "/decisions/0172-visuals-as-a2ui-artifacts.md",
       "to": "module:lib/a2ui/messages.ts",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0173-visuals-as-a2ui-artifacts.md frontmatter"
+      "evidence": "/decisions/0172-visuals-as-a2ui-artifacts.md frontmatter"
     },
     {
-      "from": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "from": "/decisions/0172-visuals-as-a2ui-artifacts.md",
       "to": "module:lib/tools/emitVisualTool.ts",
       "rel": "derives_from",
       "tier": "extracted",
-      "evidence": "/decisions/0173-visuals-as-a2ui-artifacts.md frontmatter"
+      "evidence": "/decisions/0172-visuals-as-a2ui-artifacts.md frontmatter"
     },
     {
-      "from": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "from": "/decisions/0172-visuals-as-a2ui-artifacts.md",
       "to": "/tools/emit-visual.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0173-visuals-as-a2ui-artifacts.md:26"
+      "evidence": "/decisions/0172-visuals-as-a2ui-artifacts.md:26"
     },
     {
       "from": "/memory/architecture.md",
@@ -26174,7 +26174,7 @@
     },
     {
       "from": "/tools/emit-visual.md",
-      "to": "/decisions/0173-visuals-as-a2ui-artifacts.md",
+      "to": "/decisions/0172-visuals-as-a2ui-artifacts.md",
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/tools/emit-visual.md:22"

@@ -4,24 +4,14 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
-## Unreleased
-
-- **A Gemini native search is counted in the turn row.** The root span
-  records one `ToolCall` per search query on a final event's
-  `groundingMetadata`, and one `ToolResponse` naming the source domains, as
-  it already did for the Responses adapters' server-side calls. A Gemini
-  turn's `adk_turns.tool_calls` now includes its `web_search` queries and
-  `tool_events` lists them; a reader that summed `tool_calls` as function
-  calls only will see a higher number on grounded turns. No schema change.
-
-## 1.21.0 — unreleased
+## 1.20.0 — 2026-12-04
 
 A minor release for charts: an agent attaches one as a spec, and the A2A
-server hands it to a client that can draw it (ADR 0173). Off by default. No
-migration, nothing breaking. Numbered after 1.20.0, which is in review.
+server hands it to a client that can draw it (ADR 0172). Off by default. No
+migration, nothing breaking.
 
 - **`emit_visual`: an agent attaches a chart the client draws**
-  ([ADR 0173](./wiki/decisions/0173-visuals-as-a2ui-artifacts.md)). A new
+  ([ADR 0172](./wiki/decisions/0172-visuals-as-a2ui-artifacts.md)). A new
   registry tool, `emit_visual({ spec, caption? })`, takes a chart spec of
   type `line`, `bars` or `price`. `runSyndicateTurn`'s result gains
   `visuals` (the answering run's, two at most). With
@@ -34,6 +24,14 @@ migration, nothing breaking. Numbered after 1.20.0, which is in review.
   `visualMessages`, `VISUALS_CATALOG_ID`, `A2UI_VERSION`,
   `A2UI_EXTENSION_URI`, `A2UI_MIME_TYPE`, `A2UI_CAPABILITIES_KEY`,
   `A2UI_ARTIFACT_ID`, and the types `Visual` and `EmitVisualOutput`.
+
+- **A Gemini native search is counted in the turn row.** The root span
+  records one `ToolCall` per search query on a final event's
+  `groundingMetadata`, and one `ToolResponse` naming the source domains, as
+  it already did for the Responses adapters' server-side calls. A Gemini
+  turn's `adk_turns.tool_calls` now includes its `web_search` queries and
+  `tool_events` lists them; a reader that summed `tool_calls` as function
+  calls only will see a higher number on grounded turns. No schema change.
 
 ## 1.19.1 — 2026-12-04
 

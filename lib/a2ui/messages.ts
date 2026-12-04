@@ -1,5 +1,5 @@
 /**
- * lib/a2ui/messages.ts — the A2UI v1.0 messages a visual travels as (ADR 0173).
+ * lib/a2ui/messages.ts — the A2UI v1.0 messages a visual travels as (ADR 0172).
  *
  * A2UI (a2ui.org) is a declarative UI protocol: the agent sends component
  * descriptions, the client draws them with its own renderer. The engine uses

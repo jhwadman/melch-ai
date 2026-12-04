@@ -267,7 +267,7 @@ export interface DrainedRun {
   nodeErrors: Array<{ node: string; code: string; message: string }>;
   /** Every run_code call that got its result, with the agent that made it (ADR 0137). */
   codeRuns: CodeRun[];
-  /** Every emit_visual call the tool accepted, with the agent that made it (ADR 0173). */
+  /** Every emit_visual call the tool accepted, with the agent that made it (ADR 0172). */
   visuals: Visual[];
 }
 
@@ -326,7 +326,7 @@ export interface SyndicateTurnResult {
    */
   codeRuns?: CodeRun[];
   /**
-   * The charts the answering run attached with `emit_visual` (ADR 0173), in
+   * The charts the answering run attached with `emit_visual` (ADR 0172), in
    * order, at most MAX_VISUALS_PER_TURN: the reply's A2UI surfaces. Absent
    * when there are none.
    */
@@ -761,7 +761,7 @@ async function runTurnInner(
   const finish = (): SyndicateTurnResult => {
     const attached = attaching.size ? (result.answer?.codeRuns ?? []).filter((run) => attaching.has(run.agent)) : [];
     if (attached.length) result.codeRuns = attached;
-    // emit_visual (ADR 0173): the answering run's charts, the first few; no YAML flag gates them.
+    // emit_visual (ADR 0172): the answering run's charts, the first few; no YAML flag gates them.
     const visuals = (result.answer?.visuals ?? []).slice(0, MAX_VISUALS_PER_TURN);
     if (visuals.length) result.visuals = visuals;
     result.llmCalls = control.llmCalls;

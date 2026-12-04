@@ -19,7 +19,7 @@ sources:
 
 # Emit visual
 
-`emit_visual` is a registry tool: an agent lists it in `tools:` and calls it with a chart spec and an optional caption. The engine draws nothing. The spec rides the reply as structure, and the client that asked draws it with its own renderer, so no pixels and no URL leave the server ([ADR 0173](/decisions/0173-visuals-as-a2ui-artifacts.md)).
+`emit_visual` is a registry tool: an agent lists it in `tools:` and calls it with a chart spec and an optional caption. The engine draws nothing. The spec rides the reply as structure, and the client that asked draws it with its own renderer, so no pixels and no URL leave the server ([ADR 0172](/decisions/0172-visuals-as-a2ui-artifacts.md)).
 
 ## The call
 
