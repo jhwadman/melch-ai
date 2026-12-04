@@ -4,7 +4,10 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
-## Unreleased
+## 1.19.1 — 2026-12-04
+
+A patch release: one tool's output gains a line, and two indirect
+dependencies move past security advisories. No API change, no migration.
 
 - **`x_api_search` says how old its page is.** Every result opens with an
   `AGE:` line (newest, median, oldest, and how many posts are older than
@@ -14,6 +17,10 @@ the starter pack and the templates), not the repo's full history.
   thread carries the line and no warning. The tool and `sort` descriptions
   say the same. Defaults are unchanged. `ageLine` is exported beside
   `renderBlock`.
+
+- **Dependencies.** The lockfile moves `cross-spawn` to 7.1.2
+  (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh) and `ws` to 8.23.1
+  (GHSA-37g9-w4hg-h9qr). Both are indirect; `package.json` is unchanged.
 
 ## 1.19.0 — 2026-11-30
 
