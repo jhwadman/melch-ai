@@ -26,6 +26,6 @@ sources:
 
 **Instead of:** translating in each adapter now, a byte-exact codemod for thinking settings, neutral keys for fields no provider receives, a per-provider config passthrough, removing v1 in 1.1.0, warning on every load
 
-**Superseded by:** [ADR 0172](/decisions/0172-agent-thinking-config-sent-as-written.md) (Gemini's dynamic budget has a v2 form, `thinkingConfig.thinkingBudget: -1` on the agent)
+**Superseded by:** [ADR 0173](/decisions/0173-agent-thinking-config-sent-as-written.md) (Gemini's dynamic budget has a v2 form, `thinkingConfig.thinkingBudget: -1` on the agent)
 
 How it works: [Native loop: the agent](/overview/native-loop.md#the-agent)

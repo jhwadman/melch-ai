@@ -2,6 +2,7 @@
 
 <!-- wiki:generated section="listing" source="directory contents" -->
 - [Ask the user](/tools/ask-user.md) — `ask_user(question, options?)`: an agent asks the person mid-turn; the turn ends input-required with the question, and the next message on the conversation is the call's result.
+- [Emit visual](/tools/emit-visual.md) — `emit_visual({ spec, caption? })`: an agent attaches a chart to its answer as a spec the client draws; the A2A server publishes it as an A2UI v1.0 artifact, only under MELCHIZEDEK_A2UI_VISUALS=on and only to a client that declared a renderer.
 - [Clinical-evidence tools](/tools/evidence-tools.md) — Read-only clinical-evidence tool contracts: literature, preprints, the trial registry, citations and corrections.
 - [OpenAPI tools](/tools/openapi-tools.md) — The `openapi:` agent key: an HTTP API with an OpenAPI 3 spec file becomes one tool per operation — GET operations unless others are named, credentials from environment variables, every server held to the SSRF guard, results bounded.
 - [Run code](/tools/run-code.md) — `run_code({ code, input? })`: an agent on any provider runs a JavaScript module in the engine's QuickJS sandbox and rests its answer on what it returned; off until the operator sets MELCHIZEDEK_CODE_SANDBOX=on.

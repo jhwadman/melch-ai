@@ -449,7 +449,7 @@ test('an ADK tool from a toolset or in extraTools is refused, naming 1.0.0', asy
   assert.deepEqual(built.request.tools?.map((t) => t.name), ['native_step_lookup']);
 });
 
-test('thinkingConfig rides the agent\'s own step and is left out when another model answers (ADR 0172)', async () => {
+test('thinkingConfig rides the agent\'s own step and is left out when another model answers (ADR 0173)', async () => {
   const agent = plainAgent({ model: 'gemini-4-neon', thinkingConfig: { thinkingLevel: 'XHIGH' } });
   const control = createTurnControl();
   const primary = new ScriptedModel('gemini-4-neon', () => answer('ok'));

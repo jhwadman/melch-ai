@@ -63,7 +63,7 @@ const thinkingConfig = z
 export const THINKING_LEVELS = ['MINIMAL', 'LOW', 'MEDIUM', 'HIGH', 'XHIGH'] as const;
 
 /**
- * An agent's own `thinkingConfig` (ADR 0172): Gemini's thinking payload,
+ * An agent's own `thinkingConfig` (ADR 0173): Gemini's thinking payload,
  * sent as written. Strict, so a misspelt field or level fails at load
  * instead of reaching the API or being dropped by the SDK.
  */
@@ -75,7 +75,7 @@ const agentThinkingShape = z.strictObject({
 
 const agentThinkingConfig = agentThinkingShape
   .describe(
-    'Gemini\'s thinking payload for this agent, sent as written: nothing is mapped, added or held at a model\'s ceiling (ADR 0172). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key.',
+    'Gemini\'s thinking payload for this agent, sent as written: nothing is mapped, added or held at a model\'s ceiling (ADR 0173). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key.',
   );
 
 export const REASONING_LEVELS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
@@ -1145,7 +1145,7 @@ function crossFieldProblems(raw: unknown): Problem[] {
   if (isObj(raw.orchestrator)) reasoningProblems(raw.orchestrator, ['orchestrator']);
   for (const [i, sub] of subs.entries()) if (isObj(sub)) reasoningProblems(sub, ['subagents', i]);
 
-  // The agent's own thinkingConfig (ADR 0172): Gemini's payload, sent as
+  // The agent's own thinkingConfig (ADR 0173): Gemini's payload, sent as
   // written. One reasoning key per agent, on an inline agent, on a model
   // whose API takes it.
   const thinkingProblems = (agent: Record<string, unknown>, path: (string | number)[]) => {
@@ -1158,17 +1158,17 @@ function crossFieldProblems(raw: unknown): Problem[] {
       out.push({ path: at, message: 'applies to an inline agent; a nested syndicate (yaml_reference) or a remote agent (a2a_agent_url) sets its own' });
     }
     if (agent.reasoning !== undefined) {
-      out.push({ path: at, message: 'cannot be combined with reasoning: thinkingConfig is Gemini\'s payload sent as written, reasoning is the level the engine maps for any provider, so keep one (ADR 0172)' });
+      out.push({ path: at, message: 'cannot be combined with reasoning: thinkingConfig is Gemini\'s payload sent as written, reasoning is the level the engine maps for any provider, so keep one (ADR 0173)' });
     }
     if (isObj(agent.generateContentConfig)) {
       for (const key of REASONING_OLDER_SPELLING) {
         if (agent.generateContentConfig[key] === undefined) continue;
-        out.push({ path: at, message: `cannot be combined with generateContentConfig.${key}, its deprecated spelling, so keep this one (ADR 0172)` });
+        out.push({ path: at, message: `cannot be combined with generateContentConfig.${key}, its deprecated spelling, so keep this one (ADR 0173)` });
       }
     }
     const model = typeof agent.model === 'string' ? agent.model : isObj(raw.orchestrator) && typeof raw.orchestrator.model === 'string' ? raw.orchestrator.model : '';
     if (model && !model.includes('{{') && providerForModel(model) !== 'gemini') {
-      out.push({ path: at, message: `thinkingConfig is Gemini's payload, and this agent's model (${model}) is not a Gemini model: write reasoning, which the engine maps for any provider (ADR 0172)` });
+      out.push({ path: at, message: `thinkingConfig is Gemini's payload, and this agent's model (${model}) is not a Gemini model: write reasoning, which the engine maps for any provider (ADR 0173)` });
     }
   };
   if (isObj(raw.orchestrator)) thinkingProblems(raw.orchestrator, ['orchestrator']);

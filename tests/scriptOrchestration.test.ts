@@ -134,7 +134,7 @@ test('script: agent() moves a call to a listed model, and refuses one not listed
   assert.equal(m.analyst!.calls, 0);
 });
 
-test('script: a call\'s reasoning loses to the agent\'s own thinkingConfig, and sets an agent without one (ADR 0172)', async () => {
+test('script: a call\'s reasoning loses to the agent\'s own thinkingConfig, and sets an agent without one (ADR 0173)', async () => {
   const m = models();
   const source = `export default async ({ agent }) => {
     await agent('Analyst', 'think', { reasoning: 'high' });

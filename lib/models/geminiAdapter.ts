@@ -485,7 +485,7 @@ function buildRequest(request: ModelRequest, options: BuildOptions): BuiltReques
   }
 
   if (request.thinkingConfig !== undefined) {
-    // The agent's own payload, as written (ADR 0172): no level held at the
+    // The agent's own payload, as written (ADR 0173): no level held at the
     // model's ceiling, no includeThoughts added. The API judges it.
     config.thinkingConfig = { ...request.thinkingConfig } as ThinkingConfig;
   } else if (request.reasoning !== undefined) {

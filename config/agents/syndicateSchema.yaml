@@ -483,7 +483,7 @@ orchestrator:
   reasoning: medium
 
   # ── thinkingConfig ────────────────────────────────────────
-  # [optional] Gemini's own thinking payload, sent as written (ADR 0172).
+  # [optional] Gemini's own thinking payload, sent as written (ADR 0173).
   # Use it in place of `reasoning` when the exact payload matters:
   #   thinkingLevel:   MINIMAL | LOW | MEDIUM | HIGH | XHIGH
   #   thinkingBudget:  tokens; 0 = off where the model allows it, -1 = dynamic

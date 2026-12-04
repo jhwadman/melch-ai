@@ -134,7 +134,7 @@ export interface AgentYamlConfig {
    */
   reasoning?: ReasoningSetting;
   /**
-   * Gemini's thinking payload, sent as written (ADR 0172): thinkingLevel,
+   * Gemini's thinking payload, sent as written (ADR 0173): thinkingLevel,
    * thinkingBudget, includeThoughts. A gemini model only. The loader refuses
    * it beside `reasoning`; a config built in code that sets both runs on
    * this one.

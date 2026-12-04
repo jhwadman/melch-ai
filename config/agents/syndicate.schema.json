@@ -216,7 +216,7 @@
             }
           },
           "additionalProperties": false,
-          "description": "Gemini's thinking payload for this agent, sent as written: nothing is mapped, added or held at a model's ceiling (ADR 0172). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key."
+          "description": "Gemini's thinking payload for this agent, sent as written: nothing is mapped, added or held at a model's ceiling (ADR 0173). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key."
         },
         "sampling": {
           "type": "object",
@@ -1415,7 +1415,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "Gemini's thinking payload for this agent, sent as written: nothing is mapped, added or held at a model's ceiling (ADR 0172). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key."
+            "description": "Gemini's thinking payload for this agent, sent as written: nothing is mapped, added or held at a model's ceiling (ADR 0173). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key."
           },
           "sampling": {
             "type": "object",

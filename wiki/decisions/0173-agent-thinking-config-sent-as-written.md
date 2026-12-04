@@ -1,6 +1,6 @@
 ---
 type: decision
-title: "ADR 0172: An agent may write Gemini's thinking config, sent as written; it wins over reasoning"
+title: "ADR 0173: An agent may write Gemini's thinking config, sent as written; it wins over reasoning"
 description: "An agent states its reasoning with the provider-neutral `reasoning:` key or with its own `thinkingConfig:`, Gemini's payload sent unmapped; a file with both does not load, and a config built in code with both runs on the thinking config."
 tags:
   - decision
@@ -23,7 +23,7 @@ sources:
   - resource: tests/thinkingConfigKey.test.ts
 ---
 
-# ADR 0172: An agent may write Gemini's thinking config, sent as written; it wins over reasoning
+# ADR 0173: An agent may write Gemini's thinking config, sent as written; it wins over reasoning
 
 **Decided (2026-12-02, owner call):** An agent says how it reasons with one of two keys: `reasoning:`, the level the engine maps for any provider, or `thinkingConfig:` on the agent, Gemini's own payload, which reaches the API exactly as written. A file that sets both does not load. A config that reaches the compiler with both runs on the thinking config, and `reasoning` is ignored, where the compiler used to refuse it. The compiler applies the same order to the deprecated `generateContentConfig.thinkingConfig`, which keeps its mapped reading.
 

@@ -1,6 +1,6 @@
 /**
  * tests/thinkingConfigKey.test.ts — an agent's own `thinkingConfig:`
- * (ADR 0172): Gemini's thinking payload, from the YAML to the wire.
+ * (ADR 0173): Gemini's thinking payload, from the YAML to the wire.
  *
  * The wire cases validate a one-agent syndicate, compile it, build the
  * ModelRequest the loop builds (buildModelRequest) and send it through the
@@ -104,7 +104,7 @@ test('an agent with neither key sends Gemini no thinkingConfig, as before', asyn
 
 test('the loader refuses thinkingConfig beside reasoning, naming both', () => {
   const both = problemsOf(syndicate({ reasoning: 'none', thinkingConfig: { thinkingLevel: 'HIGH' } }));
-  assertProblem(both, /orchestrator\.thinkingConfig — cannot be combined with reasoning: .*keep one \(ADR 0172\)/);
+  assertProblem(both, /orchestrator\.thinkingConfig — cannot be combined with reasoning: .*keep one \(ADR 0173\)/);
   // Agreeing values are refused too: one key per agent.
   assertProblem(problemsOf(syndicate({ reasoning: 'low', thinkingConfig: { thinkingLevel: 'LOW' } })), /orchestrator\.thinkingConfig — cannot be combined with reasoning/);
   // And on a subagent, at its own path.
@@ -170,7 +170,7 @@ test('a config built in code with both keys runs on thinkingConfig, and reasonin
   // Said once per agent, however often it compiles.
   assert.deepStrictEqual(
     warned.filter((m) => /NoneLow/.test(m)),
-    ['⚠ NoneLow: thinkingConfig and reasoning are both set; thinkingConfig is used and reasoning is ignored, so keep one (ADR 0172)'],
+    ['⚠ NoneLow: thinkingConfig and reasoning are both set; thinkingConfig is used and reasoning is ignored, so keep one (ADR 0173)'],
   );
 });
 

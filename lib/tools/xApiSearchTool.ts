@@ -435,6 +435,42 @@ export interface SearchOutcome {
   posts: XPost[];
 }
 
+/** Hours past which a relevance page is called old, and under which a full recency page is called shallow. */
+const STALE_MEDIAN_HOURS = 48;
+const SHALLOW_SPAN_HOURS = 3;
+
+const fmtAge = (h: number): string => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h)} h` : `${(h / 24).toFixed(1)} d`);
+
+/**
+ * How old the page is, said in one line, with a warning when the sort chosen
+ * has bent the sample. Measured on 378 posts from 13 fact-check turns
+ * (2026-12-04): relevance pages had a median age of 37 h and 31% of their
+ * posts were older than two days, so an agent reading one as "the latest"
+ * reported stale news; recency pages on a loud topic spanned under an hour
+ * and missed the day's main event. Ages are counted from the window's end
+ * (the moment of the call). A conversation_id page is a thread and is as old
+ * as its post, so it gets the line and no warning. Pure.
+ */
+export function ageLine(out: SearchOutcome): string {
+  const end = Date.parse(out.window.end);
+  const ages = out.posts
+    .map((p) => (p.createdAt ? (end - Date.parse(p.createdAt)) / 3_600_000 : NaN))
+    .filter((h) => Number.isFinite(h) && h >= 0)
+    .sort((x, y) => x - y);
+  if (!ages.length || !Number.isFinite(end)) return '';
+  const median = ages.length % 2 ? ages[(ages.length - 1) / 2] : (ages[ages.length / 2 - 1] + ages[ages.length / 2]) / 2;
+  const old = ages.filter((h) => h > STALE_MEDIAN_HOURS).length;
+  const span = ages[ages.length - 1] - ages[0];
+  let line = `AGE: newest ${fmtAge(ages[0])} old, median ${fmtAge(median)}, oldest ${fmtAge(ages[ages.length - 1])}; ${old} of ${ages.length} older than ${STALE_MEDIAN_HOURS} h.`;
+  if (/\bconversation_id:/.test(out.query)) return line;
+  if (out.sort === 'relevancy' && median > STALE_MEDIAN_HOURS) {
+    line += ` OLD PAGE: most of these posts are more than two days old. This is the window’s biggest posts, not its newest — before calling anything here the latest, search again with sort "recency" or a smaller days.`;
+  } else if (out.sort === 'recency' && out.posts.length >= out.max && span < SHALLOW_SPAN_HOURS) {
+    line += ` SHALLOW PAGE: a full page covering only the last ${fmtAge(ages[ages.length - 1])}. Anything earlier is not here — search again with sort "relevancy" and days 1 or 2 for the main posts of the last two days.`;
+  }
+  return line;
+}
+
 export function renderBlock(out: SearchOutcome, readings: Map<string, ImageReading>, picked: Set<string>, imagesRead: number): string {
   const head =
     `X API SEARCH — X’s last ${out.days} day${out.days === 1 ? '' : 's'} (${out.window.start.slice(0, 10)} to ${out.window.end.slice(0, 10)}), ` +
@@ -452,6 +488,7 @@ export function renderBlock(out: SearchOutcome, readings: Map<string, ImageReadi
   return [
     head,
     `${out.posts.length} post${out.posts.length === 1 ? '' : 's'} on one page (${out.max} slots; more may exist) — a SAMPLE of the platform, never a census.${imagesLine}`,
+    ...(ageLine(out) ? [ageLine(out)] : []),
     EVIDENCE_RULES,
     ...out.posts.map((p) => postLines(p, readings, picked)),
   ].join('\n');
@@ -616,6 +653,9 @@ export const xApiSearchContract = defineTool({
     'transcribed beneath its post (what it says, what it shows, any source visible in it). It is a boolean keyword ' +
     'match, not a semantic search: plain words are ANDed, "quoted phrases" match exactly, (a OR b) groups alternatives, ' +
     'from:handle names an account, -is:reply drops replies, lang:en filters language. Retweets are always excluded. ' +
+    'The page opens with an AGE line: read it. sort "relevancy" over 7 days returns the week’s biggest posts, which ' +
+    'are often days old; sort "recency" on a loud topic can cover only the last hour. For the latest on a moving ' +
+    'story run both: one recency page, and one relevancy page with days 1 or 2. ' +
     'Keep queries to a handful of terms and run several formulations; an empty page means those words, in that ' +
     'window, and nothing more. To read ONE specific post the user linked, pass its x.com/…/status/<id> link (or the ' +
     'id) as `post` instead of a query: you get that post with its photos transcribed; search conversation_id:<id> ' +
@@ -642,7 +682,7 @@ export const xApiSearchContract = defineTool({
       sort: z
       .enum(['relevancy', 'recency'])
       .optional()
-      .describe('relevancy (default) for the posts that matter most; recency for the latest word on a moving story.'),
+      .describe('relevancy (default): the biggest posts in the window, often days old — pair it with a small `days` when freshness matters. recency: the newest posts, which on a loud topic may span under an hour.'),
       max_results: z
       .number()
       .int()

@@ -4,15 +4,15 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
-## 1.20.0 — unreleased
+## 1.21.0 — unreleased
 
 A minor release for an agent that states Gemini's thinking payload itself:
 `thinkingConfig:` on the agent, sent as written, beside the provider-neutral
-`reasoning:` (ADR 0172). No migration.
+`reasoning:` (ADR 0173). No migration.
 
 ### Breaking — read before upgrading
 
-A YAML that loaded on 1.19 loads unchanged and sends what it sent. One
+A YAML that loaded on 1.20 loads unchanged and sends what it sent. One
 behaviour changes for a config **built in code**:
 
 - **`reasoning` beside a thinking config compiles, and the thinking config
@@ -63,6 +63,52 @@ behaviour changes for a config **built in code**:
 - The `melchizedek-models` skill covers `thinkingConfig:` beside
   `reasoning:`. `melchizedek-codemod` is unchanged: it still rewrites a v1
   thinking config to `reasoning`.
+## 1.20.0 — 2026-12-04
+
+A minor release for charts: an agent attaches one as a spec, and the A2A
+server hands it to a client that can draw it (ADR 0172). Off by default. No
+migration, nothing breaking.
+
+- **`emit_visual`: an agent attaches a chart the client draws**
+  ([ADR 0172](./wiki/decisions/0172-visuals-as-a2ui-artifacts.md)). A new
+  registry tool, `emit_visual({ spec, caption? })`, takes a chart spec of
+  type `line`, `bars` or `price`. `runSyndicateTurn`'s result gains
+  `visuals` (the answering run's, two at most). With
+  `MELCHIZEDEK_A2UI_VISUALS=on`, the A2A server publishes them as an `a2ui`
+  artifact of A2UI v1.0 messages before the final status, only when the
+  request's `message.metadata.a2uiRendererCapabilities["1.0"].supportedCatalogIds`
+  lists `https://melch.ai/catalogs/visuals/v1`, and each agent card lists
+  the A2UI extension. Off by default: no card change, no artifact. The
+  engine draws nothing. New exports: `EMIT_VISUAL`, `emitVisualTool`,
+  `visualMessages`, `VISUALS_CATALOG_ID`, `A2UI_VERSION`,
+  `A2UI_EXTENSION_URI`, `A2UI_MIME_TYPE`, `A2UI_CAPABILITIES_KEY`,
+  `A2UI_ARTIFACT_ID`, and the types `Visual` and `EmitVisualOutput`.
+
+- **A Gemini native search is counted in the turn row.** The root span
+  records one `ToolCall` per search query on a final event's
+  `groundingMetadata`, and one `ToolResponse` naming the source domains, as
+  it already did for the Responses adapters' server-side calls. A Gemini
+  turn's `adk_turns.tool_calls` now includes its `web_search` queries and
+  `tool_events` lists them; a reader that summed `tool_calls` as function
+  calls only will see a higher number on grounded turns. No schema change.
+
+## 1.19.1 — 2026-12-04
+
+A patch release: one tool's output gains a line, and two indirect
+dependencies move past security advisories. No API change, no migration.
+
+- **`x_api_search` says how old its page is.** Every result opens with an
+  `AGE:` line (newest, median, oldest, and how many posts are older than
+  48 h). A relevance page whose median is past two days is marked
+  `OLD PAGE`, and a full recency page spanning under three hours is marked
+  `SHALLOW PAGE`, each with the search to run next. A `conversation_id:`
+  thread carries the line and no warning. The tool and `sort` descriptions
+  say the same. Defaults are unchanged. `ageLine` is exported beside
+  `renderBlock`.
+
+- **Dependencies.** The lockfile moves `cross-spawn` to 7.1.2
+  (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh) and `ws` to 8.23.1
+  (GHSA-37g9-w4hg-h9qr). Both are indirect; `package.json` is unchanged.
 
 ## 1.19.0 — 2026-11-30
 

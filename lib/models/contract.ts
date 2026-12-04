@@ -214,7 +214,7 @@ export type ReasoningSetting = ReasoningLevel | { budget_tokens: number };
 
 /**
  * Gemini's thinking payload, as an agent's `thinkingConfig:` writes it
- * (ADR 0172). The values are Gemini's own: a `thinkingLevel` in its uppercase
+ * (ADR 0173). The values are Gemini's own: a `thinkingLevel` in its uppercase
  * spelling, a `thinkingBudget` in tokens (0 off, -1 dynamic), and whether the
  * thought summaries come back.
  */
@@ -289,7 +289,7 @@ export interface ModelRequest {
    */
   reasoning?: ReasoningSetting;
   /**
-   * The agent's own Gemini thinking payload (ADR 0172). The Gemini adapter
+   * The agent's own Gemini thinking payload (ADR 0173). The Gemini adapter
    * sends it as written, in place of its mapping of `reasoning`: no level is
    * held at the model's ceiling and `includeThoughts` is not added. Every
    * other adapter ignores it and reads `reasoning`, which the request builder

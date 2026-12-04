@@ -7,7 +7,7 @@ tags:
   - graph
 generated:
   by: process:wiki-build
-  at: 2026-12-02
+  at: 2026-12-04
 sources:
   - resource: lib/wiki/entities.ts
   - resource: lib/wiki/extract.ts
@@ -28,14 +28,14 @@ Two tiers, never mixed ([ADR 0005](/decisions/0005-entity-graph-layer.md)):
 
 | Kind | Id form | Now | What it is |
 |---|---|---|---|
-| `file` | `file:<name>` | 281 | a repo file that is not a source module (DDL, config, prose) |
-| `doc` | `/dir/doc.md` | 248 | a concept document in the bundle — identity is its bundle path |
-| `module` | `module:<name>` | 228 | one source module |
-| `env` | `env:<name>` | 120 | an environment variable the code reads |
+| `file` | `file:<name>` | 282 | a repo file that is not a source module (DDL, config, prose) |
+| `doc` | `/dir/doc.md` | 250 | a concept document in the bundle — identity is its bundle path |
+| `module` | `module:<name>` | 230 | one source module |
+| `env` | `env:<name>` | 121 | an environment variable the code reads |
 | `agent` | `agent:<name>` | 99 | one orchestrator or subagent inside a syndicate |
 | `script` | `script:<name>` | 53 | an npm script entrypoint |
 | `syndicate` | `syndicate:<name>` | 37 | one agent-team definition (a YAML) |
-| `tool` | `tool:<name>` | 35 | a tool an agent may declare by name |
+| `tool` | `tool:<name>` | 36 | a tool an agent may declare by name |
 | `table` | `table:<name>` | 20 | a database table |
 | `model` | `model:<name>` | 13 | a model id exactly as written in configuration |
 | `external` | `external:<name>` | 13 | a resource outside the repo, named by URL |
@@ -50,10 +50,10 @@ A document keeps its OKF identity — the bundle path — so the two namespaces 
 
 | Relation | Tier | Reads as | Now | Meaning |
 |---|---|---|---|---|
-| `derives_from` | extracted | A derives from B | 1425 | declared in the document’s `sources:` frontmatter |
-| `imports` | extracted | A imports B | 1063 | a static import edge between source files |
-| `links_to` | extracted | A links to B | 947 | a resolved markdown link between documents |
-| `requires_env` | extracted | A requires B | 187 | this environment variable must be set for the node to work |
+| `derives_from` | extracted | A derives from B | 1432 | declared in the document’s `sources:` frontmatter |
+| `imports` | extracted | A imports B | 1073 | a static import edge between source files |
+| `links_to` | extracted | A links to B | 951 | a resolved markdown link between documents |
+| `requires_env` | extracted | A requires B | 188 | this environment variable must be set for the node to work |
 | `contains` | extracted | A contains B | 99 | the first is composed of the second |
 | `uses_model` | extracted | A runs on B | 99 | the agent is configured with this model id |
 | `defined_in` | extracted | A is defined in B | 84 | where the thing is declared in source |

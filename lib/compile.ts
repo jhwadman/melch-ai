@@ -107,7 +107,7 @@ function noteOverride(name: string | undefined, winner: string): void {
   const key = `${name ?? 'agent'}:${winner}`;
   if (overrideNoted.has(key)) return;
   overrideNoted.add(key);
-  console.warn(`⚠ ${name ?? 'agent'}: ${winner} and reasoning are both set; ${winner} is used and reasoning is ignored, so keep one (ADR 0172)`);
+  console.warn(`⚠ ${name ?? 'agent'}: ${winner} and reasoning are both set; ${winner} is used and reasoning is ignored, so keep one (ADR 0173)`);
 }
 
 /**
@@ -115,7 +115,7 @@ function noteOverride(name: string | undefined, winner: string): void {
  * the model it runs on. Unchanged (the same object) when the agent sets no
  * `reasoning` and no `thinkingConfig`.
  *
- * A thinking config wins over `reasoning` (ADR 0172). The loader refuses a
+ * A thinking config wins over `reasoning` (ADR 0173). The loader refuses a
  * file that sets both; a config built in code that does runs on the
  * thinking config, and `reasoning` is not mapped at all, so the effort word
  * it would write cannot change what the thinking config reads as:
@@ -421,7 +421,7 @@ export interface AgentSpec {
   outputSchema?: Record<string, unknown>;
   /** The YAML's config with `reasoning:` mapped in and server-side tool invocations on. */
   generateContentConfig: Record<string, unknown>;
-  /** `thinkingConfig:` (ADR 0172): Gemini's thinking payload, sent as written; it wins over `reasoning`. */
+  /** `thinkingConfig:` (ADR 0173): Gemini's thinking payload, sent as written; it wins over `reasoning`. */
   thinkingConfig?: GeminiThinkingConfig;
   includeContents?: 'default' | 'none';
   outputKey?: string;

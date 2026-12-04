@@ -65,6 +65,10 @@ export { CODE_SANDBOX_ENV, CodeSandboxOffError, DEFAULT_SANDBOX_LIMITS, SandboxH
 export type { SandboxLimits, SandboxResult, SandboxRunOptions } from './sandbox/sandbox.ts';
 export { RUN_CODE, runCodeTool } from './tools/runCodeTool.ts';
 export type { CodeRun, RunCodeOutput } from './tools/runCodeTool.ts';
+export { EMIT_VISUAL, emitVisualTool } from './tools/emitVisualTool.ts';
+export type { EmitVisualOutput } from './tools/emitVisualTool.ts';
+export { A2UI_ARTIFACT_ID, A2UI_CAPABILITIES_KEY, A2UI_EXTENSION_URI, A2UI_MIME_TYPE, A2UI_VERSION, VISUALS_CATALOG_ID, visualMessages } from './a2ui/messages.ts';
+export type { Visual } from './a2ui/messages.ts';
 
 // ── Serve it over A2A, or call a remote A2A agent ───────────────────────────
 export { createA2AApp, compileAgentCard, currentRequestContext } from './a2a/app.ts';

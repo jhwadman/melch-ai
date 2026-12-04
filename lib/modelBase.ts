@@ -297,7 +297,7 @@ export function rebase(text: string, base: Base, opts: RebaseOptions = {}): Reba
   // A key only a Gemini model takes: an agent with one, or a subagent that runs on the orchestrator's model and has it, stays on Gemini.
   const pinnedBy = (key: string) => (a: AgentAt | undefined) => !!a && (!!pairOf(a.map, key) || (a === orchestrator && agents.some((s) => s.inherits && !!pairOf(s.map, key))));
   const pinned = pinnedBy('code_execution');
-  // thinkingConfig is Gemini's payload, and a file that sets it on another model does not load (ADR 0172).
+  // thinkingConfig is Gemini's payload, and a file that sets it on another model does not load (ADR 0173).
   const pinnedByThinking = pinnedBy('thinkingConfig');
 
   /** The model `node` moves to, or null when it stays (with why in `kept`, unless it is already on the base). */

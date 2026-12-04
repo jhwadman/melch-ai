@@ -124,7 +124,7 @@ export interface NativeAgent {
   outputSchema?: Record<string, unknown>;
   /** As lib/compile.ts builds it: the YAML's config with `reasoning:` mapped in (withReasoning). */
   generateContentConfig?: Record<string, unknown>;
-  /** `thinkingConfig:` (ADR 0172): Gemini's thinking payload, sent as written; read in place of the config's reasoning fields. */
+  /** `thinkingConfig:` (ADR 0173): Gemini's thinking payload, sent as written; read in place of the config's reasoning fields. */
   thinkingConfig?: GeminiThinkingConfig;
   includeContents?: 'default' | 'none';
   disallowTransferToParent?: boolean;
@@ -778,7 +778,7 @@ export async function buildModelRequest(agent: NativeAgent, ctx: RequestContext)
   const schema = cfg.responseJsonSchema ?? cfg.responseSchema;
   const jsonMode = !isObject(schema) && cfg.responseMimeType === 'application/json';
   // The agent's own thinkingConfig wins over every reasoning field in the
-  // config (ADR 0172). The Gemini adapter sends it as written; `reasoning`
+  // config (ADR 0173). The Gemini adapter sends it as written; `reasoning`
   // is what it reads as, for an adapter that is not Gemini's.
   const thinkingConfig = agent.thinkingConfig;
   const reasoning = thinkingConfig !== undefined ? reasoningOf({ thinkingConfig } as never) : reasoningOf(cfg);

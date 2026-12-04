@@ -104,6 +104,7 @@ import { syndicateCredentialHostProblems } from '../tools/credentialUses.ts';
 import { syndicateOAuthHostProblems } from '../tools/oauthTools.ts';
 import { credentialValue } from '../models/credentialSource.ts';
 import { attachmentSupport } from '../models/attachments.ts';
+import { a2uiCardExtension, a2uiVisualsEnabled } from '../a2ui/messages.ts';
 const SURFACE_HEADERS = [
   ['x-surface', 'name'],
   ['x-surface-guild', 'guild'],
@@ -593,7 +594,8 @@ export function compileAgentCard(
       // working updates and the answer as the final status message.
       streaming: true,
       pushNotifications: false,
-      extensions: [],
+      // A2UI (ADR 0172): listed while the operator has visuals on.
+      extensions: a2uiVisualsEnabled() ? [a2uiCardExtension()] : [],
     },
     securitySchemes,
     securityRequirements: Object.keys(requirement).length ? [{ schemes: requirement }] : [],

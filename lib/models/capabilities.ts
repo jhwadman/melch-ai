@@ -408,7 +408,7 @@ export interface AgentNeedsInput {
   generateContentConfig?: { thinkingConfig?: { thinkingBudget?: number; includeThoughts?: boolean } };
   /** The provider-neutral reasoning key (ADR 0047). */
   reasoning?: ReasoningSetting;
-  /** The agent's own Gemini thinking payload (ADR 0172); it wins over `reasoning`. */
+  /** The agent's own Gemini thinking payload (ADR 0173); it wins over `reasoning`. */
   thinkingConfig?: { thinkingLevel?: string; thinkingBudget?: number };
   /** True when this agent delegates to subagents through tools (DELEGATE mode). */
   delegates?: boolean;

@@ -254,7 +254,7 @@ export async function runModelStep(options: ModelStepOptions): Promise<ModelStep
   if (options.model) {
     request.model = options.model;
     // Another model answers (a fallback_model): the agent's thinkingConfig is the payload for
-    // its own model, so this one reads `reasoning`, the nearest neutral setting (ADR 0172).
+    // its own model, so this one reads `reasoning`, the nearest neutral setting (ADR 0173).
     delete request.thinkingConfig;
   }
   const result: ModelStepResult = { request, text: '', thinking: '', toolCalls: [], longRunningToolIds: [], tools };
