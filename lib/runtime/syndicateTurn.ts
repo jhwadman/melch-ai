@@ -106,6 +106,9 @@ export { approvalResponsePart, describeApproval, pendingApproval } from './appro
 export type { PendingApproval } from './approvals.ts';
 import { RemoteA2AAgent, remoteContextId, remoteToolOutput } from '../a2a/remoteAgent.ts';
 import { RUN_CODE } from '../tools/runCodeTool.ts';
+import { EMIT_VISUAL, visualCaption, visualSpec } from '../tools/emitVisualTool.ts';
+import { MAX_VISUALS_PER_TURN } from '../a2ui/messages.ts';
+import type { Visual } from '../a2ui/messages.ts';
 import { resolveTools } from '../toolRegistry.ts';
 import { capResult, createToolContext, toolOf } from '../tools/tool.ts';
 import { isScriptSyndicate } from '../script/config.ts';
@@ -116,6 +119,7 @@ import { toEngineAgent } from '../agentDialect.ts';
 import { ScriptFatal, runScript } from '../script/run.ts';
 import type { CodeRun } from '../tools/runCodeTool.ts';
 export type { CodeRun } from '../tools/runCodeTool.ts';
+export type { Visual } from '../a2ui/messages.ts';
 import { createTurnControl, runWithTurnControl, stopCode, stopMessage } from './turnControl.ts';
 import { DEFAULT_MODEL_ERROR_RETRIES, DEFAULT_TOOL_ERROR_RETRIES } from './native/selfCorrection.ts';
 import type { AgentBranch, NestedDispatchEnd, NestedDispatchRun, TurnStopReason } from './turnControl.ts';
@@ -263,6 +267,8 @@ export interface DrainedRun {
   nodeErrors: Array<{ node: string; code: string; message: string }>;
   /** Every run_code call that got its result, with the agent that made it (ADR 0137). */
   codeRuns: CodeRun[];
+  /** Every emit_visual call the tool accepted, with the agent that made it (ADR 0173). */
+  visuals: Visual[];
 }
 
 export type TurnStage = 'classify' | 'dispatch' | 'delegate' | 'workflow' | 'script';
@@ -319,6 +325,12 @@ export interface SyndicateTurnResult {
    * when there are none.
    */
   codeRuns?: CodeRun[];
+  /**
+   * The charts the answering run attached with `emit_visual` (ADR 0173), in
+   * order, at most MAX_VISUALS_PER_TURN: the reply's A2UI surfaces. Absent
+   * when there are none.
+   */
+  visuals?: Visual[];
 }
 
 /** A turn's spend: model calls and the tokens the providers reported. */
@@ -407,9 +419,12 @@ export async function drainAgentStream(
     inputRequests: [],
     nodeErrors: [],
     codeRuns: [],
+    visuals: [],
   };
   /** run_code calls waiting for their result, by call id. */
   const openCodeRuns = new Map<string, { agent: string; code: string }>();
+  /** emit_visual calls waiting for their result, by call id. */
+  const openVisuals = new Map<string, Omit<Visual, 'type'>>();
   const grounding = newGroundingState();
   let groundingAnnounced = false;
   let streamed = false;
@@ -486,6 +501,11 @@ export async function drainAgentStream(
       if (!name) continue;
       d.invokedToolNames.add(name);
       if (name === RUN_CODE && call.id && typeof args.code === 'string') openCodeRuns.set(call.id, { agent: e.author ?? 'unknown', code: args.code });
+      if (name === EMIT_VISUAL && call.id) {
+        const spec = visualSpec(args.spec);
+        const caption = visualCaption(args.caption);
+        if (spec) openVisuals.set(call.id, { agent: e.author ?? 'unknown', spec, ...(caption ? { caption } : {}) });
+      }
       if (opts.subagentNames?.has(name)) d.delegations.push(name);
       d.toolCalls.push({ agent: e.author ?? 'unknown', name, args });
       ev.log?.(`→ Tool: ${name} by ${e.author ?? 'unknown'} — ${describeToolArgs(args)}`);
@@ -503,6 +523,12 @@ export async function drainAgentStream(
         openCodeRuns.delete(r.id);
         const error = typeof content?.error === 'string' && content.error ? content.error : undefined;
         d.codeRuns.push({ type: 'code_run', agent: ran.agent, code: ran.code, result: content?.result ?? null, ...(error ? { error } : {}) });
+      }
+      const drawn = name === EMIT_VISUAL && r.id ? openVisuals.get(r.id) : undefined;
+      if (drawn) {
+        openVisuals.delete(r.id);
+        // Only what the tool accepted: a refused spec is the model's to fix or drop.
+        if (content?.attached === true) d.visuals.push({ type: 'visual', ...drawn });
       }
       const asString = typeof content === 'string' ? content : JSON.stringify(content);
       ev.log?.(`← Result: ${name || 'unknown'} — ${asString.length.toLocaleString()} chars`);
@@ -735,6 +761,9 @@ async function runTurnInner(
   const finish = (): SyndicateTurnResult => {
     const attached = attaching.size ? (result.answer?.codeRuns ?? []).filter((run) => attaching.has(run.agent)) : [];
     if (attached.length) result.codeRuns = attached;
+    // emit_visual (ADR 0173): the answering run's charts, the first few; no YAML flag gates them.
+    const visuals = (result.answer?.visuals ?? []).slice(0, MAX_VISUALS_PER_TURN);
+    if (visuals.length) result.visuals = visuals;
     result.llmCalls = control.llmCalls;
     result.usage = {
       llmCalls: control.llmCalls,
@@ -1356,6 +1385,7 @@ async function runTurnInner(
       aggregate.toolResponses += run.toolResponses;
       aggregate.delegations.push(...run.delegations);
       aggregate.codeRuns.push(...run.codeRuns);
+      aggregate.visuals.push(...run.visuals);
       aggregate.eventCount += run.eventCount;
       aggregate.tokens.input = Math.max(aggregate.tokens.input, run.tokens.input);
       aggregate.tokens.output += run.tokens.output;
@@ -1893,6 +1923,7 @@ function emptyRun(error?: { code: string; message: string }): DrainedRun {
     inputRequests: [],
     nodeErrors: [],
     codeRuns: [],
+    visuals: [],
     text: '',
     lastToolResultText: '',
     toolResultTexts: [],

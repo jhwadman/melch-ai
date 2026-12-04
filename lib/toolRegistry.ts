@@ -32,6 +32,7 @@ import { TASK_TOOL_CONTRACTS } from './tools/taskTools.ts';
 import { askUserTool } from './runtime/questions.ts';
 import { xApiSearchTool } from './tools/xApiSearchTool.ts';
 import { runCodeTool } from './tools/runCodeTool.ts';
+import { emitVisualTool } from './tools/emitVisualTool.ts';
 import { CODE_SANDBOX_ENV } from './sandbox/sandbox.ts';
 
 // Knowledge-bundle tools, derived from their contracts so the YAML names
@@ -101,6 +102,10 @@ const BUILTIN_TOOLS: Record<string, unknown> = {
   // JavaScript in the engine's QuickJS sandbox (lib/tools/runCodeTool.ts,
   // ADR 0137): any provider; runs only under MELCHIZEDEK_CODE_SANDBOX=on.
   run_code: runCodeTool,
+  // A chart attached to the answer as a spec the client draws
+  // (lib/tools/emitVisualTool.ts, ADR 0173): any provider; published only
+  // under MELCHIZEDEK_A2UI_VISUALS=on, to a client that declared a renderer.
+  emit_visual: emitVisualTool,
 };
 
 // Null-prototype copy (as GUARD_MAP is): resolution and registration go

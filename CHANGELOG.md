@@ -14,6 +14,27 @@ the starter pack and the templates), not the repo's full history.
   `tool_events` lists them; a reader that summed `tool_calls` as function
   calls only will see a higher number on grounded turns. No schema change.
 
+## 1.21.0 — unreleased
+
+A minor release for charts: an agent attaches one as a spec, and the A2A
+server hands it to a client that can draw it (ADR 0173). Off by default. No
+migration, nothing breaking. Numbered after 1.20.0, which is in review.
+
+- **`emit_visual`: an agent attaches a chart the client draws**
+  ([ADR 0173](./wiki/decisions/0173-visuals-as-a2ui-artifacts.md)). A new
+  registry tool, `emit_visual({ spec, caption? })`, takes a chart spec of
+  type `line`, `bars` or `price`. `runSyndicateTurn`'s result gains
+  `visuals` (the answering run's, two at most). With
+  `MELCHIZEDEK_A2UI_VISUALS=on`, the A2A server publishes them as an `a2ui`
+  artifact of A2UI v1.0 messages before the final status, only when the
+  request's `message.metadata.a2uiRendererCapabilities["1.0"].supportedCatalogIds`
+  lists `https://melch.ai/catalogs/visuals/v1`, and each agent card lists
+  the A2UI extension. Off by default: no card change, no artifact. The
+  engine draws nothing. New exports: `EMIT_VISUAL`, `emitVisualTool`,
+  `visualMessages`, `VISUALS_CATALOG_ID`, `A2UI_VERSION`,
+  `A2UI_EXTENSION_URI`, `A2UI_MIME_TYPE`, `A2UI_CAPABILITIES_KEY`,
+  `A2UI_ARTIFACT_ID`, and the types `Visual` and `EmitVisualOutput`.
+
 ## 1.19.1 — 2026-12-04
 
 A patch release: one tool's output gains a line, and two indirect
