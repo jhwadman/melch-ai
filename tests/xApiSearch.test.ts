@@ -12,6 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 
 import {
+  ageLine,
   EVIDENCE_RULES,
   imageMax,
   parsePostId,
@@ -22,6 +23,7 @@ import {
   runXApiSearch,
   sanitizeQuery,
   xApiSearchContract,
+  type SearchOutcome,
   type XApiDeps,
 } from '../lib/tools/xApiSearchTool.ts';
 import { executeContract } from '../lib/tools/toolContract.ts';
@@ -287,6 +289,51 @@ test('renderBlock reports a failure without a page', () => {
   );
   assert.strictEqual(out.split('\n').length, 2);
   assert.match(out, /newest first, for: q -is:retweet\nTHE SEARCH FAILED \(HTTP 503\)/);
+});
+
+// ── The age line ─────────────────────────────────────────────────────────────
+
+const END = '2026-12-04T12:00:00Z';
+/** A page whose posts are `hours` old, counted back from END. */
+const agedPage = (hours: number[], over: Partial<SearchOutcome> = {}): SearchOutcome => ({
+  query: 'fed rate -is:retweet', days: 7, sort: 'relevancy', window: { start: '2026-11-27T12:00:00Z', end: END }, max: 20, ok: true,
+  posts: hours.map((h, i) => ({ id: String(i), text: 't', createdAt: new Date(Date.parse(END) - h * 3_600_000).toISOString() })),
+  ...over,
+});
+
+test('the age line gives newest, median, oldest and the count past two days', () => {
+  assert.strictEqual(
+    ageLine(agedPage([0.5, 10, 30, 60, 100])),
+    'AGE: newest 30 min old, median 30 h, oldest 4.2 d; 2 of 5 older than 48 h.',
+  );
+});
+
+test('a relevance page whose median is past two days is called old', () => {
+  const line = ageLine(agedPage([7, 50, 86, 90, 158]));
+  assert.match(line, /median 3\.6 d, .*4 of 5 older than 48 h\. OLD PAGE: /);
+  assert.match(line, /sort "recency" or a smaller days/);
+  assert.doesNotMatch(ageLine(agedPage([1, 20, 37, 44, 60])), /OLD PAGE|SHALLOW PAGE/);
+});
+
+test('a full recency page spanning under three hours is called shallow; a short page is not', () => {
+  const hours = [0.1, 0.3, 0.6, 1.0, 1.4];
+  assert.match(ageLine(agedPage(hours, { sort: 'recency', max: 5 })), /SHALLOW PAGE: a full page covering only the last 1 h\./);
+  assert.doesNotMatch(ageLine(agedPage(hours, { sort: 'recency', max: 20 })), /SHALLOW PAGE/);
+  assert.doesNotMatch(ageLine(agedPage([0.1, 2, 5, 9, 14], { sort: 'recency', max: 5 })), /SHALLOW PAGE/);
+});
+
+test('a thread page is as old as its post and carries no warning; an undated page has no line', () => {
+  const line = ageLine(agedPage([80, 90, 95], { query: 'conversation_id:2127395811915145423 -is:retweet' }));
+  assert.match(line, /^AGE: newest 3\.3 d old/);
+  assert.doesNotMatch(line, /OLD PAGE/);
+  assert.strictEqual(ageLine(agedPage([])), '');
+  assert.strictEqual(ageLine({ ...agedPage([]), posts: [{ id: '1', text: 't', createdAt: '' }] }), '');
+});
+
+test('renderBlock puts the age line above the evidence rules', () => {
+  const lines = renderBlock(agedPage([60, 70, 80]), new Map(), new Set(), 0).split('\n');
+  assert.match(lines[2], /^AGE: .*OLD PAGE/);
+  assert.strictEqual(lines[3], EVIDENCE_RULES);
 });
 
 // ── The pasted link ─────────────────────────────────────────────────────────
