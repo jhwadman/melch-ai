@@ -7,7 +7,7 @@ tags:
   - graph
 generated:
   by: process:wiki-build
-  at: 2026-12-01
+  at: 2026-12-04
 sources:
   - resource: lib/wiki/entities.ts
   - resource: lib/wiki/extract.ts
@@ -51,7 +51,7 @@ A document keeps its OKF identity — the bundle path — so the two namespaces 
 | Relation | Tier | Reads as | Now | Meaning |
 |---|---|---|---|---|
 | `derives_from` | extracted | A derives from B | 1416 | declared in the document’s `sources:` frontmatter |
-| `imports` | extracted | A imports B | 1062 | a static import edge between source files |
+| `imports` | extracted | A imports B | 1063 | a static import edge between source files |
 | `links_to` | extracted | A links to B | 935 | a resolved markdown link between documents |
 | `requires_env` | extracted | A requires B | 187 | this environment variable must be set for the node to work |
 | `contains` | extracted | A contains B | 99 | the first is composed of the second |

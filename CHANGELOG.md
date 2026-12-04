@@ -4,6 +4,16 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
+## Unreleased
+
+- **A Gemini native search is counted in the turn row.** The root span
+  records one `ToolCall` per search query on a final event's
+  `groundingMetadata`, and one `ToolResponse` naming the source domains, as
+  it already did for the Responses adapters' server-side calls. A Gemini
+  turn's `adk_turns.tool_calls` now includes its `web_search` queries and
+  `tool_events` lists them; a reader that summed `tool_calls` as function
+  calls only will see a higher number on grounded turns. No schema change.
+
 ## 1.19.1 — 2026-12-04
 
 A patch release: one tool's output gains a line, and two indirect

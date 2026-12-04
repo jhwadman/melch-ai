@@ -2,11 +2,11 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-01"
+    "at": "2026-12-04"
   },
   "stats": {
     "nodes": 1158,
-    "edges": 4616,
+    "edges": 4617,
     "byKind": {
       "doc": 247,
       "provider": 8,
@@ -33,7 +33,7 @@
       "uses_tool": 59,
       "connects_mcp": 6,
       "delegates_to": 1,
-      "imports": 1062,
+      "imports": 1063,
       "reads_table": 33,
       "runs": 77,
       "derives_from": 1416,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4132,
+      "extracted": 4133,
       "inferred": 484
     },
     "isolated": 5
@@ -3000,7 +3000,7 @@
         "type": "tool",
         "status": "stable",
         "trust": "unverified",
-        "words": 396
+        "words": 521
       }
     },
     {
@@ -7613,7 +7613,7 @@
       "label": "lib/observability/tracer.ts",
       "source": "lib/observability/tracer.ts",
       "attrs": {
-        "lines": 1010
+        "lines": 1040
       }
     },
     {
@@ -8450,7 +8450,7 @@
       "label": "lib/tools/xApiSearchTool.ts",
       "source": "lib/tools/xApiSearchTool.ts",
       "attrs": {
-        "lines": 666
+        "lines": 706
       }
     },
     {
@@ -31697,6 +31697,13 @@
       "rel": "requires_env",
       "tier": "extracted",
       "evidence": "lib/observability/supabaseSpanExporter.ts"
+    },
+    {
+      "from": "module:lib/observability/tracer.ts",
+      "to": "module:lib/grounding.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/observability/tracer.ts"
     },
     {
       "from": "module:lib/observability/tracer.ts",
