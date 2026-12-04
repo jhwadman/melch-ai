@@ -655,7 +655,7 @@ function publishCodeRuns(eventBus: ExecutionEventBus, taskId: string, contextId:
 
 /**
  * The `a2ui` artifact: one data part per chart an agent attached with
- * emit_visual, each an array of A2UI v1.0 messages (ADR 0173). The media type
+ * emit_visual, each an array of A2UI v1.0 messages (ADR 0172). The media type
  * is on the artifact as well as on each part, since the 0.3 REST and JSON-RPC
  * wire keeps an artifact's metadata and drops a part's.
  */
@@ -1028,7 +1028,7 @@ export class SyndicateExecutor implements AgentExecutor {
       log(`✓ Task ${short} complete — ${result.text.length.toLocaleString()} chars, ${spent}`);
       // run_code's attach (ADR 0137): the code an answer rests on, and its result, as data parts beside it.
       if (result.codeRuns?.length) publishCodeRuns(eventBus, taskId, contextId, result.codeRuns);
-      // emit_visual (ADR 0173): the charts, only for a client whose message declared a renderer for them.
+      // emit_visual (ADR 0172): the charts, only for a client whose message declared a renderer for them.
       if (result.visuals?.length && a2uiVisualsEnabled() && rendersVisuals(message?.metadata)) publishVisuals(eventBus, taskId, contextId, result.visuals);
       publishFinal(eventBus, taskId, contextId, 'completed', result.text || undefined);
       await report(ctx, 'completed', undefined, u);

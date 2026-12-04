@@ -1,6 +1,6 @@
 /**
  * lib/tools/emitVisualTool.ts — `emit_visual`: an agent attaches a chart to
- * its answer as a spec the client draws (ADR 0173).
+ * its answer as a spec the client draws (ADR 0172).
  *
  * WHY a tool and not text: a chart written into the answer as a fenced block
  * reaches only a client that parses that one convention. A tool call is

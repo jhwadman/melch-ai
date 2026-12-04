@@ -1,5 +1,5 @@
 /**
- * tests/a2uiVisual.test.ts — `emit_visual` and the A2UI artifact (ADR 0173).
+ * tests/a2uiVisual.test.ts — `emit_visual` and the A2UI artifact (ADR 0172).
  *
  * The tool accepts or refuses a spec and never answers with a plain string;
  * a turn collects what it accepted (two at most) from the answering run,

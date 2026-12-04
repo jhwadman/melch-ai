@@ -133,7 +133,7 @@ export function requestMetadata(
     for (const [key, value] of Object.entries(source as Record<string, unknown>)) {
       if (Object.prototype.hasOwnProperty.call(out, key)) continue;
       if (options.reserved?.has(key)) continue;
-      // A2UI's renderer declaration (ADR 0173) is a protocol extension the executor reads itself: not metadata, and not worth a warning on every turn.
+      // A2UI's renderer declaration (ADR 0172) is a protocol extension the executor reads itself: not metadata, and not worth a warning on every turn.
       if (key === A2UI_CAPABILITIES_KEY) continue;
       if (metadataEntryProblem(key, value) || key.startsWith('agent.')) {
         skipped++;

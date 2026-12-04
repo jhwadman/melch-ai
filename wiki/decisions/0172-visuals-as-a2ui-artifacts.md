@@ -1,6 +1,6 @@
 ---
 type: decision
-title: "ADR 0173: An agent's chart leaves the server as an A2UI artifact the client draws"
+title: "ADR 0172: An agent's chart leaves the server as an A2UI artifact the client draws"
 description: "A chart is a spec attached by a tool call and published as A2UI v1.0 messages on an artifact, to clients that declare a renderer; the engine never draws, and the chart component is the engine's own catalog."
 tags:
   - decision
@@ -15,7 +15,7 @@ sources:
   - resource: lib/a2ui/messages.ts
 ---
 
-# ADR 0173: An agent's chart leaves the server as an A2UI artifact the client draws
+# ADR 0172: An agent's chart leaves the server as an A2UI artifact the client draws
 
 **Decided (2026-12-04):** an agent attaches a chart by calling `emit_visual` with a spec, and the A2A server publishes it as A2UI v1.0 messages on an artifact, only to a client whose message declares a renderer for the engine's catalog. A2UI supplies the envelope and the handshake; the `Chart` component is a catalog of the engine's own, and each client draws it with its own renderer.
 
