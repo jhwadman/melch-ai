@@ -2,7 +2,7 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-04"
+    "at": "2026-12-05"
   },
   "stats": {
     "nodes": 1167,
@@ -2952,7 +2952,7 @@
         "type": "tool",
         "status": "stable",
         "trust": "unverified",
-        "words": 701
+        "words": 842
       }
     },
     {
@@ -8198,7 +8198,7 @@
       "label": "lib/tools/emitVisualTool.ts",
       "source": "lib/tools/emitVisualTool.ts",
       "attrs": {
-        "lines": 97
+        "lines": 164
       }
     },
     {
@@ -26349,7 +26349,7 @@
       "to": "/tools/run-code.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/tools/emit-visual.md:34"
+      "evidence": "/tools/emit-visual.md:36"
     },
     {
       "from": "/tools/evidence-tools.md",

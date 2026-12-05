@@ -63,6 +63,20 @@ behaviour changes for a config **built in code**:
 - The `melchizedek-models` skill covers `thinkingConfig:` beside
   `reasoning:`. `melchizedek-codemod` is unchanged: it still rewrites a v1
   thinking config to `reasoning`.
+
+## 1.20.1 — 2026-12-05
+
+A patch for `emit_visual` on Gemini. No migration, nothing breaking.
+
+- **`emit_visual` declares the shape of `spec`.** The tool declared `spec`
+  as a value with no type, and a Gemini agent filled it with a stub
+  (`series: [1]`) that no client could draw. The declaration now describes
+  the `line`, `bars` and `price` fields; a line point is declared as
+  `{ date, value }` and still reaches the client as the `[date, value]` pair
+  the catalog carries. The parse still accepts any value, so a refusal stays
+  an object (`{ attached: false, reason }`), and the tool now refuses a spec
+  with no series, points, items or ticker, naming what is missing.
+
 ## 1.20.0 — 2026-12-04
 
 A minor release for charts: an agent attaches one as a spec, and the A2A

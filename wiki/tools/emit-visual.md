@@ -23,11 +23,13 @@ sources:
 
 ## The call
 
-`spec` is one JSON object whose `type` is `line`, `bars` or `price`; a spec written as JSON text is read as the object. `caption` is one short line, cut to 200 characters; a caption that is not a string is dropped. The tool checks three things and nothing else: that `spec` is an object, that its type is one of the three, and that it serializes to at most 200,000 characters. It answers `{ attached: true }`, or `{ attached: false, reason }` with the reason `spec must be a JSON object`, `spec.type must be price, line or bars` or `spec is too large`.
+`spec` is one JSON object whose `type` is `line`, `bars` or `price`; a spec written as JSON text is read as the object. `caption` is one short line, cut to 200 characters; a caption that is not a string is dropped.
 
-The result is always an object, and the schema accepts any value for both arguments, so every refusal is the tool's own. A plain-string tool result can be relayed as the answer when the model writes nothing after it; an object never is.
+The declaration a model receives describes the three shapes field by field (`VisualSpecShape`): `title` and `unit`; for `line`, `series` of `name` and `points`, each point `{ date, value }`; for `bars`, `items` of `label` and `value`; for `price`, `ticker`, `days` and `refs`. A point is declared as an object because Gemini's schema has no tuple. The tool turns each `{ date, value }` point into the `[date, value]` pair the catalog carries and keeps a pair a model wrote directly, so a client reads pairs either way. Declared with no type, `spec` reached Gemini as a property with no shape and came back as a stub (`series: [1]`).
 
-What a spec's fields mean belongs to the client's renderer, which validates in full and drops what it refuses. The tool's description gives the model the three shapes and tells it to plot only numbers a tool returned that turn, and that its prose must be complete without the chart, since the tool cannot tell whether the surface will draw it.
+The parse accepts any value for both arguments, so every refusal is the tool's own: a plain-string tool result can be relayed as the answer when the model writes nothing after it, and the result here is always an object. It answers `{ attached: true }`, or `{ attached: false, reason }` when `spec` is not an object, its type is not one of the three, it serializes to more than 200,000 characters, a `line` has no series or a series has no points, a point is not a date string and a finite number, a `bars` has no items or an item lacks a label or a numeric value, or a `price` has no ticker. The reason names the fault, and the description tells the model to fix it and call again or answer without the chart.
+
+Whether a spec can be drawn remains the client's renderer's call: it validates in full and drops what it refuses. The tool's description gives the model the three shapes and tells it to plot only numbers a tool returned that turn, and that its prose must be complete without the chart, since the tool cannot tell whether the surface will draw it.
 
 ## What a turn keeps
 

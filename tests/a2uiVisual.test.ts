@@ -31,7 +31,8 @@ import { runSyndicateTurn } from '../lib/runtime/syndicateTurn.ts';
 import { InProcessSessionService } from '../lib/runtime/sessions.ts';
 import { validateSyndicateConfig } from '../lib/syndicateSchema.ts';
 import { resolveTools } from '../lib/toolRegistry.ts';
-import { emitVisualTool } from '../lib/tools/emitVisualTool.ts';
+import { emitVisualTool, visualSpec } from '../lib/tools/emitVisualTool.ts';
+import { toGeminiSchema } from '../lib/tools/toolContract.ts';
 import type { SyndicateYamlConfig } from '../lib/loadSyndicate.ts';
 import { ScriptedLlm, call, text } from './helpers/scriptedLlm.ts';
 import { ScriptedModel, answer, shimResolver, toolCall } from './helpers/scriptedModel.ts';
@@ -54,6 +55,35 @@ test('emit_visual accepts a line, bars or price spec and refuses anything else, 
   assert.deepEqual(await emitVisualTool.execute({ spec: { type: 'candles' } }), { attached: false, reason: 'spec.type must be price, line or bars' });
   assert.deepEqual(await emitVisualTool.execute({ spec: { type: 'bars', title: 'x'.repeat(200_001) } }), { attached: false, reason: 'spec is too large' });
   assert.equal(resolveTools(['emit_visual']).length, 1, 'a YAML names it as a builtin');
+});
+
+test('emit_visual refuses a stub spec with the reason, as the 2026-12-05 Gemini call sent it', async () => {
+  assert.deepEqual(await emitVisualTool.execute({ spec: { type: 'line', unit: 'ppm', title: 'CO2', series: [1] } }), { attached: false, reason: 'each series needs a name and points' });
+  assert.deepEqual(await emitVisualTool.execute({ spec: { type: 'line', title: 'CO2' } }), { attached: false, reason: 'a line spec needs series' });
+  assert.deepEqual(await emitVisualTool.execute({ spec: { type: 'line', title: 'CO2', series: [{ name: 'a', points: [['2026-11-02', 'high']] }] } }), { attached: false, reason: 'each point needs a YYYY-MM-DD date and a number value' });
+  assert.deepEqual(await emitVisualTool.execute({ spec: { type: 'bars', title: 'x', items: [] } }), { attached: false, reason: 'a bars spec needs items' });
+  assert.deepEqual(await emitVisualTool.execute({ spec: { type: 'bars', title: 'x', items: [{ label: 'a' }] } }), { attached: false, reason: 'each item needs a label and a number value' });
+  assert.deepEqual(await emitVisualTool.execute({ spec: { type: 'price', title: 'x' } }), { attached: false, reason: 'a price spec needs a ticker' });
+});
+
+test('a point written as { date, value } becomes the [date, value] pair the catalog carries; a pair is kept', async () => {
+  const objects = { type: 'line', title: 'CO2', unit: 'ppm', series: [{ name: 'Mauna Loa', points: [{ date: '2023-12-31', value: 421.08 }, { date: '2024-12-31', value: 424.61 }] }] };
+  assert.deepEqual(await emitVisualTool.execute({ spec: objects }), { attached: true });
+  assert.deepEqual((visualSpec(objects)?.series as Array<{ points: unknown }>)[0].points, [['2023-12-31', 421.08], ['2024-12-31', 424.61]]);
+  assert.deepEqual(visualSpec(LINE), LINE);
+  assert.deepEqual(objects.series[0].points[0], { date: '2023-12-31', value: 421.08 }, 'the call\'s own arguments are not rewritten');
+});
+
+test('the declaration gives spec its shape, down to a point, in both dialects', () => {
+  const params = emitVisualTool.declaration().parameters as Record<string, any>;
+  const spec = params.properties.spec;
+  assert.equal(spec.type, 'object');
+  assert.deepEqual(spec.properties.type.enum, ['price', 'line', 'bars']);
+  assert.deepEqual(spec.properties.series.items.properties.points.items.properties.value, { type: 'number' });
+  assert.equal(spec.properties.items.items.properties.label.type, 'string');
+  assert.equal(params.properties.caption.type, 'string');
+  const gemini = toGeminiSchema(params) as Record<string, any>;
+  assert.equal(gemini.properties.spec.properties.series.items.properties.points.items.type, 'OBJECT');
 });
 
 test('the switch reads on, true and 1; a renderer is declared only by the exact capabilities shape', () => {
