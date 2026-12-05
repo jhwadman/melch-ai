@@ -17,7 +17,7 @@ import type { ContextSetting, ExampleConfig } from './compile.ts';
 export type { OpenApiConfig } from './tools/openapiTools.ts';
 export type { SkillsConfig } from './tools/skillToolset.ts';
 import type { WorkflowConfig } from './workflowConfig.ts';
-import type { ReasoningSetting } from './models/contract.ts';
+import type { GeminiThinkingConfig, ReasoningSetting } from './models/contract.ts';
 export type { WorkflowConfig } from './workflowConfig.ts';
 export type { ScriptConfig } from './script/config.ts';
 import type { ScriptConfig } from './script/config.ts';
@@ -46,7 +46,7 @@ export interface ThinkingConfig {
  * (lib/compile.ts reasoningConfig); `thinkingConfig` and `reasoningEffort`
  * inside generateContentConfig are the older, provider-specific spelling.
  */
-export type { ReasoningLevel, ReasoningSetting } from './models/contract.ts';
+export type { GeminiThinkingConfig, ReasoningLevel, ReasoningSetting } from './models/contract.ts';
 
 export interface SafetySetting {
   category: string;
@@ -133,6 +133,13 @@ export interface AgentYamlConfig {
    * thinkingConfig or reasoningEffort (ADR 0047).
    */
   reasoning?: ReasoningSetting;
+  /**
+   * Gemini's thinking payload, sent as written (ADR 0173): thinkingLevel,
+   * thinkingBudget, includeThoughts. A gemini model only. The loader refuses
+   * it beside `reasoning`; a config built in code that sets both runs on
+   * this one.
+   */
+  thinkingConfig?: GeminiThinkingConfig;
   /**
    * Output schema for structured JSON responses.
    * Maps to LlmAgentConfig.outputSchema. In YAML a v1 spelling, deprecated

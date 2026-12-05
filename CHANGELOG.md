@@ -4,6 +4,66 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
+## 1.21.0 — unreleased
+
+A minor release for an agent that states Gemini's thinking payload itself:
+`thinkingConfig:` on the agent, sent as written, beside the provider-neutral
+`reasoning:` (ADR 0173). No migration.
+
+### Breaking — read before upgrading
+
+A YAML that loaded on 1.20 loads unchanged and sends what it sent. One
+behaviour changes for a config **built in code**:
+
+- **`reasoning` beside a thinking config compiles, and the thinking config
+  wins.** An agent object that sets `reasoning` and
+  `generateContentConfig.thinkingConfig` threw at compile (`reasoning cannot
+  be combined with generateContentConfig.thinkingConfig`). It now compiles
+  and runs on the thinking config; `reasoning` is ignored, and one
+  `console.warn` line per agent says so. A caller that relied on the throw
+  to catch the clash validates the config instead
+  (`validateSyndicateConfig`), which still refuses both. `reasoning` beside
+  `generateContentConfig.reasoningEffort` alone still throws.
+
+### Added
+
+- **`thinkingConfig:` on an agent**: Gemini's thinking payload,
+  `thinkingLevel` (`MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `XHIGH`),
+  `thinkingBudget` (tokens; `0` off where the model allows it, `-1` dynamic)
+  and `includeThoughts`. It reaches the API exactly as written: no level is
+  held at the model's ceiling, Gemini 4's `MINIMAL` is not rewritten to
+  `LOW`, and `includeThoughts` is not added, so the turn shows no thinking
+  unless the file asks for it. A level the model does not take is refused by
+  the API (400), not by the engine.
+- The loader refuses `thinkingConfig` beside `reasoning`, beside the
+  deprecated `generateContentConfig.thinkingConfig` or `reasoningEffort`, on
+  an agent whose model is not Gemini's, on a `yaml_reference` or
+  `a2a_agent_url` subagent, with a level outside Gemini's (`low` gets
+  `did you mean "LOW"?`), with an unknown field, and empty.
+- `ModelRequest.thinkingConfig` and the `GeminiThinkingConfig` type
+  (`melchizedek-agents/models/contract`, and from the loader's types). The
+  Gemini adapter sends it in place of its mapping of `reasoning`; every
+  other adapter ignores it and reads `reasoning`, which carries what the
+  payload reads as, and so does a model gateway serving a Gemini id. A
+  request answered by a `fallback_model` never carries it. `AgentSpec.thinkingConfig` and `NativeAgent.thinkingConfig` carry it
+  from the compiler.
+- Gemini's dynamic budget, which had no v2 form, is
+  `thinkingConfig: { thinkingBudget: -1 }`.
+- Rebasing a file's models (`rebase`, `melchizedek-agents/modelBase`) keeps
+  an agent with `thinkingConfig` on Gemini, as it keeps one with
+  `code_execution`.
+
+### Changed
+
+- `config/agents/syndicate.schema.json` and `syndicateSchema.yaml` describe
+  the key.
+- The `prompt_writer` template knows the key: it writes `thinkingConfig`
+  only on a Gemini agent, never beside `reasoning`, and only when the
+  request names that exact Gemini payload; otherwise it writes `reasoning`.
+- The `melchizedek-models` skill covers `thinkingConfig:` beside
+  `reasoning:`. `melchizedek-codemod` is unchanged: it still rewrites a v1
+  thinking config to `reasoning`.
+
 ## 1.20.1 — 2026-12-05
 
 A patch for `emit_visual` on Gemini. No migration, nothing breaking.
