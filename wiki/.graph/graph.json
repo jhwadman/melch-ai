@@ -2,7 +2,7 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-05"
+    "at": "2026-12-07"
   },
   "stats": {
     "nodes": 1165,
@@ -2268,7 +2268,7 @@
         "type": "decision",
         "status": "stable",
         "trust": "unverified",
-        "words": 376
+        "words": 499
       }
     },
     {
@@ -2820,7 +2820,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 9852
+        "words": 9896
       }
     },
     {
@@ -7802,7 +7802,7 @@
       "label": "lib/runtime/native/history.ts",
       "source": "lib/runtime/native/history.ts",
       "attrs": {
-        "lines": 427
+        "lines": 434
       }
     },
     {
@@ -7820,7 +7820,7 @@
       "label": "lib/runtime/native/recall.ts",
       "source": "lib/runtime/native/recall.ts",
       "attrs": {
-        "lines": 51
+        "lines": 56
       }
     },
     {
@@ -7829,7 +7829,7 @@
       "label": "lib/runtime/native/request.ts",
       "source": "lib/runtime/native/request.ts",
       "attrs": {
-        "lines": 800
+        "lines": 803
       }
     },
     {
@@ -19562,14 +19562,14 @@
       "to": "/overview/native-loop.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:29"
+      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:31"
     },
     {
       "from": "/decisions/0152-old-tool-results-are-masked-and-recallable.md",
       "to": "/tools/tool-contracts.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:29"
+      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:31"
     },
     {
       "from": "/decisions/0153-compaction-writes-a-sectioned-anchored-summary.md",

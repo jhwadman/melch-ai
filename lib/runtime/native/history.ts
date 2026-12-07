@@ -82,6 +82,13 @@ export interface MaskRule {
 }
 
 export const DEFAULT_MASK_OVER_CHARS = 1_000;
+/**
+ * The recall tool's name (lib/runtime/native/recall.ts re-exports it). Its own
+ * results are never masked: a recalled result masked again is a new stub with
+ * a new ref, and a model that recalls it recalls its own recall until the
+ * turn's max_steps stops it (Augustin, 2026-12-07: 28 calls, no answer).
+ */
+export const RECALL_TOOL_NAME = 'recall_tool_result';
 export const DEFAULT_KEEP_RECENT_EVENTS = 6;
 export const DEFAULT_MASK: MaskRule = { overChars: DEFAULT_MASK_OVER_CHARS, keep: DEFAULT_KEEP_RECENT_EVENTS };
 /** The characters of a masked result's text that stay in its stub. */
@@ -119,7 +126,7 @@ function masked(event: TurnEvent, overChars: number, onMasked?: (ref: string) =>
   let changed = false;
   const out = parts.map((part) => {
     const response = part.functionResponse;
-    if (!response || isMaskedResult(response.response)) return part;
+    if (!response || isMaskedResult(response.response) || response.name === RECALL_TOOL_NAME) return part;
     const text = safeStringify(response.response);
     if (text.length <= overChars) return part;
     changed = true;

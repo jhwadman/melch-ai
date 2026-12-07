@@ -4,6 +4,19 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
+## 1.20.2 — 2026-12-07
+
+A patch for masked tool results. No migration, nothing breaking.
+
+- **A recall cannot recall itself.** A `recall_tool_result` result is no
+  longer masked when it leaves the verbatim tail. Masked, it became a new
+  stub with a new ref, and a model that recalled it chained recalls until
+  `max_steps` stopped the turn with no answer.
+- **A schema-only agent is not offered `recall_tool_result`.** An agent
+  with an output schema and no tools of its own (a router, a classifier)
+  gets the stubs but no recall tool and no system-prompt line, so it
+  answers in one call.
+
 ## 1.20.1 — 2026-12-05
 
 A patch for `emit_visual` on Gemini. No migration, nothing breaking.

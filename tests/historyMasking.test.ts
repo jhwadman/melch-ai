@@ -177,3 +177,71 @@ test('the loop lists recall_tool_result and says so only once something is maske
   const stored = session!.events.flatMap((e) => e.content?.parts ?? []).find((p) => p.functionResponse?.name === 'big_lookup');
   assert.deepEqual(stored!.functionResponse!.response, { result: `alpha: ${BIG}` });
 });
+
+// ── The recall loop (Augustin, 2026-12-07) ───────────────────────────────────
+
+test("a recall's own result is never masked: it stays whole outside the tail", () => {
+  const events = conversation();
+  const ev = (init: Parameters<typeof createTurnEvent>[0], i: number): TurnEvent => ({ ...createTurnEvent(init), timestamp: 500 + i });
+  // A recall answered at the start of the conversation, far outside the tail.
+  const recall: TurnEvent[] = [
+    ev({ id: 'e-rcall', author: 'Me', content: { role: 'model', parts: [{ functionCall: { id: 'r1', name: RECALL_TOOL, args: { ref: 'e-old' } } }] } }, 0),
+    ev({ id: 'e-rres', author: 'Me', content: { role: 'user', parts: [{ functionResponse: { id: 'r1', name: RECALL_TOOL, response: { tool: 'read', result: { text: BIG } } } }] } }, 1),
+  ];
+  const masked: string[] = [];
+  const contents = projectHistory([...recall, ...events], { agentName: 'Me', onMasked: (ref) => masked.push(ref) });
+  assert.deepEqual(contents[1]!.parts![0]!.functionResponse!.response, { tool: 'read', result: { text: BIG } });
+  assert.ok(!masked.includes('e-rres'), 'no ref minted for a recall result');
+});
+
+/** Three turns that leave big_lookup's result outside the tail, run with `model` as the desk. */
+async function maskedSession(model: ScriptedModel, sessionService: InProcessSessionService) {
+  const desk = (message: string) =>
+    runSyndicateTurn({ config: CONFIG, parts: [{ text: message }], appName: 'desk.a1', userId: 'scope-a', sessionId: 's1', sessionService, compile: { resolveModel: () => model }, trace: false });
+  assert.equal((await desk('look alpha up')).status, 'completed');
+  assert.equal((await desk('and?')).status, 'completed');
+  assert.equal((await desk('and?')).status, 'completed');
+}
+
+test('a model that recalls every stub it sees recalls the old result once and answers, inside max_steps', async () => {
+  // Before the fix each recall result left the tail as a new stub with a new ref, and this model
+  // chased them until max_steps stopped the turn with no answer.
+  const recalledRefs = new Set<string>();
+  const desk = new ScriptedModel('scripted/desk', (request, n) => {
+    if (n === 1) return toolCall('big_lookup', { key: 'alpha' });
+    const stubs = request.messages.flatMap((m) => (m.role === 'tool' ? m.parts : [])).filter((p) => isMaskedResult(p.result));
+    const fresh = stubs.map((p) => (p.result as { ref: string }).ref).find((ref) => !recalledRefs.has(ref));
+    if (fresh && request.tools?.some((t) => t.name === RECALL_TOOL)) {
+      recalledRefs.add(fresh);
+      return toolCall(RECALL_TOOL, { ref: fresh });
+    }
+    return answer(`turn ${n}`);
+  });
+  const sessionService = new InProcessSessionService();
+  await maskedSession(desk, sessionService);
+  let result;
+  for (let t = 0; t < 6; t++) {
+    result = await runSyndicateTurn({ config: { ...CONFIG, max_steps: 6 } as SyndicateYamlConfig, parts: [{ text: `again ${t}` }], appName: 'desk.a1', userId: 'scope-a', sessionId: 's1', sessionService, compile: { resolveModel: () => desk }, trace: false });
+    assert.equal(result.status, 'completed', `turn ${t}: ${result.stopReason ?? ''}`);
+  }
+  assert.equal(recalledRefs.size, 1, `only the original result was ever a stub to recall: ${[...recalledRefs].join(', ')}`);
+});
+
+test('an agent with an output schema and no tools of its own gets the stubs but no recall tool and no note', async () => {
+  const sessionService = new InProcessSessionService();
+  await maskedSession(new ScriptedModel('scripted/desk', (_r, n) => (n === 1 ? toolCall('big_lookup', { key: 'alpha' }) : answer(`turn ${n}`))), sessionService);
+  const router = new ScriptedModel('scripted/router', () => answer('{"kind":"research"}'));
+  const ROUTER = {
+    syndicate_name: 'Desk',
+    memory_system: 'session-only',
+    orchestrator: { name: 'Router', model: 'scripted/router', instruction: 'Route.', output: { schema: { type: 'object', properties: { kind: { type: 'string' } }, required: ['kind'] } } },
+    subagents: [],
+  } as unknown as SyndicateYamlConfig;
+  const result = await runSyndicateTurn({ config: ROUTER, parts: [{ text: 'what did alpha say?' }], appName: 'desk.a1', userId: 'scope-a', sessionId: 's1', sessionService, compile: { resolveModel: () => router }, trace: false });
+  assert.equal(result.status, 'completed');
+  assert.equal(router.calls, 1);
+  const request = router.requests[0]!;
+  assert.match(JSON.stringify(request.messages), /\\"masked\\":true/, 'the old result reached it as a stub');
+  assert.ok(!request.tools?.some((t) => t.name === RECALL_TOOL), 'no recall tool beside the schema');
+  assert.ok(!request.system?.includes(RECALL_NOTE), 'no note');
+});
