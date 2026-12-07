@@ -675,7 +675,10 @@ export async function buildModelRequest(agent: NativeAgent, ctx: RequestContext)
   };
   const maskedRefs = new Set<string>();
   const contents = projectHistory(ctx.session.events, { ...historyScope, onMasked: (ref) => maskedRefs.add(ref) });
-  if (maskedRefs.size > 0) system = appendInstructions(system, [RECALL_NOTE]);
+  // A schema-only agent (an output schema, no tools of its own) is not given the tool: it answers
+  // in one call from the stubs' heads, never in a recall loop beside its schema.
+  const offerRecall = maskedRefs.size > 0 && !(agent.outputSchema && listed.length === 0);
+  if (offerRecall) system = appendInstructions(system, [RECALL_NOTE]);
   const configNatives: NativeTool[] = [];
   if (agent.codeExecution === 'gemini') {
     if (!isGemini2OrAbove(model)) throw new Error(`Gemini code execution tool is not supported for model ${model}`);
@@ -707,7 +710,7 @@ export async function buildModelRequest(agent: NativeAgent, ctx: RequestContext)
   if (taskMode) all.push(finishTaskTool(agent.outputSchema));
   else if (schemaWithTools) all.push(setModelResponseTool(agent.outputSchema as Record<string, unknown>));
   if (ctx.extraTools) all.push(...ctx.extraTools);
-  if (maskedRefs.size > 0) all.push(recallToolResultTool(ctx.session.events, historyScope));
+  if (offerRecall) all.push(recallToolResultTool(ctx.session.events, historyScope));
 
   // One entry per name, in first-listed order, the later object winning (ADK's toolsDict).
   const dict = new Map<string, { tool: unknown; declaration?: ToolDeclaration; native?: NativeTool }>();

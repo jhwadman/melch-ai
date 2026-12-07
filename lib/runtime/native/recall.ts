@@ -15,6 +15,11 @@
  *   The request builder lists it only on a request whose projection masked
  *   something, with a one-line note in the system prompt: the note is the
  *   same words every time, so the prefix changes once, when masking starts.
+ *   An agent with an output schema and no tools of its own (a router, a
+ *   classifier) is not given it: the stub's head is what it gets, since a
+ *   tool beside its schema turns a one-call answer into a tool loop.
+ *   The tool's own results are never masked (history.ts), so a recall
+ *   cannot mint a new ref to recall.
  */
 import { z } from 'zod';
 
@@ -22,10 +27,10 @@ import type { TurnEvent } from '../events.ts';
 import { capResult, MAX_RESULT_CHARS } from '../../tools/tool.ts';
 import type { Tool } from '../../tools/tool.ts';
 import { defineTool } from '../../tools/toolContract.ts';
-import { storedToolResult } from './history.ts';
+import { RECALL_TOOL_NAME, storedToolResult } from './history.ts';
 import type { HistoryScope } from './history.ts';
 
-export const RECALL_TOOL = 'recall_tool_result';
+export const RECALL_TOOL = RECALL_TOOL_NAME;
 
 /** What the system prompt says when results are masked. The same words every request. */
 export const RECALL_NOTE =
