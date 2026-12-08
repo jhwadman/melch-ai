@@ -7,7 +7,7 @@ tags:
   - web
 generated:
   by: process:wiki-build
-  at: 2026-10-08
+  at: 2026-12-08
 sources:
   - resource: lib/tools/webExtractTool.ts
   - resource: lib/tools/nativeTools.ts
@@ -26,10 +26,10 @@ Because the agent picks the URL, `web_extract` is the framework's main outbound 
 | Tool | Arguments | Does |
 |---|---|---|
 | `web_extract` | `urls`, `offset?` | Read web pages in full. |
-| `x_api_search` | `query?`, `post?`, `days?`, `sort?`, `max_results?`, `read_images?` | Search X (Twitter) posts from the last 7 days through the X API and read the pictures. |
+| `x_api_search` | `query?`, `post?`, `days?`, `sort?`, `max_results?`, `min_likes?`, `read_images?` | Search X (Twitter) posts from the last 7 days through the X API and read the pictures. |
 <!-- /wiki:generated -->
 
-`x_api_search` reads X through the X API v2 recent search: one page of the last seven days per call, each post verbatim with handle, date, metrics and URL. It is a boolean keyword match, not a semantic search. Passing an x.com status link or id as `post` reads that one post. Each attached photo is fetched only from the API's media host and transcribed beneath its post by a Gemini vision pass; `read_images: false` turns that off. It needs `X_BEARER_TOKEN` in the server environment, and `X_API_MAX_RESULTS` can lower the page size. Without the token it returns an UNAVAILABLE line instead of throwing. Each page opens with an `AGE:` line giving the newest, median and oldest post and how many are older than 48 hours. A `relevancy` page whose median is past two days is marked `OLD PAGE`, and a full `recency` page spanning under three hours is marked `SHALLOW PAGE`; each names the search to run next. A `conversation_id:` thread carries the line without a warning.
+`x_api_search` reads X through the X API v2 recent search: one page of the last seven days per call, each post verbatim with handle, date, metrics and URL. It is a boolean keyword match, not a semantic search. Passing an x.com status link or id as `post` reads that one post. Each attached photo is fetched only from the API's media host and transcribed beneath its post by a Gemini vision pass; `read_images: false` turns that off. It needs `X_BEARER_TOKEN` in the server environment, and `X_API_MAX_RESULTS` can lower the page size. Without the token it returns an UNAVAILABLE line instead of throwing. Each page opens with an `AGE:` line giving the newest, median and oldest post and how many are older than 48 hours. A `relevancy` page whose median is past two days is marked `OLD PAGE`, and a full `recency` page spanning under three hours is marked `SHALLOW PAGE`; each names the search to run next. A `conversation_id:` thread carries the line without a warning. X bills every post a page returns, so `min_likes` (or the `min_likes:`, `min_replies:` and `min_reposts:` operators) keeps a page to posts someone read. `X_API_DEFAULT_MIN_LIKES` gives a `relevancy` search a likes floor when the agent sets none; a `recency`, `from:` or `conversation_id:` search never gets it, since the first posts of a breaking claim have no likes yet. When the default leaves fewer than half the slots filled, the page is bought once more without it; a post the first page returned costs nothing the second time, since X charges each resource once per UTC day.
 
 `web_search`, `x_search`, and `collections_search` are not contracts. They are server-side tool markers that enable each provider's native search (see [provider routing](/models/provider-routing.md) and [tool contracts](/tools/tool-contracts.md#server-side-tools-are-markers)). `web_extract` and `x_api_search` execute client-side, so they work on any provider; `web_extract` alone needs no key and runs on local models. A native search still appears in the turn row: the root span records one `ToolCall` per query and a `ToolResponse` naming the sources, so `adk_turns.tool_calls` and `tool_events` count it. The Responses adapters list their calls on the final event; for Gemini the span reads the event's `groundingMetadata` (`serverToolEvents` in `lib/observability/tracer.ts`). An event is read one way or the other, never both.
 

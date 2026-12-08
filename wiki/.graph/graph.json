@@ -2,7 +2,7 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-07"
+    "at": "2026-12-08"
   },
   "stats": {
     "nodes": 1165,
@@ -3024,7 +3024,7 @@
         "type": "tool",
         "status": "stable",
         "trust": "unverified",
-        "words": 521
+        "words": 617
       }
     },
     {
@@ -8504,7 +8504,7 @@
       "label": "lib/tools/xApiSearchTool.ts",
       "source": "lib/tools/xApiSearchTool.ts",
       "attrs": {
-        "lines": 706
+        "lines": 769
       }
     },
     {

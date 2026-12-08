@@ -6,7 +6,7 @@ the starter pack and the templates), not the repo's full history.
 
 ## 1.20.2 — 2026-12-07
 
-A patch for masked tool results. No migration, nothing breaking.
+A patch for masked tool results and the cost of an X page. No migration, nothing breaking.
 
 - **A recall cannot recall itself.** A `recall_tool_result` result is no
   longer masked when it leaves the verbatim tail. Masked, it became a new
@@ -16,6 +16,11 @@ A patch for masked tool results. No migration, nothing breaking.
   with an output schema and no tools of its own (a router, a classifier)
   gets the stubs but no recall tool and no system-prompt line, so it
   answers in one call.
+- **`x_api_search` takes a likes floor.** A `min_likes` argument, and the
+  `min_likes:`, `min_replies:` and `min_reposts:` operators, which the query
+  hygiene used to drop. `X_API_DEFAULT_MIN_LIKES` (default 0, off) sets a
+  floor for `relevancy` searches the agent left unset; a page it leaves under
+  half full is bought once more without it, and the page says which it got.
 
 ## 1.20.1 — 2026-12-05
 
