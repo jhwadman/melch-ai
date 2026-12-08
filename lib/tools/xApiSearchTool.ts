@@ -226,14 +226,24 @@ export function sanitizeQuery(raw: string | null | undefined): string {
 
 // ── Response parsing ─────────────────────────────────────────────────────────
 
-/** The fields every page asks for — they ride the charge already made for
- *  the post (media objects are not posts, and posts are what X bills). */
+/** The fields every page asks for. Post fields and media objects ride the
+ *  charge for the post. The quoted post does not: `referenced_tweets.id`
+ *  puts it in `includes.tweets`, a post X bills like any other (2026-12-08
+ *  probe: a 10-post page of quotes moved the usage count by 20), and its
+ *  author is one more user. X_API_EXPAND_QUOTED=false drops both; the page
+ *  then names a quote without its text. */
 export const FIELDS = {
   'tweet.fields': 'created_at,public_metrics,author_id,entities,lang,note_tweet,referenced_tweets,attachments',
   expansions: 'author_id,attachments.media_keys,referenced_tweets.id,referenced_tweets.id.author_id',
   'user.fields': 'username,name,verified',
   'media.fields': 'type,url,preview_image_url,alt_text,width,height',
 } as const;
+
+/** FIELDS, without the quoted post and its author when X_API_EXPAND_QUOTED is false. */
+export function fieldsFor(env: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  if (!/^(false|0|no|off)$/i.test(env.X_API_EXPAND_QUOTED?.trim() ?? '')) return { ...FIELDS };
+  return { ...FIELDS, expansions: 'author_id,attachments.media_keys' };
+}
 
 /** Posts out of a /2/tweets/search/recent body. Pure; the tests feed it a fixture. */
 export function parseSearchJson(json: any): XPost[] {
@@ -557,7 +567,7 @@ export interface XApiSearchInput {
 async function lookupPost(id: string, token: string, input: XApiSearchInput, deps: XApiDeps): Promise<string> {
   const url = new URL(`${API}/tweets`);
   url.searchParams.set('ids', id);
-  for (const [k, v] of Object.entries(FIELDS)) url.searchParams.set(k, v);
+  for (const [k, v] of Object.entries(fieldsFor(deps.env))) url.searchParams.set(k, v);
   const head = `X API LOOKUP — post ${id}`;
   let res: Response;
   try {
@@ -629,7 +639,7 @@ export async function runXApiSearch(input: XApiSearchInput, deps: XApiDeps = DEF
     url.searchParams.set('end_time', window.end);
     url.searchParams.set('max_results', String(max));
     url.searchParams.set('sort_order', sort);
-    for (const [k, v] of Object.entries(FIELDS)) url.searchParams.set(k, v);
+    for (const [k, v] of Object.entries(fieldsFor(deps.env))) url.searchParams.set(k, v);
     for (let attempt = 0; ; attempt++) {
       let res: Response;
       try {

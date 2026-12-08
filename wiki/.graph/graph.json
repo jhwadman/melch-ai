@@ -5,12 +5,12 @@
     "at": "2026-12-08"
   },
   "stats": {
-    "nodes": 1165,
-    "edges": 4638,
+    "nodes": 1166,
+    "edges": 4639,
     "byKind": {
       "doc": 249,
       "provider": 8,
-      "env": 121,
+      "env": 122,
       "model": 13,
       "tool": 36,
       "file": 281,
@@ -24,7 +24,7 @@
     },
     "byRelation": {
       "links_to": 939,
-      "requires_env": 188,
+      "requires_env": 189,
       "routes_to": 13,
       "defined_in": 84,
       "documents": 61,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4154,
+      "extracted": 4155,
       "inferred": 484
     },
     "isolated": 6
@@ -3024,7 +3024,7 @@
         "type": "tool",
         "status": "stable",
         "trust": "unverified",
-        "words": 617
+        "words": 654
       }
     },
     {
@@ -4814,6 +4814,12 @@
       "kind": "env",
       "label": "WIKI_ROOT",
       "source": "lib/wiki/vault.ts"
+    },
+    {
+      "id": "env:X_API_EXPAND_QUOTED",
+      "kind": "env",
+      "label": "X_API_EXPAND_QUOTED",
+      "source": "lib/tools/xApiSearchTool.ts"
     },
     {
       "id": "env:X_API_VISION_MODEL",
@@ -8504,7 +8510,7 @@
       "label": "lib/tools/xApiSearchTool.ts",
       "source": "lib/tools/xApiSearchTool.ts",
       "attrs": {
-        "lines": 769
+        "lines": 779
       }
     },
     {
@@ -34884,6 +34890,13 @@
       "from": "module:lib/tools/xApiSearchTool.ts",
       "to": "module:lib/tools/toolContract.ts",
       "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/tools/xApiSearchTool.ts"
+    },
+    {
+      "from": "module:lib/tools/xApiSearchTool.ts",
+      "to": "env:X_API_EXPAND_QUOTED",
+      "rel": "requires_env",
       "tier": "extracted",
       "evidence": "lib/tools/xApiSearchTool.ts"
     },

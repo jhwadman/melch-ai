@@ -21,6 +21,9 @@ A patch for masked tool results and the cost of an X page. No migration, nothing
   hygiene used to drop. `X_API_DEFAULT_MIN_LIKES` (default 0, off) sets a
   floor for `relevancy` searches the agent left unset; a page it leaves under
   half full is bought once more without it, and the page says which it got.
+- **`X_API_EXPAND_QUOTED=false`** drops the quoted post and its author from
+  every page's expansions. X bills an expanded quoted post as a post read:
+  a 10-post page of quotes moved the usage count by 20.
 
 ## 1.20.1 — 2026-12-05
 
