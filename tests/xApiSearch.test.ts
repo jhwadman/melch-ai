@@ -14,6 +14,7 @@ import assert from 'node:assert';
 import {
   ageLine,
   defaultMinLikes,
+  fieldsFor,
   withMinLikes,
   EVIDENCE_RULES,
   imageMax,
@@ -490,4 +491,20 @@ test('an explicit floor is kept even when the page comes back thin', async () =>
   const out = await runXApiSearch({ query: 'fed cut', min_likes: 100 }, deps);
   assert.deepEqual(deps.queries, ['fed cut min_likes:100 -is:retweet']);
   assert.match(out, /Only posts with at least 100 likes\./);
+});
+
+test('X_API_EXPAND_QUOTED=false drops the quoted post and its author from the expansions, and nothing else', async () => {
+  assert.match(fieldsFor({}).expansions!, /referenced_tweets\.id/);
+  assert.equal(fieldsFor({ X_API_EXPAND_QUOTED: 'false' }).expansions, 'author_id,attachments.media_keys');
+  assert.equal(fieldsFor({ X_API_EXPAND_QUOTED: 'false' })['tweet.fields'], fieldsFor({})['tweet.fields']);
+  const seen: string[] = [];
+  const deps = fakeDeps({ env: { X_API_EXPAND_QUOTED: 'off' } });
+  const inner = deps.fetch;
+  deps.fetch = async (input, init) => {
+    const url = new URL(String(input instanceof Request ? input.url : input));
+    if (url.pathname.endsWith('/search/recent')) seen.push(url.searchParams.get('expansions') ?? '');
+    return inner(input, init);
+  };
+  await runXApiSearch({ query: 'airport' }, deps);
+  assert.deepEqual(seen, ['author_id,attachments.media_keys']);
 });
