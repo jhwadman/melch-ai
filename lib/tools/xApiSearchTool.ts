@@ -117,6 +117,25 @@ export function resultsCap(env: NodeJS.ProcessEnv = process.env): number {
   return intFromEnv(env, 'X_API_MAX_RESULTS', DEFAULT_RESULTS_CAP, MIN_RESULTS, 100);
 }
 
+/**
+ * The likes floor a relevance search gets when the agent sets none
+ * (X_API_DEFAULT_MIN_LIKES; default 0, none). X bills each post a page
+ * returns, and a relevance page on a busy topic is mostly posts nobody read
+ * (2026-12-07: 0 likes and under 100 views was common on a Fed page). A
+ * recency search, a from: or conversation_id: search and a post lookup never
+ * get it: the earliest post of a breaking claim has no likes yet.
+ */
+export function defaultMinLikes(env: NodeJS.ProcessEnv = process.env): number {
+  return intFromEnv(env, 'X_API_DEFAULT_MIN_LIKES', 0, 0, 100_000);
+}
+
+/** The query with a likes floor before its retweet exclusion; undefined when it would pass X's limit. Pure. */
+export function withMinLikes(query: string, minLikes: number): string | undefined {
+  const suffix = / -is:retweet$/.test(query) ? ' -is:retweet' : '';
+  const out = `${query.slice(0, query.length - suffix.length)} min_likes:${minLikes}${suffix}`;
+  return out.length <= QUERY_LIMIT ? out : undefined;
+}
+
 export function visionModel(env: NodeJS.ProcessEnv = process.env): string {
   return env.X_API_VISION_MODEL?.trim() || DEFAULT_VISION_MODEL;
 }
@@ -170,7 +189,7 @@ export interface XApiDeps {
 /** Operators the agent may use. Anything else with a colon is dropped: the
  *  window is set by parameters (since:/until: would 400 the call), and the
  *  paid-tier operators would 400 on this token. */
-const ALLOWED_OPERATORS = new Set(['from', 'to', 'lang', 'has', 'is', 'url', 'conversation_id', 'retweets_of']);
+const ALLOWED_OPERATORS = new Set(['from', 'to', 'lang', 'has', 'is', 'url', 'conversation_id', 'retweets_of', 'min_likes', 'min_replies', 'min_reposts']);
 
 /** A model writes a query the way a person would; the API grammar is
  *  stricter than a model is careful. Keep words, quoted phrases, parentheses,
@@ -433,6 +452,10 @@ export interface SearchOutcome {
   ok: boolean;
   reason?: string;
   posts: XPost[];
+  /** The likes floor the page was bought with, when it had one. */
+  minLikes?: number;
+  /** The default floor left fewer than half the slots filled, so the page was bought again without it. */
+  floorDropped?: number;
 }
 
 /** Hours past which a relevance page is called old, and under which a full recency page is called shallow. */
@@ -487,7 +510,9 @@ export function renderBlock(out: SearchOutcome, readings: Map<string, ImageReadi
     : '';
   return [
     head,
-    `${out.posts.length} post${out.posts.length === 1 ? '' : 's'} on one page (${out.max} slots; more may exist) — a SAMPLE of the platform, never a census.${imagesLine}`,
+    `${out.posts.length} post${out.posts.length === 1 ? '' : 's'} on one page (${out.max} slots; more may exist) — a SAMPLE of the platform, never a census.${imagesLine}` +
+      (out.minLikes ? ` Only posts with at least ${out.minLikes} likes.` : '') +
+      (out.floorDropped ? ` Too few posts had ${out.floorDropped} likes, so this page has no likes floor.` : ''),
     ...(ageLine(out) ? [ageLine(out)] : []),
     EVIDENCE_RULES,
     ...out.posts.map((p) => postLines(p, readings, picked)),
@@ -520,6 +545,8 @@ export interface XApiSearchInput {
   sort?: 'relevancy' | 'recency';
   max_results?: number;
   read_images?: boolean;
+  /** Only posts with at least this many likes. 0 turns the server default off. */
+  min_likes?: number;
 }
 
 /** THE PASTED LINK (2026-09-20). A keyword search cannot fetch a specific
@@ -589,46 +616,74 @@ export async function runXApiSearch(input: XApiSearchInput, deps: XApiDeps = DEF
     return renderBlock({ ...outcome, reason: 'the query was empty after operator hygiene — send plain words, quoted phrases, OR groups, from:, lang:, -is:reply' }, new Map(), new Set(), 0);
   }
 
-  const url = new URL(`${API}/tweets/search/recent`);
-  url.searchParams.set('query', query);
-  url.searchParams.set('start_time', window.start);
-  url.searchParams.set('end_time', window.end);
-  url.searchParams.set('max_results', String(max));
-  url.searchParams.set('sort_order', sort);
-  for (const [k, v] of Object.entries(FIELDS)) url.searchParams.set(k, v);
+  const explicit = typeof input.min_likes === 'number' && Number.isFinite(input.min_likes) ? Math.max(0, Math.floor(input.min_likes)) : undefined;
+  const ownFloor = /(^|\s)min_likes:/i.test(query);
+  const floorFree = sort === 'recency' || /(^|\s)-?(from|conversation_id):/i.test(query);
+  const floor = ownFloor ? 0 : explicit ?? (floorFree ? 0 : defaultMinLikes(deps.env));
+  const floored = floor > 0 ? withMinLikes(query, floor) : undefined;
 
-  let json: any;
-  for (let attempt = 0; ; attempt++) {
-    let res: Response;
-    try {
-      res = await deps.fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-    } catch (err) {
-      return renderBlock({ ...outcome, reason: `network: ${(err as Error).message ?? err}` }, new Map(), new Set(), 0);
-    }
-    if (res.status === 429 && attempt === 0) {
-      const reset = Number(res.headers.get('x-rate-limit-reset')) * 1000;
-      const waitMs = Number.isFinite(reset) ? reset - deps.now() + 500 : NaN;
-      if (Number.isFinite(waitMs) && waitMs > 0 && waitMs <= MAX_RATE_WAIT_MS) {
-        console.log(`[x_api_search] rate limited — holding ${Math.ceil(waitMs / 1000)}s for the window to roll`);
-        await new Promise((r) => setTimeout(r, waitMs));
-        continue;
-      }
-      const at = Number.isFinite(reset) ? ` until ${iso(reset)}` : '';
-      return renderBlock({ ...outcome, reason: `HTTP 429 — rate limited${at}` }, new Map(), new Set(), 0);
-    }
-    if (!res.ok) {
-      let detail = '';
+  const page = async (q: string): Promise<{ json: any } | { reason: string }> => {
+    const url = new URL(`${API}/tweets/search/recent`);
+    url.searchParams.set('query', q);
+    url.searchParams.set('start_time', window.start);
+    url.searchParams.set('end_time', window.end);
+    url.searchParams.set('max_results', String(max));
+    url.searchParams.set('sort_order', sort);
+    for (const [k, v] of Object.entries(FIELDS)) url.searchParams.set(k, v);
+    for (let attempt = 0; ; attempt++) {
+      let res: Response;
       try {
-        detail = JSON.stringify(await res.json()).slice(0, 300);
-      } catch { /* not JSON */ }
-      return renderBlock({ ...outcome, reason: `HTTP ${res.status}${detail ? ` — ${detail}` : ''}` }, new Map(), new Set(), 0);
+        res = await deps.fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      } catch (err) {
+        return { reason: `network: ${(err as Error).message ?? err}` };
+      }
+      if (res.status === 429 && attempt === 0) {
+        const reset = Number(res.headers.get('x-rate-limit-reset')) * 1000;
+        const waitMs = Number.isFinite(reset) ? reset - deps.now() + 500 : NaN;
+        if (Number.isFinite(waitMs) && waitMs > 0 && waitMs <= MAX_RATE_WAIT_MS) {
+          console.log(`[x_api_search] rate limited — holding ${Math.ceil(waitMs / 1000)}s for the window to roll`);
+          await new Promise((r) => setTimeout(r, waitMs));
+          continue;
+        }
+        const at = Number.isFinite(reset) ? ` until ${iso(reset)}` : '';
+        return { reason: `HTTP 429 — rate limited${at}` };
+      }
+      if (!res.ok) {
+        let detail = '';
+        try {
+          detail = JSON.stringify(await res.json()).slice(0, 300);
+        } catch { /* not JSON */ }
+        return { reason: `HTTP ${res.status}${detail ? ` — ${detail}` : ''}` };
+      }
+      try {
+        return { json: await res.json() };
+      } catch (err) {
+        return { reason: `unparseable body: ${(err as Error).message ?? err}` };
+      }
     }
-    try {
-      json = await res.json();
-    } catch (err) {
-      return renderBlock({ ...outcome, reason: `unparseable body: ${(err as Error).message ?? err}` }, new Map(), new Set(), 0);
+  };
+
+  // A floor the agent did not ask for is a default: when it leaves fewer than half the slots filled,
+  // the page is bought again without it. A post the first page returned comes back on the second
+  // free (X charges a resource once per UTC day), so the retry costs only the posts it adds.
+  let json: any;
+  let shown: SearchOutcome = outcome;
+  if (floored) {
+    const first = await page(floored);
+    if ('reason' in first) return renderBlock({ ...outcome, query: floored, reason: first.reason }, new Map(), new Set(), 0);
+    shown = { ...outcome, query: floored, minLikes: floor };
+    json = first.json;
+    if (explicit === undefined && parseSearchJson(json).length < Math.ceil(max / 2)) {
+      const second = await page(query);
+      if (!('reason' in second)) {
+        json = second.json;
+        shown = { ...outcome, floorDropped: floor };
+      }
     }
-    break;
+  } else {
+    const only = await page(query);
+    if ('reason' in only) return renderBlock({ ...outcome, reason: only.reason }, new Map(), new Set(), 0);
+    json = only.json;
   }
 
   const posts = parseSearchJson(json);
@@ -640,7 +695,7 @@ export async function runXApiSearch(input: XApiSearchInput, deps: XApiDeps = DEF
     `[x_api_search] search (${query.length} chars) → ${posts.length} post(s) (≈$${(max * PRICE.postRead).toFixed(3)} at the ${max}-slot ceiling), ` +
       `${imagesRead}/${picked.length} image(s) transcribed on ${visionModel(deps.env)}${imageFailures(readings)}`,
   );
-  return renderBlock({ ...outcome, ok: true, posts }, readings, new Set(picked.map((p) => p.media.key)), imagesRead);
+  return renderBlock({ ...shown, ok: true, posts }, readings, new Set(picked.map((p) => p.media.key)), imagesRead);
 }
 
 // ── The contract ─────────────────────────────────────────────────────────────
@@ -652,7 +707,8 @@ export const xApiSearchContract = defineTool({
     'matching posts, most relevant first, each verbatim with handle, date, metrics and URL, and each attached PHOTO ' +
     'transcribed beneath its post (what it says, what it shows, any source visible in it). It is a boolean keyword ' +
     'match, not a semantic search: plain words are ANDed, "quoted phrases" match exactly, (a OR b) groups alternatives, ' +
-    'from:handle names an account, -is:reply drops replies, lang:en filters language. Retweets are always excluded. ' +
+    'from:handle names an account, -is:reply drops replies, lang:en filters language, min_likes:N keeps posts with N likes or more. ' +
+    'Retweets are always excluded. Every post on the page is billed, so set min_likes on a relevancy search of a busy topic. ' +
     'The page opens with an AGE line: read it. sort "relevancy" over 7 days returns the week’s biggest posts, which ' +
     'are often days old; sort "recency" on a loud topic can cover only the last hour. For the latest on a moving ' +
     'story run both: one recency page, and one relevancy page with days 1 or 2. ' +
@@ -689,7 +745,14 @@ export const xApiSearchContract = defineTool({
       .min(MIN_RESULTS)
       .max(DEFAULT_RESULTS_CAP)
       .optional()
-      .describe('Posts on the page, 10–50 (default 20). Each post read costs money; ask for more only on a loud topic.'),
+      .describe('Posts on the page, 10–50 (default 20; the server may cap it lower). Each post read costs money; ask for more only on a loud topic.'),
+      min_likes: z
+        .number()
+        .int()
+        .min(0)
+        .max(100_000)
+        .optional()
+        .describe('Only posts with at least this many likes: X bills every post on the page, and most low-like posts are noise. Leave it off a search for the first posts of a breaking claim, which have no likes yet; 0 turns off the server default.'),
       read_images: z
         .boolean()
         .optional()
