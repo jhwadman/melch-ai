@@ -2,15 +2,15 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-05"
+    "at": "2026-12-08"
   },
   "stats": {
-    "nodes": 1167,
-    "edges": 4660,
+    "nodes": 1168,
+    "edges": 4661,
     "byKind": {
       "doc": 250,
       "provider": 8,
-      "env": 121,
+      "env": 122,
       "model": 13,
       "tool": 36,
       "file": 282,
@@ -24,7 +24,7 @@
     },
     "byRelation": {
       "links_to": 951,
-      "requires_env": 188,
+      "requires_env": 189,
       "routes_to": 13,
       "defined_in": 84,
       "documents": 61,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4176,
+      "extracted": 4177,
       "inferred": 484
     },
     "isolated": 6
@@ -2268,7 +2268,7 @@
         "type": "decision",
         "status": "stable",
         "trust": "unverified",
-        "words": 376
+        "words": 499
       }
     },
     {
@@ -2832,7 +2832,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 9954
+        "words": 9998
       }
     },
     {
@@ -3036,7 +3036,7 @@
         "type": "tool",
         "status": "stable",
         "trust": "unverified",
-        "words": 521
+        "words": 654
       }
     },
     {
@@ -4826,6 +4826,12 @@
       "kind": "env",
       "label": "WIKI_ROOT",
       "source": "lib/wiki/vault.ts"
+    },
+    {
+      "id": "env:X_API_EXPAND_QUOTED",
+      "kind": "env",
+      "label": "X_API_EXPAND_QUOTED",
+      "source": "lib/tools/xApiSearchTool.ts"
     },
     {
       "id": "env:X_API_VISION_MODEL",
@@ -7820,7 +7826,7 @@
       "label": "lib/runtime/native/history.ts",
       "source": "lib/runtime/native/history.ts",
       "attrs": {
-        "lines": 427
+        "lines": 434
       }
     },
     {
@@ -7838,7 +7844,7 @@
       "label": "lib/runtime/native/recall.ts",
       "source": "lib/runtime/native/recall.ts",
       "attrs": {
-        "lines": 51
+        "lines": 56
       }
     },
     {
@@ -7847,7 +7853,7 @@
       "label": "lib/runtime/native/request.ts",
       "source": "lib/runtime/native/request.ts",
       "attrs": {
-        "lines": 807
+        "lines": 810
       }
     },
     {
@@ -8522,7 +8528,7 @@
       "label": "lib/tools/xApiSearchTool.ts",
       "source": "lib/tools/xApiSearchTool.ts",
       "attrs": {
-        "lines": 706
+        "lines": 779
       }
     },
     {
@@ -19594,14 +19600,14 @@
       "to": "/overview/native-loop.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:29"
+      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:31"
     },
     {
       "from": "/decisions/0152-old-tool-results-are-masked-and-recallable.md",
       "to": "/tools/tool-contracts.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:29"
+      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:31"
     },
     {
       "from": "/decisions/0153-compaction-writes-a-sectioned-anchored-summary.md",
@@ -35056,6 +35062,13 @@
       "from": "module:lib/tools/xApiSearchTool.ts",
       "to": "module:lib/tools/toolContract.ts",
       "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/tools/xApiSearchTool.ts"
+    },
+    {
+      "from": "module:lib/tools/xApiSearchTool.ts",
+      "to": "env:X_API_EXPAND_QUOTED",
+      "rel": "requires_env",
       "tier": "extracted",
       "evidence": "lib/tools/xApiSearchTool.ts"
     },

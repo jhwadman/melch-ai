@@ -64,6 +64,27 @@ behaviour changes for a config **built in code**:
   `reasoning:`. `melchizedek-codemod` is unchanged: it still rewrites a v1
   thinking config to `reasoning`.
 
+## 1.20.2 — 2026-12-07
+
+A patch for masked tool results and the cost of an X page. No migration, nothing breaking.
+
+- **A recall cannot recall itself.** A `recall_tool_result` result is no
+  longer masked when it leaves the verbatim tail. Masked, it became a new
+  stub with a new ref, and a model that recalled it chained recalls until
+  `max_steps` stopped the turn with no answer.
+- **A schema-only agent is not offered `recall_tool_result`.** An agent
+  with an output schema and no tools of its own (a router, a classifier)
+  gets the stubs but no recall tool and no system-prompt line, so it
+  answers in one call.
+- **`x_api_search` takes a likes floor.** A `min_likes` argument, and the
+  `min_likes:`, `min_replies:` and `min_reposts:` operators, which the query
+  hygiene used to drop. `X_API_DEFAULT_MIN_LIKES` (default 0, off) sets a
+  floor for `relevancy` searches the agent left unset; a page it leaves under
+  half full is bought once more without it, and the page says which it got.
+- **`X_API_EXPAND_QUOTED=false`** drops the quoted post and its author from
+  every page's expansions. X bills an expanded quoted post as a post read:
+  a 10-post page of quotes moved the usage count by 20.
+
 ## 1.20.1 — 2026-12-05
 
 A patch for `emit_visual` on Gemini. No migration, nothing breaking.
