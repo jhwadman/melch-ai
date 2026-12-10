@@ -29,7 +29,7 @@ services:
   ollama:
     profiles: [local-models]
     # Pinned by digest (latest on 2026-10-06); Dependabot proposes updates.
-    image: ollama/ollama@sha256:1bef639749741b375e9a1eb2c1346fb57ce52f5432de1f74846e44ccc18e1687
+    image: ollama/ollama@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
     ports: ["11434:11434"]
     volumes: [ollama:/root/.ollama]
 
