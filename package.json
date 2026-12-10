@@ -3,6 +3,19 @@
   "version": "1.20.2",
   "description": "A multi-model, multi-agent orchestration framework — YAML-defined syndicates on the engine's own agent loop, Supabase or Postgres session persistence, pgvector long-term memory. Companion repo to the lyceumagents.com curriculum.",
   "type": "module",
+  "keywords": [
+    "ai-agents",
+    "multi-agent",
+    "agent-framework",
+    "agent-orchestration",
+    "llm",
+    "yaml",
+    "a2a",
+    "mcp",
+    "model-context-protocol",
+    "pgvector",
+    "typescript"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
