@@ -36,7 +36,7 @@ services:
   phoenix:
     profiles: [traces]
     # Pinned by digest (latest on 2026-10-06); Dependabot proposes updates.
-    image: arizephoenix/phoenix@sha256:1f9a144a5357b4973e93a15718f050247cb7a4ee7b7c6c06ecb91b5eed3fbaad
+    image: arizephoenix/phoenix@sha256:431274c2e151c0341a3bb44e2c7381a9c2115f744bd57fd9b2ecee0c58299eab
     ports: ["6006:6006"]
 
 volumes:
