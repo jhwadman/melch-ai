@@ -31,6 +31,7 @@ import { OAUTH_SCOPE, PROVIDER_NAME } from './tools/auth.ts';
 import type { EdgeElement, WorkflowNodeYaml } from './workflowConfig.ts';
 import { V2_AGENT_KEYS, conflictMessage, conflictsOf, toEngineAgent } from './agentDialect.ts';
 import { MCP_TRANSPORTS } from './tools/mcpTransports.ts';
+import { providerForModel } from './models/providerMap.ts';
 import { credentialHeaderProblem } from './tools/credentialHeader.ts';
 import { MAX_META_KEYS, MAX_META_VALUE_CHARS, META_KEY } from './observability/metadata.ts';
 
@@ -57,6 +58,25 @@ const thinkingConfig = z
     includeThoughts: z.boolean().optional().describe('Stream the thinking trace in the response.'),
   })
   .describe('Older spelling of `reasoning` for Gemini and Claude (thinkingLevel or thinkingBudget). Cannot be combined with `reasoning`.');
+
+/** The thinkingLevel values Gemini's API takes, as it spells them. */
+export const THINKING_LEVELS = ['MINIMAL', 'LOW', 'MEDIUM', 'HIGH', 'XHIGH'] as const;
+
+/**
+ * An agent's own `thinkingConfig` (ADR 0173): Gemini's thinking payload,
+ * sent as written. Strict, so a misspelt field or level fails at load
+ * instead of reaching the API or being dropped by the SDK.
+ */
+const agentThinkingShape = z.strictObject({
+  thinkingLevel: z.enum(THINKING_LEVELS).optional().describe('How much the model thinks, in Gemini\'s spelling. Each model takes its own subset; the API refuses the rest.'),
+  thinkingBudget: z.number().int().min(-1).optional().describe('Thinking tokens. 0 = off where the model allows it, -1 = dynamic.'),
+  includeThoughts: z.boolean().optional().describe('Return the thought summaries. Unset, Gemini returns none, so the turn shows no thinking.'),
+});
+
+const agentThinkingConfig = agentThinkingShape
+  .describe(
+    'Gemini\'s thinking payload for this agent, sent as written: nothing is mapped, added or held at a model\'s ceiling (ADR 0173). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key.',
+  );
 
 export const REASONING_LEVELS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
 
@@ -189,6 +209,7 @@ function v2KnownKeysAt(key: string): readonly string[] {
   const agentKey = key.replace(/^(orchestrator|subagents\/#)\//, '');
   if (agentKey === key) return [];
   if (agentKey === 'sampling') return Object.keys(samplingSchema.shape);
+  if (agentKey === 'thinkingConfig') return Object.keys(agentThinkingShape.shape);
   if (agentKey === 'output') return Object.keys(outputSchemaV2.shape);
   if (agentKey === 'model_overrides') return Object.keys(modelOverridesSchema.shape);
   if (agentKey.startsWith('model_overrides/') && !agentKey.slice('model_overrides/'.length).includes('/')) return Object.keys(modelOverrideEntry.shape);
@@ -461,6 +482,7 @@ const agentFields = {
   outputKey: z.string().optional().describe('Session-state key the final reply is saved under.'),
   generateContentConfig: generateContentConfig.optional(),
   reasoning: reasoningSchema.optional(),
+  thinkingConfig: agentThinkingConfig.optional(),
   sampling: samplingSchema.optional(),
   output: outputSchemaV2.optional(),
   tool_choice: toolChoiceSchema.optional(),
@@ -1122,6 +1144,35 @@ function crossFieldProblems(raw: unknown): Problem[] {
   };
   if (isObj(raw.orchestrator)) reasoningProblems(raw.orchestrator, ['orchestrator']);
   for (const [i, sub] of subs.entries()) if (isObj(sub)) reasoningProblems(sub, ['subagents', i]);
+
+  // The agent's own thinkingConfig (ADR 0173): Gemini's payload, sent as
+  // written. One reasoning key per agent, on an inline agent, on a model
+  // whose API takes it.
+  const thinkingProblems = (agent: Record<string, unknown>, path: (string | number)[]) => {
+    if (agent.thinkingConfig === undefined) return;
+    const at = [...path, 'thinkingConfig'];
+    if (isObj(agent.thinkingConfig) && Object.keys(agent.thinkingConfig).length === 0) {
+      out.push({ path: at, message: 'needs thinkingLevel, thinkingBudget or includeThoughts' });
+    }
+    if (typeof agent.yaml_reference === 'string' || typeof agent.a2a_agent_url === 'string') {
+      out.push({ path: at, message: 'applies to an inline agent; a nested syndicate (yaml_reference) or a remote agent (a2a_agent_url) sets its own' });
+    }
+    if (agent.reasoning !== undefined) {
+      out.push({ path: at, message: 'cannot be combined with reasoning: thinkingConfig is Gemini\'s payload sent as written, reasoning is the level the engine maps for any provider, so keep one (ADR 0173)' });
+    }
+    if (isObj(agent.generateContentConfig)) {
+      for (const key of REASONING_OLDER_SPELLING) {
+        if (agent.generateContentConfig[key] === undefined) continue;
+        out.push({ path: at, message: `cannot be combined with generateContentConfig.${key}, its deprecated spelling, so keep this one (ADR 0173)` });
+      }
+    }
+    const model = typeof agent.model === 'string' ? agent.model : isObj(raw.orchestrator) && typeof raw.orchestrator.model === 'string' ? raw.orchestrator.model : '';
+    if (model && !model.includes('{{') && providerForModel(model) !== 'gemini') {
+      out.push({ path: at, message: `thinkingConfig is Gemini's payload, and this agent's model (${model}) is not a Gemini model: write reasoning, which the engine maps for any provider (ADR 0173)` });
+    }
+  };
+  if (isObj(raw.orchestrator)) thinkingProblems(raw.orchestrator, ['orchestrator']);
+  for (const [i, sub] of subs.entries()) if (isObj(sub)) thinkingProblems(sub, ['subagents', i]);
 
   // YAML v2 (ADR 0115): one spelling per setting, as for `reasoning` above;
   // and the v2 keys belong to an inline agent, never to a nested or remote one.

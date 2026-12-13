@@ -144,6 +144,7 @@ export function compileNative(spec: AgentSpec): NativeAgent {
   if (spec.disallowTransferToParent !== undefined) agent.disallowTransferToParent = spec.disallowTransferToParent;
   if (spec.disallowTransferToPeers !== undefined) agent.disallowTransferToPeers = spec.disallowTransferToPeers;
   if (spec.codeExecution) agent.codeExecution = spec.codeExecution;
+  if (spec.thinkingConfig !== undefined) agent.thinkingConfig = spec.thinkingConfig;
   if (spec.mode) agent.mode = spec.mode;
   if (spec.outputKey !== undefined) agent.outputKey = spec.outputKey;
   if (spec.fallbackModel) agent.fallbackModel = spec.fallbackModel;
