@@ -4,6 +4,16 @@ A multi-model, multi-agent orchestration framework with its own agent loop, mode
 
 Gemini, Claude, GPT, Grok, Kimi, and DeepSeek each run on the engine's own adapter for their provider's API, TypeSafe's Jev answers a classifier's schema as calibrated decisions, and open-weight models run locally through Ollama with no API key. One Vercel AI Gateway or OpenRouter key serves every cloud model you have no direct key for. A subagent can also pick up tools at runtime from a Model Context Protocol (MCP) server.
 
+## Ask your coding agent
+
+Not sure what to build? Paste this into Codex, Claude Code, or any coding agent that has your project open:
+
+```text
+Read https://melch.ai/ask.md and, based on my current project, suggest three useful agent workflows I could build with Melch AI. Explain how they would work and which one would be simplest to build first.
+```
+
+The agent reads a short page about what Melch is for, looks at your project, and answers with workflows that fit it. It works with nothing installed. [melch.ai](https://melch.ai/#ask) has Ask Codex and Ask Claude buttons that open the desktop app with this prompt filled in.
+
 ## Install in your coding agent
 
 One command per agent installs the agent skills and the `melchizedek` MCP server. They need melchizedek-agents 1.19.0 or newer.
