@@ -33,6 +33,7 @@
 - [The Scriptorium](/agents/scriptorium.md) — Keeper of the knowledge bundle: answers what the house knows via the Seeker, records what it learns via the Illuminator.
 - [Structured Critic](/agents/structured_critic.md) — Asks a Drafter for a draft, then grades it in its own JSON schema: a polished message, a confidence score and the issues.
 - [Style Council](/agents/style_council.md) — The Style Council syndicate.
+- [Support Desk](/agents/support_desk.md) — The Support Desk syndicate.
 - [Support Triage](/agents/support_triage.md) — The Support Triage syndicate.
 - [Global Synthesis Council](/agents/syndicate.md) — The Global Synthesis Council syndicate.
 - [Systems Operator](/agents/systems_operator.md) — The Systems Operator syndicate.

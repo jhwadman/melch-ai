@@ -25,7 +25,7 @@
 import { z } from 'zod';
 
 import type { SyndicateYamlConfig } from './loadSyndicate.ts';
-import { DEFAULT_ROUTE_KEY, NODE_KINDS, ROUTE_STEP_SUFFIX, START_NAME, elementNames, nodeKind } from './workflowConfig.ts';
+import { DEFAULT_ROUTE_KEY, NODE_KINDS, ROUTE_STEP_SUFFIX, START_NAME, elementNames, nodeKind, routingMapProblem } from './workflowConfig.ts';
 import { isSecretShapedEnvName } from './tools/skills/env.ts';
 import { OAUTH_SCOPE, PROVIDER_NAME } from './tools/auth.ts';
 import type { EdgeElement, WorkflowNodeYaml } from './workflowConfig.ts';
@@ -650,11 +650,12 @@ const workflowNodeSchema = z
     map: z.string().min(1).optional().describe('Run this agent once per item of a list input, concurrently; output the list of results.'),
     max_parallel: z.number().int().positive().optional().describe('Concurrency of map. Default 8.'),
     tool: z.string().min(1).optional().describe('Run this registry tool with the node input as its arguments.'),
-    route_key: z.string().min(1).optional().describe('Property of a JSON output holding the route. Default "route".'),
+    decision: z.string().min(1).optional().describe('Run this decision file (decisions/<name>.yaml under the agents folder) on the node input; output each question\'s value, and the full result under `decision`.'),
+    route_key: z.string().min(1).optional().describe('Property of a JSON output holding the route, default "route"; on a decision node, the question a routing map reads. An unsure answer takes the map\'s `unsure` route, else `default`.'),
     retry: retrySchema.optional().describe('Retry this node on failure. Not on a map node: each item runs under its agent\'s own retry.'),
     timeout: z.number().positive().optional().describe('Seconds this node may run before it fails. Not on a map node: each item runs under its agent\'s own timeout.'),
   })
-  .describe('A declared node (exactly one of ask_user, join, map, tool) or modifiers for an agent node (retry, timeout, route_key).');
+  .describe('A declared node (exactly one of ask_user, join, map, tool, decision) or modifiers for an agent node (retry, timeout, route_key).');
 
 const workflowSchema = z
   .strictObject({
@@ -678,7 +679,7 @@ const scriptSchema = z
       .string()
       .min(1)
       .max(MAX_SCRIPT_SOURCE_CHARS)
-      .describe('One JavaScript module whose default export is an async function of { message, variables, agent, tool, askUser, parallel, now, random, log }: the orchestration. Its return value is the answer. {{token}} interpolation does not touch it; it reads `variables`.'),
+      .describe('One JavaScript module whose default export is an async function of { message, variables, agent, tool, decide, askUser, parallel, now, random, log }: the orchestration. Its return value is the answer. {{token}} interpolation does not touch it; it reads `variables`.'),
     models: z
       .array(z.string().min(1))
       .max(16)
@@ -688,6 +689,10 @@ const scriptSchema = z
       .array(z.string().min(1))
       .optional()
       .describe('The registry tools tool(name, args) may run; the only path from the script to the network or the host.'),
+    decisions: z
+      .array(z.string().min(1))
+      .optional()
+      .describe('The decision files decide(file, input) may run (decisions/<name>.yaml under the agents folder).'),
     require_approval: z
       .array(z.string().min(1))
       .optional()
@@ -772,6 +777,10 @@ export const syndicateSchema = z
       .describe(
         'Written by the registry publisher, not by hand: every nested yaml_reference this syndicate reaches, as it was when published, so a registry version is one unit (ADR 0018). Nested references load from here instead of from files.',
       ),
+    bundled_decisions: z
+      .record(z.string(), z.record(z.string(), z.unknown()))
+      .optional()
+      .describe('Written by the registry publisher, not by hand: every decision file this syndicate and its nested ones name, as it was when published. Decisions load from here instead of from files.'),
   })
   .describe('A Melchizedek syndicate definition (lib/loadSyndicate.ts).');
 
@@ -1031,6 +1040,17 @@ function crossFieldProblems(raw: unknown): Problem[] {
     });
   }
   const subs = Array.isArray(raw.subagents) ? raw.subagents : [];
+
+  // A Gemini Decision model answers typed questions on an API of its own; as an agent it would be sent to the chat one.
+  const notAnAgentModel = (model: unknown, path: Path) => {
+    if (typeof model === 'string' && /^gemini-decision-/.test(model)) out.push({ path, message: `${model} is a decision model, not an agent's: put its questions in a decision file (lib/decisions/config.ts)` });
+  };
+  for (const [path, agent] of [[['orchestrator'], raw.orchestrator], ...subs.map((sub, i) => [['subagents', i], sub])] as Array<[Path, unknown]>) {
+    if (!isObj(agent)) continue;
+    notAnAgentModel(agent.model, [...path, 'model']);
+    notAnAgentModel(agent.fallback_model, [...path, 'fallback_model']);
+  }
+  if (isObj(raw.script) && Array.isArray(raw.script.models)) raw.script.models.forEach((m, i) => notAnAgentModel(m, ['script', 'models', i]));
 
   // Approval gates (ADR 0028): only tools the agent has. A delegated
   // subagent's pause reaches the caller through the open call (ADR 0110),
@@ -1354,8 +1374,9 @@ function workflowProblems(raw: Record<string, unknown>, subs: unknown[]): Proble
         const previous = chain[j - 1];
         if (typeof previous !== 'string' || previous === START_NAME) {
           out.push({ path, message: 'a routing map follows the name of the node whose output it routes' });
-        } else if (!agentNames.includes(previous) && nodeKind(nodes[previous]) !== 'tool') {
-          out.push({ path, message: `'${previous}' is a ${nodeKind(nodes[previous]) ?? 'node'}; only an agent or a tool node emits a route` });
+        } else {
+          const problem = routingMapProblem(previous, agentNames.includes(previous), nodes[previous], element);
+          if (problem) out.push({ path, message: problem });
         }
         if (j !== chain.length - 1) out.push({ path, message: 'a routing map ends its chain; start another chain from each target' });
         for (const [key, target] of Object.entries(element)) {

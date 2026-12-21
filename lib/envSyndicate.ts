@@ -13,14 +13,16 @@
  * stops the boot instead of failing the first request. Nested
  * `yaml_reference`s have no files to load from here: each must be carried in
  * the definition's own `bundled_references`, as a registry
- * version carries them, or the boot names the missing ones.
+ * version carries them, or the boot names the missing ones. Decision files
+ * are carried the same way, in `bundled_decisions`.
  *
- * Imports only node built-ins and lib/loadSyndicate.ts.
+ * Imports only node built-ins, lib/loadSyndicate.ts and lib/decisions/.
  */
 
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { decisionRefs, nestedWithDecisions } from './decisions/references.ts';
 import { loadSyndicate } from './loadSyndicate.ts';
 
 /** The id a syndicate from the environment is served under unless MELCHIZEDEK_AGENT_ID says otherwise. */
@@ -80,6 +82,10 @@ export function envSyndicate(env: NodeJS.ProcessEnv = process.env, parent: strin
       `MELCHIZEDEK_AGENT_YAML references nested syndicates it does not carry: ${missing.join(', ')}. `
         + 'Put each in the definition\'s bundled_references, or serve from the registry (A2A_REGISTRY_AGENTS).',
     );
+  }
+  const decisions = [config, ...nestedWithDecisions(bundled).map((n) => n.config)].flatMap((c) => decisionRefs(c)).filter((ref) => !Object.hasOwn(config.bundled_decisions ?? {}, ref));
+  if (decisions.length) {
+    throw new Error(`MELCHIZEDEK_AGENT_YAML names decision files it does not carry: ${[...new Set(decisions)].join(', ')}. Put each in the definition's bundled_decisions, or serve from the registry (A2A_REGISTRY_AGENTS).`);
   }
   return { agentsDir, id, file };
 }

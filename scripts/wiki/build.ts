@@ -134,7 +134,7 @@ function workflowLines(wf: NonNullable<RawSyndicate['workflow']>): string[] {
     typeof e === 'string' ? e : Array.isArray(e) ? `[${e.map(element).join(', ')}]` : `{ ${Object.entries(e as Record<string, unknown>).map(([k, v]) => `${k}: ${element(v)}`).join(', ')} }`;
   const chains = (wf.edges ?? []).map((chain) => `  - \`${chain.map(element).join(' → ')}\``);
   const nodes = Object.entries(wf.nodes ?? {}).map(([name, entry]) => {
-    const kind = ['ask_user', 'join', 'map', 'tool'].find((k) => entry[k] !== undefined);
+    const kind = ['ask_user', 'join', 'map', 'tool', 'decision'].find((k) => entry[k] !== undefined);
     const mods = ['route_key', 'retry', 'timeout'].filter((k) => entry[k] !== undefined);
     return `  - **${name}**: ${kind ? `${kind}${kind === 'join' ? '' : ` ${JSON.stringify(entry[kind])}`}` : 'agent'}${mods.length ? ` · ${mods.join(', ')}` : ''}`;
   });

@@ -5,7 +5,7 @@
  * `melch_validate` and `melch_describe` (lib/mcp/server.ts).
  *
  * Validation is a parse plus `validateSyndicateConfig` (inside
- * `loadSyndicate`) with every nested `yaml_reference` resolved and checked
+ * `loadSyndicate`) with every nested `yaml_reference` and decision file resolved and checked
  * the same way. Each problem is worded as the validator words it,
  * `path — message`. Two things that load but run only on the machine that
  * wrote them are warnings, never failures: an MCP server url on
@@ -18,6 +18,8 @@
 import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 
+import { loadDecision } from './decisions/config.ts';
+import { resolveDecisions } from './decisions/references.ts';
 import { loadSyndicate, readSyndicateFile } from './loadSyndicate.ts';
 import type { SyndicateYamlConfig } from './loadSyndicate.ts';
 import { SyndicateValidationError } from './syndicateSchema.ts';
@@ -144,6 +146,9 @@ export function validateAgentFile(rel: string, agentsDir: string, label: string 
   // Every nested reference, once, as a loader would reach it.
   const seen = new Set<string>([rel]);
   const visit = (cfg: SyndicateYamlConfig, via: string) => {
+    for (const p of resolveDecisions(cfg, (ref) => loadDecision(ref, { agentsDir })).problems) {
+      report.problems.push(`${via}${p.path.map(String).join('.')} — ${p.message}`);
+    }
     (cfg.subagents ?? []).forEach((sub, i) => {
       const ref = sub.yaml_reference;
       if (!ref || seen.has(ref)) return;
@@ -205,6 +210,7 @@ export function describeAgentFile(rel: string, agentsDir: string): AgentDescript
       add(sub, sub.model ?? orchModel);
     }
     if (!orchModel) models.add('gemini');
+    for (const decision of resolveDecisions(cfg, (ref) => loadDecision(ref, { agentsDir })).decisions.values()) models.add(decision.model);
   };
   walk(config, '');
   for (const m of models) {

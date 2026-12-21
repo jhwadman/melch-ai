@@ -40,6 +40,10 @@ import { relative } from 'node:path';
 import { isDispatchSyndicate } from './dispatch.ts';
 import { isWorkflowSyndicate, nodeKind } from './workflowConfig.ts';
 import { isScriptSyndicate } from './script/config.ts';
+import type { DecisionConfig } from './decisions/config.ts';
+import { decisionLoader, resolveDecisions } from './decisions/references.ts';
+import type { LoadDecision } from './decisions/references.ts';
+import { WorkflowGraphError } from './workflow/graph.ts';
 import { loadSyndicate, nestedLoader } from './loadSyndicate.ts';
 import type { GeminiThinkingConfig, ReasoningSetting, SubagentYamlConfig, SyndicateYamlConfig } from './loadSyndicate.ts';
 import { REASONING_OLDER_SPELLING } from './syndicateSchema.ts';
@@ -74,6 +78,14 @@ export interface CompileOptions {
    * this to apply its variant overrides to nested syndicates too.
    */
   loadNested?: (ref: string) => SyndicateYamlConfig;
+  /** Loads a decision file a workflow node or a script names. Default: the definition's bundle when it has one, else the agents folder (lib/decisions/references.ts). */
+  loadDecision?: LoadDecision;
+  /**
+   * The caller's own key for a decision model (BYOK), or undefined for the
+   * environment's. `resolveModel` returns an adapter, which a decision does
+   * not run on, so an entrypoint that funds models per request sets both.
+   */
+  decisionKey?: (model: string) => string | undefined;
   /** Called once per YAML tool name that no registry entry matches. */
   onUnknownTool?: (name: string) => void;
   /** Progress/diagnostic line sink (nested loads, MCP discovery). */
@@ -393,6 +405,10 @@ export interface WorkflowSpec {
   dispatches?: Array<{ yaml: SubagentYamlConfig; dispatch: DispatchSpec }>;
   /** The registry entry for a tool node's tool name, or undefined (CompileOptions.onUnknownTool applies). */
   resolveTool: (name: string) => unknown;
+  /** The decision files its nodes name, loaded and checked, by reference. */
+  decisions?: Map<string, DecisionConfig>;
+  /** CompileOptions.decisionKey. */
+  decisionKey?: (model: string) => string | undefined;
 }
 
 /**
@@ -587,6 +603,10 @@ export async function compileWorkflowSpec(
 ): Promise<WorkflowSpec> {
   if (!isWorkflowSyndicate(config)) throw new Error(`${config.syndicate_name}: no workflow block`);
   const workflowName = name || config.syndicate_name;
+  const loadDecision = opts.loadDecision ?? decisionLoader(config);
+  opts = { ...opts, loadDecision };
+  const { decisions, problems } = resolveDecisions(config, loadDecision);
+  if (problems.length) throw new WorkflowGraphError(problems.map((p) => `${ref ? `${ref}: ` : ''}${p.path.map(String).join('.')} — ${p.message}`));
   const agents: WorkflowSpec['agents'] = [];
   const workflows: WorkflowSpec['workflows'] = [];
   const dispatches: WorkflowSpec['dispatches'] = [];
@@ -615,6 +635,8 @@ export async function compileWorkflowSpec(
     workflows,
     dispatches,
     resolveTool: (tool) => resolveNamedTools([tool], opts.onUnknownTool)[0],
+    decisions,
+    ...(opts.decisionKey ? { decisionKey: opts.decisionKey } : {}),
   };
 }
 
@@ -715,6 +737,7 @@ export async function compileSpec(
 ): Promise<AgentSpec> {
   // A registry definition carries its nested syndicates (ADR 0018 item 6).
   if (config.bundled_references && !opts.loadNested) opts = { ...opts, loadNested: nestedLoader(config) };
+  if (!opts.loadDecision) opts = { ...opts, loadDecision: decisionLoader(config) };
   // A graph has no orchestrator-with-tools shape to build: its agents are
   // nodes (lib/workflow.ts). A yaml_reference to one runs the whole graph, as
   // a delegated tool (ADR 0098), a dispatch route or a workflow node (ADR

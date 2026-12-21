@@ -10,6 +10,8 @@
 export const START_NAME = 'START';
 /** The routing-map key that catches an unmatched route. */
 export const DEFAULT_ROUTE_KEY = 'default';
+/** The routing-map key a decision node's unsure answer takes. */
+export const UNSURE_ROUTE_KEY = 'unsure';
 /** Suffix of the hidden step inserted after an agent a routing map follows. */
 export const ROUTE_STEP_SUFFIX = '__route';
 
@@ -43,7 +45,9 @@ export interface WorkflowNodeYaml {
   max_parallel?: number;
   /** Run this registry tool with the node input as its arguments. */
   tool?: string;
-  /** Property of a JSON output holding the route (agents). Default "route". */
+  /** Run this decision file (lib/decisions/) on the node input. `route_key` names the question a routing map reads. */
+  decision?: string;
+  /** Property of a JSON output holding the route (agents, default "route"), or the question a decision node routes on. */
   route_key?: string;
   retry?: RetryYaml;
   /** Seconds this node may run before it fails. */
@@ -63,12 +67,23 @@ export function isWorkflowSyndicate(config: { workflow?: unknown }): config is {
   return !!config.workflow && typeof config.workflow === 'object';
 }
 
-export const NODE_KINDS = ['ask_user', 'join', 'map', 'tool'] as const;
+export const NODE_KINDS = ['ask_user', 'join', 'map', 'tool', 'decision'] as const;
 
 /** The kind a node entry declares, or undefined for a modifier-only entry (an agent). */
 export function nodeKind(node: WorkflowNodeYaml | undefined): (typeof NODE_KINDS)[number] | undefined {
   if (!node) return undefined;
   return NODE_KINDS.find((k) => node[k] !== undefined);
+}
+
+/** What a routing map after a node needs of it, or undefined: only an agent, a tool or a decision emits a route, and a decision routes on a named question. */
+export function routingMapProblem(name: string, isAgent: boolean, node: WorkflowNodeYaml | undefined, map: object): string | undefined {
+  const kind = nodeKind(node);
+  if (kind === 'decision') {
+    if (node!.route_key === undefined) return `'${name}' is a decision; set route_key on its node to the question this map routes on`;
+    if (!Object.hasOwn(map, UNSURE_ROUTE_KEY) && !Object.hasOwn(map, DEFAULT_ROUTE_KEY)) return `a routing map after the decision '${name}' needs an ${UNSURE_ROUTE_KEY} or a ${DEFAULT_ROUTE_KEY} route`;
+    return undefined;
+  }
+  return isAgent || kind === 'tool' ? undefined : `'${name}' is a ${kind ?? 'node'}; only an agent, a tool or a decision node emits a route`;
 }
 
 /** Every name an edge element references (`START` excluded). */

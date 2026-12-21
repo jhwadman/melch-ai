@@ -4,6 +4,16 @@ A multi-model, multi-agent orchestration framework with its own agent loop, mode
 
 Gemini, Claude, GPT, Grok, Kimi, and DeepSeek each run on the engine's own adapter for their provider's API, TypeSafe's Jev answers a classifier's schema as calibrated decisions, and open-weight models run locally through Ollama with no API key. One Vercel AI Gateway or OpenRouter key serves every cloud model you have no direct key for. A subagent can also pick up tools at runtime from a Model Context Protocol (MCP) server.
 
+## Ask your coding agent
+
+Not sure what to build? Paste this into Codex, Claude Code, or any coding agent that has your project open:
+
+```text
+Read https://melch.ai/ask.md and, based on my current project, suggest three useful agent workflows I could build with Melch AI. Explain how they would work and which one would be simplest to build first.
+```
+
+The agent reads a short page about what Melch is for, looks at your project, and answers with workflows that fit it. It works with nothing installed. [melch.ai](https://melch.ai/#ask) has Ask Codex and Ask Claude buttons that open the desktop app with this prompt filled in.
+
 ## Install in your coding agent
 
 One command per agent installs the agent skills and the `melchizedek` MCP server. They need melchizedek-agents 1.19.0 or newer.
@@ -234,11 +244,13 @@ Configurations live in `config/agents/examples/` and each demonstrates a differe
 | `harness.yaml` | Works from installed Agent Skills the way a coding harness does: an index in the prompt, a skill read on demand, `/name` to force one | — |
 | `weather.yaml` | An HTTP API as tools from its OpenAPI spec (`openapi:`), no tool code, on Open-Meteo's keyless APIs | — |
 | `pipeline.yaml` | A syndicate as a graph (`workflow:`): route on a field, fan out, join, retry, ask the person, publish | — |
+| `support_desk.yaml` | A decision routes the message (`decision:` in a `workflow:`), a specialist answers it, and an unsure answer asks the person | — |
 | `tutor.yaml` | Single local agent (Ollama); the anatomy of an instruction block | [1.03 · Agent Design](https://lyceumagents.com/curriculum/agent-design/) |
 | `council.yaml` | Advocate/skeptic council weighed by an orchestrator (local) | [1.05 · Workflows & Voice](https://lyceumagents.com/curriculum/workflows-and-voice/) |
 | `critic.yaml` | Drafter → Critic loop that re-drafts until a parsed confidence score clears the bar | [1.04 · Testing & Refinement](https://lyceumagents.com/curriculum/testing-and-refinement/) |
 | `structured_critic.yaml` | The critic as one agent: it delegates to a Drafter, then answers in its own JSON schema (Claude) | — |
 | `classifier.yaml` | A support-triage classifier on TypeSafe's Jev: the output schema is the questions, the answer is typed decisions with calibrated probabilities | — |
+| `decisions/support_triage.yaml` | The same triage as a decision file: typed questions with confidence thresholds, on Gemini Decision or Jev | — |
 | `delegation.yaml` | Intent routing to specialists via agent descriptions | [1.05 · Workflows & Voice](https://lyceumagents.com/curriculum/workflows-and-voice/) |
 | `hierarchical.yaml` | Goal decomposition into sequential research and writing stages, then a checked merge | [1.05 · Workflows & Voice](https://lyceumagents.com/curriculum/workflows-and-voice/) |
 | `style_council.yaml` | Three stylists with identical knowledge and different voices, behind one router | [1.05 · Workflows & Voice](https://lyceumagents.com/curriculum/workflows-and-voice/) |
@@ -268,7 +280,7 @@ See `config/agents/syndicateSchema.yaml` for the annotated schema reference.
 - [`skills/README.md`](./skills/README.md) — The bundled `SKILL.md` suite.
 - [`VERSIONING.md`](./VERSIONING.md) — What an upgrade may break, deprecation, and which versions get fixes.
 - [`SUPPORT.md`](./SUPPORT.md) — Where to ask, and what to expect: a single-maintainer project with no SLA.
-- [`SECURITY.md`](./SECURITY.md) and [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+- [`SECURITY.md`](./SECURITY.md), [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md).
 
 ## License
 

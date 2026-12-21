@@ -181,6 +181,13 @@ dispatch:
 #     output, else the trimmed text).
 #   - Every node receives the previous node's output as its message and,
 #     unless its YAML sets includeContents, sees nothing else.
+#   - `decision` runs a decision file (decisions/<name>.yaml: typed
+#     questions a decision model answers with probabilities) on the node
+#     input, and outputs each question's value, the full result under
+#     `decision`, and what it read under `input`. Set `route_key` to a
+#     question to route on its answer; the map then needs an `unsure`
+#     route (an answer below its min_confidence) or a `default`. Worked
+#     example: examples/support_desk.yaml (ADR 0174).
 #   - `ask_user` pauses the turn (input-required); the next message is
 #     the answer, and the node outputs { reply, input }.
 #   - require_approval, and skills.scripts: local (each script run), on a
@@ -203,6 +210,7 @@ dispatch:
 #     Both:    { join: true }                      # waits for every predecessor
 #     Each:    { map: "MySubagent", max_parallel: 4 }   # one run per list item
 #     Lookup:  { tool: "web_extract" }             # a registry tool as a node
+#     Triage:  { decision: "decisions/support_triage.yaml", route_key: "department" }
 #     Review:  { retry: { max_attempts: 2, initial_delay: 1 }, timeout: 120 }
 #     # retry also takes max_delay, backoff_factor, jitter (0 = none) and
 #     # exceptions: [NodeTimeoutError] (retry only on these error names).
@@ -218,7 +226,7 @@ dispatch:
 # combined with `dispatch` or `workflow`. Contract: lib/script/.
 #
 #   - The default export is called with { message, transcript, variables,
-#     agent, tool, askUser, parallel, now, random, log }; its return (text,
+#     agent, tool, decide, askUser, parallel, now, random, log }; its return (text,
 #     or JSON) is the answer, and `guards` run on it once.
 #   - agent(name, input, { model?, reasoning?, temperature?,
 #     conversation? }) runs a declared agent seeing only `input` (null:
@@ -229,6 +237,10 @@ dispatch:
 #   - tool(name, args) runs a registry tool listed in script.tools; one
 #     also in script.require_approval waits for a person to approve the
 #     exact call (refused, the script gets { error }).
+#   - decide(file, input) runs a decision file listed in
+#     script.decisions and returns each question's value, with the full
+#     result under `decision`; a failure throws, its DECISION_* code in
+#     the message.
 #   - askUser(id, question, { payload?, schema? }) pauses the turn
 #     input-required; the next message resumes it, returning
 #     { reply, input }. The run replays its journal from the top, so a
@@ -244,6 +256,7 @@ dispatch:
 # script:
 #   models: ["gemini-4-hydrogen", "claude-opus-5-5"]
 #   tools: ["web_extract", "publish"]
+#   decisions: ["decisions/support_triage.yaml"]
 #   require_approval: ["publish"]
 #   source: |
 #     export default async ({ message, agent, askUser, log }) => {

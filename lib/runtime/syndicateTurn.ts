@@ -110,6 +110,10 @@ import { EMIT_VISUAL, visualCaption, visualSpec } from '../tools/emitVisualTool.
 import { MAX_VISUALS_PER_TURN } from '../a2ui/messages.ts';
 import type { Visual } from '../a2ui/messages.ts';
 import { resolveTools } from '../toolRegistry.ts';
+import { DecisionError } from '../decisions/errors.ts';
+import { decisionLoader, resolveDecisions } from '../decisions/references.ts';
+import { runDecision } from '../decisions/run.ts';
+import { decisionOutput } from '../workflow/decisionNode.ts';
 import { capResult, createToolContext, toolOf } from '../tools/tool.ts';
 import { isScriptSyndicate } from '../script/config.ts';
 import { journalsEveryCall, openRun } from '../script/journal.ts';
@@ -724,7 +728,7 @@ async function runTurnInner(
   const ev = opts.events ?? {};
   // Nested references load from the definition's bundle when it has one
   // (a registry version, ADR 0018 item 6), else from files.
-  const compileOpts: CompileOptions = { ...opts.compile, loadNested: opts.compile?.loadNested ?? nestedLoader(config) };
+  const compileOpts: CompileOptions = { ...opts.compile, loadNested: opts.compile?.loadNested ?? nestedLoader(config), loadDecision: opts.compile?.loadDecision ?? decisionLoader(config) };
   const subagentNames = new Set((config.subagents ?? []).map((s) => s.name));
   const traced = opts.trace === false ? undefined : opts.trace ?? {};
   // The YAML's metadata (ADR 0141) as `meta.<key>` on every root span; the caller's own attributes win a clash.
@@ -1354,6 +1358,15 @@ async function runTurnInner(
       }
     }
 
+    // Every decision the script may run, loaded and checked before anything runs, as its models are.
+    const { decisions, problems: decisionProblems } = resolveDecisions(config, compileOpts.loadDecision);
+    if (decisionProblems.length) {
+      result.status = 'failed';
+      result.failedStage = 'script';
+      result.error = { code: 'SCRIPT_DECISION_INVALID', message: `script.decisions: ${decisionProblems.map((p) => p.message).join('; ')}` };
+      return finish();
+    }
+
     // What the open run waits on decides what this message is (lib/script/journal.ts openRun).
     let resume: { run: string; entries: JournalEntry[]; answer?: string; decision?: { approved: boolean } } | undefined;
     if (open?.state === 'paused' && open.pause?.kind === 'approval') {
@@ -1545,6 +1558,22 @@ async function runTurnInner(
           if (typeof out === 'string' && out.trim()) aggregate.toolResultTexts.push(out.trim());
           aggregate.invokedToolNames.add(name);
           return capResult(out);
+        },
+        decide: async (file, input) => {
+          stopped();
+          const decision = decisions.get(file);
+          if (!decision) throw new Error(`decide: '${file}' is not in script.decisions (${[...decisions.keys()].join(', ') || 'none listed'})`);
+          ev.onProgress?.(`Deciding: ${decision.decision_name}`);
+          const apiKey = compileOpts.decisionKey?.(decision.model);
+          try {
+            return decisionOutput(await runDecision(decision, textOf(input), { signal: control.signal, ...(apiKey ? { apiKey } : {}) }));
+          } catch (err) {
+            stopped();
+            if (!(err instanceof DecisionError)) throw err;
+            const failed = new Error(`${file} failed [${err.code}]: ${err.message}`);
+            failed.name = 'DecisionError';
+            throw failed;
+          }
         },
       },
     );
