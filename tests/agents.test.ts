@@ -41,7 +41,7 @@ const agentFiles = readdirSync(AGENT_DIR).filter((f) => f.endsWith('.yaml'));
 // the suite never loads is a file nobody checked.
 const shippedFiles = readdirSync(AGENT_DIR, { recursive: true })
   .map(String)
-  .filter((f) => f.endsWith('.yaml'))
+  .filter((f) => f.endsWith('.yaml') && !f.split(/[\\/]/).includes('decisions'))
   .sort();
 
 test('Syndicate compilation — every shipped YAML loads and validates', async (t) => {

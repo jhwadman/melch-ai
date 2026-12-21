@@ -46,7 +46,7 @@ const reference = adkReferences('compile');
 const agentDirectory = join(process.cwd(), 'config', 'agents');
 const agentFiles = readdirSync(agentDirectory, { recursive: true })
   .map(String)
-  .filter((f) => f.endsWith('.yaml') && !f.endsWith('syndicateSchema.yaml'))
+  .filter((f) => f.endsWith('.yaml') && !f.endsWith('syndicateSchema.yaml') && !f.split(/[\\/]/).includes('decisions'))
   .sort();
 
 // MCP-backed subagents open a live connection to enumerate tools, which

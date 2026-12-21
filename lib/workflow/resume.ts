@@ -361,7 +361,7 @@ export function isFastForwardable(run: PriorNodeRun): boolean {
 /**
  * ADK's rerunOnResume, by node kind as ADK built them: an agent
  * (LlmAgent), an ask_user node (its FunctionNode set it) and a map
- * (ParallelWorker) run again on resume; a tool node, a join and a route
+ * (ParallelWorker) run again on resume; a tool node, a decision, a join and a route
  * step (BaseNode's default) do not, and resolve to their answers instead.
  */
 export function rerunsOnResume(node: GraphNode): boolean {

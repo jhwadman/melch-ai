@@ -1,0 +1,53 @@
+# ============================================================
+# SUPPORT TRIAGE — one decision model, typed answers, calibrated confidence.
+# ============================================================
+#
+# JOB: read one inbound support message and decide three things about it:
+# which team it belongs to, how soon the company must act, and whether a
+# person must read it before anything is sent back.
+#
+# A decision is not an agent. It holds no conversation, calls no tool and
+# writes no prose: it answers the questions below with a probability for
+# every option. Change `model:` to jev-latest and the same file runs on
+# TypeSafe's Jev.
+#
+# KEYS: GOOGLE_GENAI_API_KEY for gemini-decision-*, TYPESAFE_API_KEY for
+# jev-*, or one MODEL_GATEWAY key.
+#
+# UNSURE: an answer whose confidence is below its question's
+# `min_confidence` comes back marked unsure. The right number depends on the
+# model, so check it again when you change `model:`.
+#
+#   import { loadDecision, runDecision } from 'melchizedek-agents/decisions';
+#   const triage = loadDecision('decisions/support_triage.yaml');
+#   const { answers, unsure } = await runDecision(triage, message);
+#   answers.department.value   // 'billing' | 'technical' | 'sales' | 'other'
+# ============================================================
+decision_name: "Support triage"
+description: "Which team a support message belongs to, how soon to act, and whether a person must read it first."
+model: gemini-decision-2
+context: |
+  Each message was sent by a customer or a prospect of a software company, through the help form or by email.
+  Urgency is about the customer's situation, not their tone: an outage or a blocked payment is urgent however calmly it is written.
+questions:
+  department:
+    type: choice
+    ask: "Which team should handle this message?"
+    options:
+      billing: "Charges, refunds, invoices, subscriptions, payment methods."
+      technical: "Bugs, outages, errors, integrations, product behaviour."
+      sales: "Pricing, quotes, upgrades, trials, new accounts."
+      other: "Partnerships, press, job applications, spam, or nothing above."
+    min_confidence: 0.7
+  urgency:
+    type: score
+    ask: "How soon must the company act on this message?"
+    levels:
+      - "No deadline and nothing blocked: it can wait days."
+      - "Something is inconvenient or a date is near: within a day."
+      - "Service is down, money is stuck, or a deadline is today: now."
+  needs_human:
+    type: yes_no
+    ask: "Must a person read this message before any automated reply is sent?"
+    yes: "Legal action, a safety or security concern, a complaint about staff, or a deletion request."
+    no: "A routine message a department can answer on its own."

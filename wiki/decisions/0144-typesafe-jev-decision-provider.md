@@ -29,6 +29,8 @@ sources:
 
 **Supersedes:** none ([ADR 0012](/decisions/0012-direct-adapters-canonical.md) still holds: a direct key wins, the gateway stands in)
 
+**Superseded by:** [ADR 0174](/decisions/0174-decisions-are-their-own-file.md) (a `questions:` shape of its own, now shared by two providers)
+
 **Open:** OpenRouter's System One route (not run live; Vercel's was, on 2026-10-23: `typesafe-ai/jev` for the aliases and `jev-1.14.0`, `jev-1.13.0` as written all answered, 150 to 500 ms); TypeSafe's own API with a direct key (not run live; the same wire); Jev's image mode (box questions) and long-context header; a `fallback_model` from a Jev agent to a chat model when confidence is low (today the caller reads `jev.<name>.confidence`)
 
 How it works: [Jev adapter](/models/jev-adapter.md)

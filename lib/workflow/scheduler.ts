@@ -119,7 +119,7 @@ import { currentTurnControl, currentTurnSignal } from '../runtime/turnControl.ts
 import { createTurnEvent } from '../runtime/events.ts';
 import type { TurnEvent } from '../runtime/events.ts';
 import { START_NODE, adkRouteString } from './graph.ts';
-import type { AgentNode, AskUserNode, GraphNode, GraphNodeKind, GraphNodeSettings, MapNode, ToolNode, WorkflowGraph } from './graph.ts';
+import type { AgentNode, AskUserNode, DecisionNode, GraphNode, GraphNodeKind, GraphNodeSettings, MapNode, ToolNode, WorkflowGraph } from './graph.ts';
 import type { RetryYaml } from '../workflowConfig.ts';
 import { isFastForwardable, rerunsOnResume } from './resume.ts';
 import type { ResumeState } from './resume.ts';
@@ -128,7 +128,7 @@ import type { ResumeState } from './resume.ts';
 export const DEFAULT_MAX_PARALLEL = 8;
 
 /** A graph node the caller's runner executes. */
-export type RunnableNode = AgentNode | ToolNode | AskUserNode;
+export type RunnableNode = AgentNode | ToolNode | DecisionNode | AskUserNode;
 
 /** One item of a map: the map's agent run on `items[index]`. */
 export interface MapItem {
@@ -871,6 +871,7 @@ function settingsFor(node: GraphNode): GraphNodeSettings {
   switch (node.kind) {
     case 'agent':
     case 'tool':
+    case 'decision':
     case 'ask_user':
     case 'join':
       return node.settings;
@@ -893,6 +894,7 @@ async function runOnce(node: GraphNode, ctx: RunContext, attempt: number, walk: 
   switch (node.kind) {
     case 'agent':
     case 'tool':
+    case 'decision':
     case 'ask_user':
       return await walk.runNode({ target: node, ...ctx, attempt });
     case 'join':

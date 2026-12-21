@@ -27,6 +27,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { DECISIONS_DIR, loadDecision } from './decisions/config.ts';
+import type { DecisionConfig } from './decisions/config.ts';
+import { decisionProvider } from './decisions/providers.ts';
+import { resolveDecisions } from './decisions/references.ts';
 import { loadSyndicate } from './loadSyndicate.ts';
 import type { SyndicateYamlConfig } from './loadSyndicate.ts';
 import { SyndicateValidationError } from './syndicateSchema.ts';
@@ -73,7 +77,8 @@ export type Tier = 'keyless' | Exclude<ProviderId, 'ollama'> | 'multi-provider';
 export interface DoctorRow {
   /** Agent name as declared; nested syndicates read "Parent › Child". */
   agent: string;
-  role: 'orchestrator' | 'subagent';
+  /** `decision`: a decision file a workflow node or a script names; `agent` is then its reference. */
+  role: 'orchestrator' | 'subagent' | 'decision';
   model: string;
   report: CapabilityReport;
   /**
@@ -82,6 +87,19 @@ export interface DoctorRow {
    * syndicate; they are printed so a degraded role is not a surprise.
    */
   gaps: CapabilityGap[];
+  /** Advice that blocks nothing. */
+  note?: string;
+}
+
+/** A decision file (lib/decisions/) and whether its model can be reached here. */
+export interface DoctorDecision {
+  file: string;
+  name: string;
+  model?: string;
+  report?: CapabilityReport;
+  note?: string;
+  /** Why it does not load. */
+  error?: string;
 }
 
 export type VerdictState = 'ready' | 'ready-local' | 'via-gateway' | 'blocked';
@@ -187,6 +205,8 @@ export interface DoctorResult {
   /** The runtime in use. */
   runtime: DoctorRuntime;
   syndicates: DoctorSyndicate[];
+  /** Every decision file the loader can see. */
+  decisions: DoctorDecision[];
   unlocks: Unlock[];
   gateway: { id: string; label: string; usable: boolean; problem?: string } | null;
   /** Every provider not on its default endpoint: a cloud platform or a proxy (ADR 0023). */
@@ -442,6 +462,31 @@ export function listSyndicateFiles(agentsDir: string): string[] {
   return out;
 }
 
+/** Every decision file the loader can see: `decisions/` at the root, in examples/ and in templates/. */
+export function listDecisionFiles(agentsDir: string): string[] {
+  return ['', 'examples/', 'templates/'].flatMap((prefix) => {
+    const dir = path.join(agentsDir, prefix, DECISIONS_DIR);
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => /\.ya?ml$/.test(f)).sort().map((f) => `${prefix}${DECISIONS_DIR}/${f.split(path.sep).join('/')}`);
+  });
+}
+
+/** How a decision file's model is reached here. Vertex AI, which funds a Gemini agent, does not serve a decision. */
+function decisionPath(model: string): Pick<DoctorRow, 'report' | 'note'> {
+  const report = describeCapabilities(model, []);
+  if (report.platform !== 'vertex' || report.transport !== 'direct') return { report };
+  return { report: { ...report, funded: false }, note: 'not served on Vertex AI: unset it and use the Gemini API key, or prefer a gateway (MODEL_GATEWAY_PREFER=gateway)' };
+}
+
+function diagnoseDecision(file: string, agentsDir: string): DoctorDecision {
+  try {
+    const config = loadDecision(file, { agentsDir });
+    return { file, name: config.decision_name, model: config.model, ...decisionPath(config.model) };
+  } catch (err) {
+    return { file, name: path.basename(file), error: (err as Error).message };
+  }
+}
+
 const TIER_RE = /^#\s*tier:\s*([a-z-]+)/im;
 
 /** The `# tier:` comment in the file's leading comment block, if any. */
@@ -474,8 +519,9 @@ export function tierOf(rows: readonly DoctorRow[]): Tier {
 
 interface WalkOptions {
   load: (file: string) => SyndicateYamlConfig;
+  loadDecision: (file: string) => DecisionConfig;
   seen: Set<string>;
-  /** Nested `yaml_reference:` files that failed to load or validate. */
+  /** Nested `yaml_reference:` files and decision files that failed to load or validate. */
   nestedErrors: string[];
   /** The tools that need an OAuth grant, as the walk finds them. */
   grants: DoctorGrant[];
@@ -512,6 +558,11 @@ function needsOf(agent: Partial<AgentNeedsInput> & { tools?: string[] }, delegat
   };
 }
 
+/** An agent on a decision model runs (ADR 0144); a decision file is the shape made for it (ADR 0174). */
+function decisionNote(model: string): Pick<DoctorRow, 'note'> {
+  return decisionProvider(model) ? { note: 'a decision model as an agent; a file in decisions/ gives it probabilities and an unsure route' } : {};
+}
+
 function walk(
   config: SyndicateYamlConfig,
   prefix: string,
@@ -532,7 +583,13 @@ function walk(
       model: orchModel,
       report: describeCapabilities(orchModel, orch.tools ?? []),
       gaps: capabilityGaps(orchModel, needsOf(orch, delegates)),
+      ...decisionNote(orchModel),
     });
+  }
+  const { decisions, problems } = resolveDecisions(config, opts.loadDecision);
+  opts.nestedErrors.push(...problems.map((p) => p.message));
+  for (const [ref, decision] of decisions) {
+    rows.push({ agent: prefix + ref, role: 'decision', model: decision.model, gaps: [], ...decisionPath(decision.model) });
   }
   for (const sub of config.subagents ?? []) {
     // A remote A2A agent runs its own model on someone else's server; there
@@ -546,7 +603,7 @@ function walk(
       } catch (err) {
         // Recorded, not just shown as a row: a parent whose nested team
         // cannot load cannot run, so it must not reach the ready verdict.
-        opts.nestedErrors.push(`${sub.yaml_reference}: ${firstProblem(err)}`);
+        opts.nestedErrors.push(`nested ${sub.yaml_reference}: ${firstProblem(err)}`);
         rows.push({
           agent: `${prefix}${sub.name}`,
           role: 'subagent',
@@ -567,6 +624,7 @@ function walk(
       model,
       report: describeCapabilities(model, sub.tools ?? []),
       gaps: capabilityGaps(model, needsOf(sub)),
+      ...decisionNote(model),
     });
   }
 }
@@ -630,7 +688,7 @@ export function diagnoseSyndicate(
     const rows: DoctorRow[] = [];
     const nestedErrors: string[] = [];
     const grants: DoctorGrant[] = [];
-    walk(config, '', { load, seen: new Set([file, path.basename(file)]), nestedErrors, grants }, rows);
+    walk(config, '', { load, loadDecision: (f) => loadDecision(f, { agentsDir }), seen: new Set([file, path.basename(file)]), nestedErrors, grants }, rows);
     // Static credentials and the credential host allowlist (ADR 0122); a nested file that cannot load is reported above.
     const loadQuiet = (ref: string) => {
       try {
@@ -655,7 +713,7 @@ export function diagnoseSyndicate(
       ...(declaredTier ? { declaredTier } : {}),
       rows,
       verdict: nestedErrors.length
-        ? { state: 'blocked', detail: `invalid — nested ${nestedErrors[0]}` }
+        ? { state: 'blocked', detail: `invalid — ${nestedErrors[0]}` }
         : verdictOf(rows),
       ...(runCommand ? { runCommand } : {}),
       ...(nestedErrors.length ? { error: nestedErrors.join('\n') } : {}),
@@ -719,12 +777,12 @@ export function runDoctor(options: {
   const agentsDir = resolveAgentsDir(options.agentsDir);
   const { project, report: projectReport } = projectFromCwd();
   // The manifest's ignore list applies when the doctor reads the project's own folder.
-  const listed = listSyndicateFiles(agentsDir).filter(
-    (f) => !project || agentsDir !== project.agentsDir || !isIgnored(project, path.relative(project.root, path.join(agentsDir, f))),
-  );
+  const kept = (f: string) => !project || agentsDir !== project.agentsDir || !isIgnored(project, path.relative(project.root, path.join(agentsDir, f)));
+  const listed = listSyndicateFiles(agentsDir).filter(kept);
   const syndicates = listed.map((f) =>
     diagnoseSyndicate(f, agentsDir, options.scripts),
   );
+  const decisions = listDecisionFiles(agentsDir).filter(kept).map((f) => diagnoseDecision(f, agentsDir));
 
   // Which single variable unlocks what. A syndicate counts toward a
   // variable only when that variable is ALL it is missing.
@@ -802,6 +860,7 @@ export function runDoctor(options: {
     agentsDir,
     runtime: runtimeReport(),
     syndicates,
+    decisions,
     unlocks,
     gateway,
     ...(memory ? { memory } : {}),
@@ -1081,6 +1140,19 @@ export function renderDoctor(result: DoctorResult, opts: { color?: boolean } = {
           `      ${mark} ${CAPABILITY_LABELS[g.capability]} ${g.support} on ${g.row}${c.reset}${g.note ? ` ${c.dim}— ${g.note}${c.reset}` : ''}`,
         );
       }
+      if (r.note) lines.push(`      ${c.dim}${r.note}${c.reset}`);
+    }
+  }
+  if (result.decisions.length) {
+    lines.push('', `${c.bold}decisions${c.reset}`);
+    for (const d of result.decisions) {
+      if (d.error || !d.report) {
+        lines.push(`  ${d.file}`, ...(d.error ?? '').split('\n').map((line) => `    ${c.red}${line}${c.reset}`));
+        continue;
+      }
+      const key = !d.report.funded ? `${c.red}✗ ${d.report.keyEnv}${c.reset}` : d.report.transport === 'gateway' ? `${c.yellow}◇ gateway${c.reset}` : `${c.green}✓${c.reset}`;
+      lines.push(`  ${d.file}  ${d.model}  ${key}`);
+      if (d.note) lines.push(`      ${c.dim}${d.note}${c.reset}`);
     }
   }
   lines.push('');

@@ -25,7 +25,7 @@ import { resolveAgentsDir } from '../lib/project.ts';
 export const USAGE = `Usage: melchizedek-agents validate [file|dir] [--json]
 
 Checks agent files without a key or a model call: the YAML, the syndicate schema
-and every nested yaml_reference. Default: the project's agents folder (its root files).
+and every nested yaml_reference and decision file. Default: the project's agents folder (its root files).
 Each problem is printed as "path — message"; exit 1 when any file has one.
 
   --json   print { files: [{ file, ok, problems }] } on stdout and nothing else

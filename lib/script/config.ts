@@ -19,6 +19,8 @@ export interface ScriptConfig {
   models?: string[];
   /** The registry tools tool(name, args) may run. */
   tools?: string[];
+  /** The decision files decide(file, input) may run (lib/decisions/). */
+  decisions?: string[];
   /** Tools from `tools` whose every call waits for a person's approval. */
   require_approval?: string[];
   /**

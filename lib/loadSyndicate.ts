@@ -329,6 +329,8 @@ export interface SyndicateYamlConfig {
    * nested references load from here (`nestedLoader`), never from files.
    */
   bundled_references?: Record<string, Record<string, unknown>>;
+  /** The decision files this syndicate and its nested ones name, keyed by reference, written by the publisher with the bundle above (lib/decisions/references.ts). */
+  bundled_decisions?: Record<string, Record<string, unknown>>;
 }
 
 /**
@@ -443,10 +445,15 @@ function resolveAndValidate(
   const { bindings = {}, overrides } = options;
   // A bundle holds other syndicates, raw: each is interpolated with its OWN
   // variables when it is loaded, so the parent's bindings must not touch it.
-  let bundle: unknown;
-  if (isPlainObject(raw) && 'bundled_references' in raw) {
-    const { bundled_references, ...rest } = raw;
-    bundle = bundled_references;
+  // A decision takes no variables at all.
+  const bundles: Record<string, unknown> = {};
+  if (isPlainObject(raw)) {
+    const rest = { ...raw };
+    for (const key of ['bundled_references', 'bundled_decisions']) {
+      if (!(key in rest)) continue;
+      bundles[key] = rest[key];
+      delete rest[key];
+    }
     raw = rest;
   }
   const yamlVars = isPlainObject(raw) && isPlainObject(raw.variables)
@@ -476,7 +483,7 @@ function resolveAndValidate(
   }
 
   const valid = validateSyndicateConfig(
-    bundle !== undefined && isPlainObject(interpolated) ? { ...interpolated, bundled_references: bundle } : interpolated,
+    isPlainObject(interpolated) ? { ...interpolated, ...bundles } : interpolated,
     label,
   );
   const { variables: _stripped, ...clean } = valid;
@@ -750,7 +757,7 @@ export function bundleReferences(
       if (!ref || Object.hasOwn(bundle, ref)) continue;
       const { raw, label } = readSyndicateFile(ref, options);
       if (!isPlainObject(raw)) throw new Error(`${label}: not a syndicate definition`);
-      const { bundled_references: _ignored, ...nested } = raw;
+      const { bundled_references: _ignored, bundled_decisions: _carried, ...nested } = raw;
       resolveAndValidate(nested, label, {}); // fail the publish, not the request
       bundle[ref] = nested;
       visit(nested);

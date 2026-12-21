@@ -145,6 +145,10 @@ export type { MemoryStore } from './memory/store.ts';
 // ── Validation ──────────────────────────────────────────────────────────────
 export { validateSyndicateConfig, syndicateJsonSchema, SyndicateValidationError } from './syndicateSchema.ts';
 
+// ── Decisions ───────────────────────────────────────────────────────────────
+export { DecisionError, decisionProvider, isDecisionFile, loadDecision, runDecision, validateDecisionConfig } from './decisions/index.ts';
+export type { DecisionAnswer, DecisionConfig, DecisionResult } from './decisions/index.ts';
+
 // ── Models ──────────────────────────────────────────────────────────────────
 export {
   PROVIDERS,

@@ -4,10 +4,10 @@
  * run resumed by replaying them.
  *
  * WHAT THE SCRIPT IS PASSED (item 6): `message`, `transcript` and
- * `variables`, and the functions `agent`, `tool`, `askUser`, `now`,
+ * `variables`, and the functions `agent`, `tool`, `decide`, `askUser`, `now`,
  * `random`, `log`, plus the sandbox's `parallel`. Nothing else reaches it.
- * The host (lib/runtime/syndicateTurn.ts) supplies what `agent` and `tool`
- * do; this module owns the journal, the replay, the pauses and the spans.
+ * The host (lib/runtime/syndicateTurn.ts) supplies what `agent`, `tool` and
+ * `decide` do; this module owns the journal, the replay, the pauses and the spans.
  *
  * REPLAY (item 9). A paused run's next message runs the script again from
  * the top, on the source, message and transcript the run pinned. Each call
@@ -90,6 +90,8 @@ export interface ScriptHost {
   agent(name: string, input: unknown, opts: Record<string, unknown>, site: ScriptCallSite): Promise<unknown>;
   /** Runs an allowed registry tool; errors as for agent. */
   tool(name: string, args: unknown, site: ScriptCallSite): Promise<unknown>;
+  /** Runs a decision file listed in `script.decisions`; errors as for agent. */
+  decide?(file: string, input: unknown, site: ScriptCallSite): Promise<unknown>;
   /** Whether a tool's calls wait for a person's approval (`script.require_approval`). */
   gated?(name: string): boolean;
   /** Appends a journal event to the conversation. */
@@ -378,6 +380,11 @@ export async function runScript(input: ScriptRunInput, host: ScriptHost): Promis
         return call('agent', name, { input: agentInput ?? null, opts: o }, (site) => host.agent(name, agentInput ?? null, o as Record<string, unknown>, site));
       },
       tool: ([name, args]) => tool(name, args),
+      decide: ([file, decideInput]) => {
+        if (typeof file !== 'string' || !file) throw new TypeError('decide(file, input): file must be a decision in script.decisions');
+        if (!host.decide) throw new Error('decide: this host runs no decisions');
+        return call('decide', file, decideInput ?? null, (site) => host.decide!(file, decideInput ?? null, site));
+      },
       askUser: ([id, question, opts]) => askUser(id, question, opts),
       now: () => call('now', 'now', null, async () => Date.now()),
       random: () => call('random', 'random', null, async () => Math.random()),

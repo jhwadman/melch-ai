@@ -2528,8 +2528,13 @@
                 "type": "string",
                 "minLength": 1
               },
+              "decision": {
+                "description": "Run this decision file (decisions/<name>.yaml under the agents folder) on the node input; output each question's value, and the full result under `decision`.",
+                "type": "string",
+                "minLength": 1
+              },
               "route_key": {
-                "description": "Property of a JSON output holding the route. Default \"route\".",
+                "description": "Property of a JSON output holding the route, default \"route\"; on a decision node, the question a routing map reads. An unsure answer takes the map's `unsure` route, else `default`.",
                 "type": "string",
                 "minLength": 1
               },
@@ -2580,7 +2585,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "A declared node (exactly one of ask_user, join, map, tool) or modifiers for an agent node (retry, timeout, route_key)."
+            "description": "A declared node (exactly one of ask_user, join, map, tool, decision) or modifiers for an agent node (retry, timeout, route_key)."
           }
         },
         "max_concurrency": {
@@ -2603,7 +2608,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 65536,
-          "description": "One JavaScript module whose default export is an async function of { message, variables, agent, tool, askUser, parallel, now, random, log }: the orchestration. Its return value is the answer. {{token}} interpolation does not touch it; it reads `variables`."
+          "description": "One JavaScript module whose default export is an async function of { message, variables, agent, tool, decide, askUser, parallel, now, random, log }: the orchestration. Its return value is the answer. {{token}} interpolation does not touch it; it reads `variables`."
         },
         "models": {
           "description": "The models agent(name, input, { model }) may move a call to; each agent is compiled and checked on every one at load.",
@@ -2616,6 +2621,14 @@
         },
         "tools": {
           "description": "The registry tools tool(name, args) may run; the only path from the script to the network or the host.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "decisions": {
+          "description": "The decision files decide(file, input) may run (decisions/<name>.yaml under the agents folder).",
           "type": "array",
           "items": {
             "type": "string",
@@ -2754,6 +2767,20 @@
     },
     "bundled_references": {
       "description": "Written by the registry publisher, not by hand: every nested yaml_reference this syndicate reaches, as it was when published, so a registry version is one unit (ADR 0018). Nested references load from here instead of from files.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "bundled_decisions": {
+      "description": "Written by the registry publisher, not by hand: every decision file this syndicate and its nested ones name, as it was when published. Decisions load from here instead of from files.",
       "type": "object",
       "propertyNames": {
         "type": "string"

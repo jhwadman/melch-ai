@@ -29,7 +29,7 @@ const AGENTS = path.join(process.cwd(), 'config', 'agents');
 const shipped = fs
   .readdirSync(AGENTS, { recursive: true })
   .map(String)
-  .filter((f) => f.endsWith('.yaml'))
+  .filter((f) => f.endsWith('.yaml') && !f.split(/[\\/]/).includes('decisions'))
   .sort();
 
 /** A minimal valid syndicate; each case breaks one thing. */

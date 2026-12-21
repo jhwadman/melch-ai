@@ -22,6 +22,8 @@ sources:
 
 TypeSafe's Jev (https://typesafe.ai) is a System One model: it reads a `state` and a map of typed `questions`, and answers each question with a decision and calibrated probabilities, in about a tenth of a second, at $0.042 per million input tokens and nothing for output (`db/migrations/0022_typesafe_jev_pricing.sql`). It writes no prose, calls no tool and shows no reasoning, so it is the model of a classifier agent, never of an orchestrator. `JevAdapter` in `lib/models/jevAdapter.ts` puts it behind the engine's [model contract](/models/model-contract.md) ([ADR 0048](/decisions/0048-engine-owned-model-contract.md)); any `jev-*` id resolves to it ([provider routing](/models/provider-routing.md)). The decision is [ADR 0144](/decisions/0144-typesafe-jev-decision-provider.md).
 
+A Jev call that belongs to no agent is a [decision file](/models/decisions.md), which holds the questions, their thresholds and the model, and runs on Gemini Decision as well.
+
 ## The schema is the request
 
 `lib/models/jev.ts` `questionsFromSchema` reads the agent's `output.schema` (the contract's `outputSchema`, lowercase JSON Schema) and makes one question per property:

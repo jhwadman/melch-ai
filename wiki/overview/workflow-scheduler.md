@@ -162,7 +162,7 @@ The turn runner's reader reads the question from the request event (`inputReques
 The scheduler takes `resume` and changes only how a node's first activation starts (ADK's `startNodeTask`):
 
 - A prior run with an output or a route and no open interrupt is done. The node completes at once with them and emits `node_resumed` (`from: 'stored'`), not `node_start` and `node_end`. Nothing that stores events on `node_end` stores anything for it, as ADK wrote nothing.
-- A paused prior run of a node that does not rerun on resume (`rerunsOnResume`: a tool node, a join, a route step) completes with its answers (`from: 'answers'`).
+- A paused prior run of a node that does not rerun on resume (`rerunsOnResume`: a tool node, a decision, a join, a route step) completes with its answers (`from: 'answers'`).
 - Any other node runs. A paused one runs on the input it recorded, not on the trigger's, with every answer in `run.resumeInputs` and the interrupts its prior run paused on in `run.resumedInterruptIds`. A repeat activation in the same walk gets neither. Neither shortcut counts as a run, so run ids and branches are ADK's.
 
 An ask_user node rerun with an answer does not ask again. `runAskUserNode` writes the FunctionNode's output event and returns `{ reply, input }`: the last answer, and the input it asked about. The next node sees both. As it was on ADK, every answer reaches every ask_user node of the resumed walk, so a second one in a row takes the first answer.
@@ -181,7 +181,7 @@ An approval request raised by an agent node resumes too: the node continues its 
 |---|---|---|
 | the message | stored as the user's event under a new `e-` invocation id, before the walk; nothing is stored when the signal fired first | the Runner stored it |
 | the start | `workflowResume` on the session, every turn: the message's text as the walk's input, every node's prior runs, the answers. With nothing paused every node runs fresh | the rehydration ran on every message |
-| the walk | `runWorkflowGraph` with `askUserNodeRunner`, `toolNodeRunner` and `agentNodeRuntime` chained, under the turn's signal; every event through the agent node runtime's queue | the Workflow's node runners |
+| the walk | `runWorkflowGraph` with `askUserNodeRunner`, `toolNodeRunner`, `decisionNodeRunner` and `agentNodeRuntime` chained, under the turn's signal; every event through the agent node runtime's queue | the Workflow's node runners |
 | a node that gave up | `nodeErrorEvent` stored on the walk's `node_error` (source `workflow`), on the same queue; the walk's error rethrown once every event is stored and yielded, and the turn fails `NODE_FAILED` (`NODE_RUN_LIMIT` for the node-run ceiling, which ADK did not have) | the workflow's node-error event, then the Runner threw |
 | a paused walk | `workflowPauseEvent` stored after every node's event, with the text as the recorded input; the turn ends `input-required` with `result.approval` when a gated call waits (`pendingApproval`, which trusts the pause record over node turns stored after the request), else with `result.consent` when a node waits for a grant (`walkConsents`), else with `result.input` read from the request event | `recordInputForResume` |
 | a stopped walk | `InvocationAbortedError`, or any failure once the signal fired, ends the stream quietly; the turn fails with its stop reason | the Runner ended an aborted run without an error |

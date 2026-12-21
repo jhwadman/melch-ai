@@ -19,6 +19,9 @@
  */
 
 import { bundleReferences } from './loadSyndicate.ts';
+import type { SyndicateYamlConfig } from './loadSyndicate.ts';
+import { validateDecisionConfig } from './decisions/config.ts';
+import { bundleDecisions, decisionLoader, nestedWithDecisions, resolveDecisions } from './decisions/references.ts';
 import type { RegistryReader } from './loadSyndicate.ts';
 import { validateSyndicateConfig } from './syndicateSchema.ts';
 
@@ -145,9 +148,23 @@ export async function publishAgent(
     const bundled = bundleReferences(config, { agentsDir: options.agentsDir });
     if (bundled) config = { ...config, bundled_references: bundled };
   }
+  if (options.bundle !== false && isObject(config) && !('bundled_decisions' in config)) {
+    const decisions = bundleDecisions(config, isObject(config.bundled_references) ? config.bundled_references : {}, { agentsDir: options.agentsDir });
+    if (decisions) config = { ...config, bundled_decisions: decisions };
+  } else if (isObject(config) && isObject(config.bundled_decisions)) {
+    for (const [ref, decision] of Object.entries(config.bundled_decisions)) validateDecisionConfig(decision, `bundled:${ref}`);
+  }
   // The server validates every registry row at load (ADR 0018): an invalid
   // definition would publish fine and fail on its first request.
-  validateSyndicateConfig(structuredClone(config), `registry:${id}`);
+  const checked = validateSyndicateConfig(structuredClone(config), `registry:${id}`) as SyndicateYamlConfig;
+  // So would one whose workflow cannot use its decisions, or whose bundle lacks one.
+  if (options.bundle !== false || checked.bundled_decisions) {
+    const load = decisionLoader(checked);
+    for (const { ref, config: c } of [{ ref: '', config: checked }, ...nestedWithDecisions(checked.bundled_references)]) {
+      const { problems } = resolveDecisions(c, load);
+      if (problems.length) throw new Error(`registry:${id}: ${problems.map((p) => `${ref && `${ref} › `}${p.path.map(String).join('.')} — ${p.message}`).join('; ')}`);
+    }
+  }
   if (isPool(client)) {
     const rows = await sql(client, `Publishing ${id}`, 'SELECT melchizedek_registry_publish($1, $2::jsonb, $3, $4) AS version', [id, JSON.stringify(config), options.author ?? null, options.note ?? null]);
     return Number(rows[0]?.version);

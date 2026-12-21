@@ -4,6 +4,34 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
+## 1.22.0 — 2026-12-21
+
+Decision models get a file and an API of their own. Migration 0029 adds a
+price row; nothing breaking.
+
+- **Decision files.** `melchizedek-agents/decisions` (and the index) loads,
+  checks and runs a YAML of typed questions (`yes_no`, `choice`, `score`)
+  that a decision model answers with probabilities: `loadDecision`,
+  `runDecision`, `validateDecisionConfig`, `isDecisionFile`,
+  `decisionProvider`, `DecisionError`. A question's `min_confidence` marks a
+  weaker answer `unsure`. The files live in `decisions/` under the agents
+  folder; `examples/decisions/support_triage.yaml` is the pattern.
+- **Gemini Decision.** `gemini-decision-2` runs from a decision file, with
+  `GOOGLE_GENAI_API_KEY` or through a gateway, and changing `model:` to
+  `jev-latest` runs the same file on Jev. On an agent the id is refused when
+  the syndicate loads. Jev agents work as before.
+- **Decisions in a workflow.** A node `{ decision: decisions/x.yaml,
+  route_key: <question> }` runs a decision file and routes on an answer; a
+  routing map's `unsure` key catches an answer below its `min_confidence`.
+  The next agent gets the answers and, under `input`, the message.
+  `examples/support_desk.yaml` is the pattern.
+- **Decisions in a script.** `decide(file, input)` runs a file listed in
+  `script.decisions`, journalled and replayed like any other call.
+- **Everywhere a syndicate goes.** A registry version carries its decision
+  files (`bundled_decisions`) and its config hash follows them;
+  `CompileOptions` gains `loadDecision` and `decisionKey`, and the A2A server
+  passes a caller's own key; `validate`, `init` and the doctor cover the files.
+
 ## 1.20.2 — 2026-12-07
 
 A patch for masked tool results and the cost of an X page. No migration, nothing breaking.
