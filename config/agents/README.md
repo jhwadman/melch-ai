@@ -21,6 +21,10 @@ critic loops, an orchestrator answering in its own JSON schema,
 hierarchies, MCP tools, local open-weight models, the wiki gardeners). They are teaching material, not product — copy them, gut them,
 delete the whole directory; the engine runs fine without them.
 
+`examples/decisions/` holds decision files, not syndicates: typed questions a
+decision model answers with probabilities (`lib/decisions/config.ts`). Yours
+go in `decisions/` here, never at this folder's root.
+
 ## `templates/` — the production templates
 
 Ten job-shaped files built to be adapted and shipped: a conversational

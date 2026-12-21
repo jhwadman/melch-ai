@@ -28,6 +28,8 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { decisionLoader, decisionRefs } from '../decisions/references.ts';
+import type { LoadDecision } from '../decisions/references.ts';
 import type { SyndicateYamlConfig } from '../loadSyndicate.ts';
 import { enginePackageRoot } from '../paths.ts';
 
@@ -113,21 +115,31 @@ export function stableStringify(value: unknown): string {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`;
 }
 
-/** The config with every `yaml_reference` replaced by the loaded syndicate. */
+/** The config with every `yaml_reference` replaced by the loaded syndicate, and the decision files it names added, when it names any. */
 export function inlineReferences(
   config: SyndicateYamlConfig,
   loadNested: (ref: string) => SyndicateYamlConfig,
   seen: Set<string> = new Set(),
+  loadDecision: LoadDecision = decisionLoader(config),
 ): Record<string, unknown> {
+  const refs = decisionRefs(config);
+  const decisions = refs.map((ref) => {
+    try {
+      return [ref, loadDecision(ref)];
+    } catch (err: unknown) {
+      return [ref, { unresolved: ref, error: err instanceof Error ? err.message : String(err) }];
+    }
+  });
   return {
     ...config,
+    ...(refs.length ? { resolved_decisions: Object.fromEntries(decisions) } : {}),
     subagents: (config.subagents ?? []).map((sub) => {
       if (!sub.yaml_reference || seen.has(sub.yaml_reference)) return sub;
       const next = new Set(seen);
       next.add(sub.yaml_reference);
       let nested: Record<string, unknown>;
       try {
-        nested = inlineReferences(loadNested(sub.yaml_reference), loadNested, next);
+        nested = inlineReferences(loadNested(sub.yaml_reference), loadNested, next, loadDecision);
       } catch (err: unknown) {
         nested = { unresolved: sub.yaml_reference, error: err instanceof Error ? err.message : String(err) };
       }
@@ -144,8 +156,9 @@ export function inlineReferences(
 export function configDigest(
   config: SyndicateYamlConfig,
   loadNested: (ref: string) => SyndicateYamlConfig,
+  loadDecision: LoadDecision = decisionLoader(config),
 ): string {
-  const resolved = inlineReferences(config, loadNested);
+  const resolved = inlineReferences(config, loadNested, new Set(), loadDecision);
   return createHash('sha256').update(stableStringify(resolved)).digest('hex').slice(0, 16);
 }
 

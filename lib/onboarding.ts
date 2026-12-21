@@ -89,6 +89,8 @@ export interface Level {
 /** Shipped templates and examples by the tier their models imply, and which declare an OAuth grant. */
 export interface ShippedIndex {
   byTier: Partial<Record<Tier, string[]>>;
+  /** Those that run a decision file: Gemini's decisions are not served on Vertex AI here (lib/decisions/providers.ts). */
+  withDecisions: string[];
   withGrants: string[];
   /** Files that carry a commented-out `oauth2:` grant to start from. */
   grantExamples: string[];
@@ -117,7 +119,7 @@ export function packageRoot(from: string = fileURLToPath(import.meta.url)): stri
  */
 export function shippedIndex(root: string = packageRoot()): ShippedIndex {
   const agentsDir = join(root, 'config', 'agents');
-  const index: ShippedIndex = { byTier: {}, withGrants: [], grantExamples: [], templates: [] };
+  const index: ShippedIndex = { byTier: {}, withDecisions: [], withGrants: [], grantExamples: [], templates: [] };
   for (const dir of ['templates', 'examples']) {
     const full = join(agentsDir, dir);
     if (!existsSync(full)) continue;
@@ -128,6 +130,7 @@ export function shippedIndex(root: string = packageRoot()): ShippedIndex {
       const d = diagnoseSyndicate(`${dir}/${f}`, agentsDir);
       if (d.error) continue;
       (index.byTier[d.tier] ??= []).push(label);
+      if (d.rows.some((r) => r.role === 'decision')) index.withDecisions.push(label);
       if (d.grants?.length) index.withGrants.push(label);
       else if (/^\s*#\s+oauth2:\s*$/m.test(readFileSync(join(full, f), 'utf-8'))) index.grantExamples.push(label);
     }
@@ -317,7 +320,7 @@ export const LEVELS: readonly Level[] = [
     ],
     confirm: 'one `endpoint` line per provider on a cloud platform, with no ✗; the credential chain itself is not exercised by the doctor.',
     runs: (s) => [
-      `Gemini on Vertex AI: ${list(s.byTier.gemini)}`,
+      `Gemini on Vertex AI: ${list(s.byTier.gemini?.filter((f) => !s.withDecisions.includes(f)))}`,
       `Claude on Bedrock or Vertex AI: ${list(s.byTier.anthropic)}`,
       `GPT on Azure OpenAI: ${list(s.byTier.openai)}`,
     ],

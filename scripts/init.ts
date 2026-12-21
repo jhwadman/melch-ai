@@ -38,6 +38,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMap, isScalar, isSeq, parse, parseDocument, type Pair, type Scalar, type YAMLMap } from 'yaml';
 
+import { decisionRefs } from '../lib/decisions/references.ts';
 import { loadEnv, isPlaceholderValue } from '../lib/loadEnv.ts';
 import { assignMemoryNamespace } from '../lib/memory/namespace.ts';
 import { fitSampling, rebase } from '../lib/modelBase.ts';
@@ -257,6 +258,19 @@ export function initProject(opts: InitOptions): InitResult {
         writeFileSync(target, withoutShipped);
         result.namespace = assignMemoryNamespace(target, opts.random).namespace;
       }
+    }
+    // The decision files it names, as shipped: only a decision model runs one, so none moves to another provider.
+    for (const ref of decisionRefs(parse(text) ?? {})) {
+      const from = SHIPPED_DIRS.map((dir) => join(root, 'config', 'agents', dir, ref)).find((p) => existsSync(p));
+      if (!from) throw new Error(`${name} names '${ref}', which the package does not ship.`);
+      const to = join(agentsDir, ref);
+      if (existsSync(to) && !opts.force) {
+        result.skipped.push(relative(cwd, to));
+        continue;
+      }
+      mkdirSync(dirname(to), { recursive: true });
+      copyFileSync(from, to);
+      result.written.push(relative(cwd, to));
     }
     // Nested syndicates resolve by name from the same directory.
     const nested = ((parse(text) ?? {}).subagents ?? [])

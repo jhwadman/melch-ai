@@ -135,6 +135,7 @@ test('same graph as the ADK compile: every shipped workflow syndicate', async ()
   for (const file of files) {
     const cfg = loadSyndicate(file);
     assert.ok(isWorkflowSyndicate(cfg), file);
+    if (Object.values(cfg.workflow.nodes ?? {}).some((n) => n.decision)) continue; // ADK has no decision node to compare with (tests/workflowDecisionNode.test.ts runs these).
     assert.deepEqual(graphShape(buildWorkflowGraph(cfg)), await adkShape(`shipped-${file}`, cfg), file);
   }
 });

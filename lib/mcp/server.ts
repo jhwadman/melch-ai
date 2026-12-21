@@ -124,6 +124,8 @@ export interface McpServerOptions {
   memoryService?: MemoryService;
   /** Model resolution; default the registry on the server's own environment. */
   resolveModel?: CompileOptions['resolveModel'];
+  /** The key a decision file's model runs on, when it is not the server's (CompileOptions.decisionKey). */
+  decisionKey?: CompileOptions['decisionKey'];
   /** Wall-clock budget per turn, ms. 0 or undefined = none. */
   taskTimeoutMs?: number;
   /** Concurrent turns across every syndicate. 0 = unlimited. */
@@ -290,6 +292,7 @@ export function createMcpServer(options: McpServerOptions): MelchMcpServer {
   const resolver = options.resolveModel ?? ((modelName?: string) => resolveModel(modelName));
   const compileFor = (_ctx: A2AContext): CompileOptions => ({
     resolveModel: resolver,
+    ...(options.decisionKey ? { decisionKey: options.decisionKey } : {}),
     onUnknownTool: (tool: string) => warn(`Unknown tool '${tool}' — skipping.`),
     log,
   });

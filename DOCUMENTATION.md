@@ -132,8 +132,8 @@ Field reference:
 | `memory_extraction_model` | root | The model that distils this syndicate's turns into memory records (long-term only); any model id. Default: the deployment's `MEMORY_EXTRACTION_MODEL`. |
 | `memory_retention_days` | root | Days a fact in this syndicate's namespace is kept; the server deletes older facts when it loads the syndicate and daily after. Requires `memory_namespace` (never applied to the shared default namespace). |
 | `dispatch` | root | Switches the syndicate from DELEGATE to PLAN-DISPATCH routing (§6). `default_route` (required) names the fail-static subagent; `route_key` / `reason_key` name the router's JSON properties (defaults `route` / `reason`). Honoured by every surface (the CLI, the server, the worker, evals). |
-| `workflow` | root | Switches the syndicate to a WORKFLOW (§6): a graph whose nodes are its agents plus declared `join`, `map`, `tool` and `ask_user` nodes, and whose `edges` say what runs after what and on which route. The orchestrator is a node like any other; nothing delegates. Cannot be combined with `dispatch`. Contract: `lib/workflow.ts`; worked example: `examples/pipeline.yaml`. |
-| `script` | root | Switches the syndicate to a SCRIPT ([ADR 0137](./wiki/decisions/0137-script-orchestration-and-sandboxed-code.md)): `source` is one JavaScript module, run in the engine's QuickJS sandbox, whose default export gets `{ message, transcript, variables, agent, tool, askUser, parallel, now, random, log }` and returns the answer. `models` lists the models `agent(name, input, { model })` may move a call to; `tools` the registry tools `tool(name, args)` may run. `askUser` pauses the turn; the next message replays the run's journal on the source it pinned. Needs `MELCHIZEDEK_CODE_SANDBOX=on`; cannot be combined with `dispatch` or `workflow`; the agents may not pause inside themselves (no `require_approval`, `ask_user` tool, local skill scripts or authorization_code grants). `{{token}}` does not touch `source`. |
+| `workflow` | root | Switches the syndicate to a WORKFLOW (§6): a graph whose nodes are its agents plus declared `join`, `map`, `tool`, `decision` and `ask_user` nodes, and whose `edges` say what runs after what and on which route. The orchestrator is a node like any other; nothing delegates. Cannot be combined with `dispatch`. Contract: `lib/workflow.ts`; worked example: `examples/pipeline.yaml`. |
+| `script` | root | Switches the syndicate to a SCRIPT ([ADR 0137](./wiki/decisions/0137-script-orchestration-and-sandboxed-code.md)): `source` is one JavaScript module, run in the engine's QuickJS sandbox, whose default export gets `{ message, transcript, variables, agent, tool, decide, askUser, parallel, now, random, log }` and returns the answer. `models` lists the models `agent(name, input, { model })` may move a call to; `tools` the registry tools `tool(name, args)` may run; `decisions` the decision files `decide(file, input)` may run. `askUser` pauses the turn; the next message replays the run's journal on the source it pinned. Needs `MELCHIZEDEK_CODE_SANDBOX=on`; cannot be combined with `dispatch` or `workflow`; the agents may not pause inside themselves (no `require_approval`, `ask_user` tool, local skill scripts or authorization_code grants). `{{token}}` does not touch `source`. |
 | `retries` | root | Self-correction, on by default ([ADR 0034](./wiki/decisions/0034-self-correction.md)): `model_errors` (default 2) retries a model reply marked malformed (`MALFORMED_FUNCTION_CALL`) instead of failing the turn; `tool_errors` (default 3) answers a tool that threw with structured reflection guidance and caps its retries. `0` turns either off. Every retry is a model call under `max_steps`. |
 | `guards` | root | Optional list of post-answer guard NAMES (`lib/guards/index.ts`). Each runs after the answering turn and before the reply publishes, receiving the final text plus every tool-result text of that turn, and rewrites in place rather than re-asking the model; its notes land in the `[STATUS]` stream. Guards declared by a syndicate reached through `yaml_reference:` count too — the server resolves the union via `collectGuards()`. Resolved by name, never by module path, so adding one is a deliberate act in code; **the published registry ships one, `science`** (citation checks for `research.yaml`); `registerGuard()` adds your own from code, and an unregistered name is warned about and skipped. |
 | `name` / `model` / `instruction` | agent | The agent triple. Any Gemini id, `claude-*`, or `ollama/*` for open-weight local models (see §5). |
@@ -553,6 +553,32 @@ adapter sends; the classifier and all four ids were run live through
 Vercel AI Gateway on 2026-10-23 (answers in 150 to 715 ms); TypeSafe's own
 API and OpenRouter's route were not.
 
+**Decision files.** A decision model needs no agent. A decision file, in
+`decisions/` under the agents folder, holds a `decision_name`, a `model`
+(`jev-*` or `gemini-decision-*`), a `context` and typed `questions`:
+`yes_no`, `choice` (2 to 255 `options`) or `score` (2 to 10 `levels`), each
+with an `ask` and an optional `min_confidence`, below which its answer comes
+back marked `unsure`.
+
+```ts
+import { loadDecision, runDecision } from 'melchizedek-agents/decisions';
+
+const triage = loadDecision('decisions/support_triage.yaml');
+const { answers, unsure } = await runDecision(triage, message);
+answers.department.value;       // 'technical'
+answers.department.confidence;  // 0.98
+```
+
+`gemini-decision-2` posts to Google's Decisions API with
+`GOOGLE_GENAI_API_KEY`, or to a gateway's System One route; it is not served
+on Vertex AI here, and on an agent it is refused at load. A failure is a
+`DecisionError` with a `DECISION_*` code. `validateDecisionConfig` checks a
+parsed file, `isDecisionFile` tells one from a syndicate, and
+`decisionProvider` names a model's provider. Each call is a row in the
+ledger with its tokens and cost, never the input or the answers (a failed
+call records the provider's message, which may quote the input). A workflow
+runs one as a `decision:` node and a script with `decide()` (§6). ADR 0174.
+
 **Which path wins.** By default a provider's own key wins for its
 provider and the gateway serves only what has no key (ADR 0012).
 `MODEL_GATEWAY_PREFER=gateway` turns that round: every cloud id goes
@@ -834,8 +860,8 @@ calls), and `syndicate.usage` carries `cache_read` / `cache_write` per
 model. `model_pricing.cache_read_per_mtok` / `cache_write_per_mtok` price
 them (migration 0017; NULL prices them as input), seeded for Anthropic and
 OpenAI from their price lists (ADR 0139). Migration 0019 adds DeepSeek (at
-its peak rate) and Moonshot Kimi rows; 0022 adds TypeSafe Jev (input only,
-output free).
+its peak rate) and Moonshot Kimi rows; 0022 adds TypeSafe Jev and
+0029 `gemini-decision-2` (input only, output free).
 **A program's run.** A program that runs several turns records itself
 with `traceRun({ name, id?, meta? }, fn)` and `traceStep(name, fn, { meta? })`
 (from the package index, or `melchizedek-agents/observability/run`; ADR
@@ -1511,7 +1537,7 @@ a rollback.** The library is `melchizedek-agents/registry`.
 A syndicate is versioned as a unit. `publish` reads every nested
 `yaml_reference` the definition reaches (nested ones of nested ones too) from
 the agents root, validates each, and stores them with it under
-`bundled_references`; the server loads nested syndicates of that version from
+`bundled_references` (and the decision files they name under `bundled_decisions`); the server loads nested syndicates of that version from
 the bundle, never from files that may have changed since. Change a nested file
 and the parent changes only when it is published again. `--no-bundle` stores
 the references bare, to resolve from files at run time; a version published
@@ -1796,7 +1822,8 @@ message; a join hands on `{ <predecessor>: <output>, … }`.
 exactly one kind: `join: true`; `map: <Agent>` (runs the agent once per
 item of a list input, concurrently, `max_parallel` at a time, and outputs
 the list of results); `tool: <registry name>` (runs the tool with the
-node input as its arguments); `ask_user: "<question>"` (below). An entry
+node input as its arguments); `decision: <file>` and `ask_user:
+"<question>"` (both below). An entry
 named after an agent carries modifiers only: `route_key`, `retry`
 (`max_attempts`, `initial_delay`, `max_delay`, `backoff_factor`, in
 seconds; `jitter`, the backoff's randomness, 0 for none; `exceptions`,
@@ -1804,6 +1831,32 @@ the error names to retry on, every error when absent) and `timeout`
 (seconds), which any node but a `map` may carry. A map's items run under
 the mapped agent's own `retry` and `timeout`, so a `map` entry refuses
 both and the load error names the agent's entry instead.
+
+**A decision.** `decision: decisions/<name>.yaml` runs a decision file
+(§3) on the node input. Its output is an object: each question's value
+by name, `decision` (the full result, with probabilities) and `input`
+(what was decided on, so the agent after it can read the message). To
+route on an answer, set `route_key` to the question's name; the map's
+keys are then its answers (`true` and `false`, an option, or a level),
+and the output adds the `route` taken:
+
+```yaml
+workflow:
+  edges:
+    - [START, Triage, { billing: Billing, technical: Technical, unsure: Clarify, default: FrontDesk }]
+    - [Clarify, FrontDesk]
+  nodes:
+    Triage: { decision: decisions/support_triage.yaml, route_key: department }
+    Clarify: { ask_user: "Is this about a charge, something not working, or something else?" }
+```
+
+An answer below its question's `min_confidence` takes the `unsure` route,
+or `default` when there is none; the map must have one of the two. The
+file is loaded before the first node runs, and a missing file, a question
+it does not ask, a key that is not one of its answers, or an answer with
+no route and no `default` stops the turn there. Worked example:
+`examples/support_desk.yaml`. A registry version carries its decision
+files in `bundled_decisions` and decides from those.
 
 **The pause.** An `ask_user` node ends the turn `input-required`
 (`result.input`: the node, the question, and what it was asked about).

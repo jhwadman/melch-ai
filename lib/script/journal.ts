@@ -42,7 +42,7 @@ import type { PendingInput } from '../workflowConfig.ts';
 
 /** What a script calls. */
 /** What a script calls; `end` marks a resumed run that finished, so the next message starts a new one. */
-export type ScriptCallKind = 'agent' | 'tool' | 'askUser' | 'now' | 'random' | 'end';
+export type ScriptCallKind = 'agent' | 'tool' | 'decide' | 'askUser' | 'now' | 'random' | 'end';
 
 /** `actions.agentState.script_call`. */
 export interface ScriptCallRecord {
