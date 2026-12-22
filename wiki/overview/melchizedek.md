@@ -1,7 +1,7 @@
 ---
 type: overview
 title: Melchizedek
-description: A headless multi-agent orchestration framework on its own agent loop — YAML-defined syndicates, five-provider model optionality, Supabase persistence and memory, MCP and A2A interop.
+description: A headless multi-agent orchestration framework on its own agent loop — YAML-defined syndicates, multi-provider model optionality, Postgres or Supabase persistence and memory, MCP and A2A interop.
 tags:
   - overview
 generated:
@@ -21,12 +21,12 @@ Its parts, each documented in this bundle:
 - [Architecture](/overview/architecture.md) — how the pieces fit, and why the work is divided among subagents at all.
 - [Syndicates](/agents/) — one document per agent team, generated from the YAML truth.
 - [Tool contracts](/tools/tool-contracts.md) — define a tool once (zod), serve it to agents and MCP clients alike; see the [tool layer](/tools/).
-- [Provider routing](/models/provider-routing.md) — `model:` strings route across Gemini, Claude, GPT, Grok, and local Ollama; availability follows API keys.
+- [Provider routing](/models/provider-routing.md) — `model:` strings route across Gemini, Claude, GPT, Grok, Kimi, DeepSeek, Jev, a gateway and local Ollama; availability follows API keys.
 - [Memory](/memory/architecture.md) — session transcripts distilled into supersedable facts with hybrid vector recall, on the [canonical schema](/memory/schema.md).
 - [MCP](/protocols/mcp.md) and [A2A](/protocols/a2a.md) — reaching tools outward and serving agents outward.
 - [Operations](/operations/) — [setup paths](/operations/setup.md) and [failure modes](/operations/failure-modes.md).
 - [The agent-skills suite](/operations/agent-skills.md) — thirteen SKILL.md skills, shipped in the package and installable as a plugin in Claude Code and Antigravity, that teach a coding agent to find, run, author, serve and remember with syndicates; written by [the Scribe](/agents/scribe.md) from briefs.
 
-This repository is the source of the engine and of the npm package `melchizedek-agents`, which ships the compiled engine, nine command-line bins (`melchizedek-serve`, `-chat`, `-doctor`, `-skills`, `-worker`, `-db`, `-registry`, `-init`, `-codemod`), the starter-pack and template syndicates, the database migrations and the skills suite.
+This repository is the source of the engine and of the npm package `melchizedek-agents`, which ships the compiled engine, command-line bins (`melchizedek-agents`, the entry command, and `melchizedek-serve`, `-mcp`, `-chat`, `-doctor`, `-skills`, `-worker`, `-db`, `-registry`, `-init`, `-setup`, `-codemod`), the starter-pack and template syndicates, the database migrations and the skills suite.
 
 This bundle is itself a subsystem: an [OKF knowledge bundle](/meta/wiki-system.md) built and gardened by the framework's own tools.

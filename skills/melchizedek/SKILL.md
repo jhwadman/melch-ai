@@ -46,6 +46,7 @@ Plain `npx melchizedek-agents init` writes `config/agents/conversational.yaml` (
 - `scribe.yaml` — The Scribe: writes one document from a brief and audits it before returning (see `melchizedek-scribe`); tier `gemini`.
 - `classifier.yaml` — Classifier: classifies a support message into team, urgency, and human-review flag as typed JSON; tier `typesafe` (`TYPESAFE_API_KEY` or a gateway key).
 - `connectors.yaml` — Connectors: connects one agent to multiple `mcp_servers:` with per-server tool allowlists; tier `gemini`, plus the demo catalog and wiki servers.
+- `support_desk.yaml` — Support Desk: a `workflow:` whose first node runs the decision file `decisions/support_triage.yaml`, routes the message to a specialist, and asks the person when the decision is unsure; tier `gemini`.
 - `event_assistant.yaml` — Event Assistant: answers questions about one event through one read-only MCP tool; tier `keyless`, plus the capstone MCP server.
 - `research.yaml` — Research: answers clinical and biomedical questions from trial registries and literature with linked claims; tier `gemini`.
 

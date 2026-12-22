@@ -64,7 +64,7 @@ are the two most common clone paths spelled out.
 
 ## 0. The keyless path (open weights, fully local)
 
-Three syndicates run with no API key, no account, and no data leaving your
+These syndicates run with no API key, no account, and no data leaving your
 machine — every agent in them is an open-weight model served by Ollama:
 
 ```bash
@@ -88,7 +88,7 @@ page read by the Summarizer overflows: start it with
 `OLLAMA_CONTEXT_LENGTH=16384 ollama serve` before summarizing URLs.
 
 Model ids namespaced `ollama/…` (e.g. `ollama/qwen3:8b`) route through
-`lib/models/ollamaLlm.ts` to Ollama's OpenAI-compatible endpoint at
+`lib/models/ollamaAdapter.ts` to Ollama's OpenAI-compatible endpoint at
 `http://localhost:11434/v1`. Everything else below opens with a key.
 
 ## 2. Install and configure
@@ -294,7 +294,7 @@ console.log(result.text);
 |---|---|
 | `Gemini API Key is not configured` | `.env` missing or key not set — step 2. |
 | `[400] Tool call context circulation is not enabled` | The agent's `model:` is too old for agent transfer. Use `gemini-4-hydrogen` or any Gemini 3 or later model (all shipped configs already do). |
-| `Model not found` for `claude-*` / `gpt-*` / `grok-*` / `kimi-*` / `deepseek-*` / `jev-*` | The matching provider key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `XAI_API_KEY` / `MOONSHOT_API_KEY` / `DEEPSEEK_API_KEY` / `TYPESAFE_API_KEY`) is not set in `.env`, so the provider wasn't registered — `npm run doctor` names the variable. Or set `MODEL_GATEWAY` + `MODEL_GATEWAY_API_KEY` once for every cloud provider (web search then runs as the gateway's own). |
+| `Model not found` for `claude-*` / `gpt-*` / `grok-*` / `kimi-*` / `deepseek-*` / `jev-*` | The matching provider key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `XAI_API_KEY` / `MOONSHOT_API_KEY` / `DEEPSEEK_API_KEY` / `TYPESAFE_API_KEY`) is not set in `.env`, so the call has no key to use — `npm run doctor` names the variable. Or set `MODEL_GATEWAY` + `MODEL_GATEWAY_API_KEY` once for every cloud provider (web search then runs as the gateway's own). |
 | `TYPESAFE_SCHEMA_REQUIRED` / `TYPESAFE_SCHEMA_UNSUPPORTED` | A `jev-*` agent has no `output.schema`, or one of its properties is not a decision Jev can make. Give every property a decision shape: a boolean, a string with `enum` or a `oneOf` of described constants, or an integer whose `oneOf` describes the levels 0..n-1; the error names the property. `examples/classifier.yaml` is the pattern. |
 | `GATEWAY_HTTP_ERROR … 404/400` | The gateway rejected the mapped model id. Fix the name once in `.env`: `MODEL_GATEWAY_MODEL_MAP=<your id>=<the gateway's id>`. `GATEWAY_KEY_MISSING` means `MODEL_GATEWAY` is set without `MODEL_GATEWAY_API_KEY`. |
 | `OLLAMA_UNREACHABLE` for `ollama/*` | Ollama isn't running — start the app or `ollama serve`; then check the model is pulled (`ollama list`). |

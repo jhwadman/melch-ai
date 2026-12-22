@@ -27,9 +27,9 @@ go in `decisions/` here, never at this folder's root.
 
 ## `templates/` — the production templates
 
-Ten job-shaped files built to be adapted and shipped: a conversational
+Job-shaped files built to be adapted and shipped: a conversational
 agent, support triage, a three-layer research brief, a review panel, a
-policy-checked drafting loop, and one template for each memory tier
+policy-checked drafting loop, a prompt writer, and one template for each memory tier
 (short-term intake, a session case desk, long-term account memory), plus
 the research desk and a systems operator that reaches your own systems
 over MCP. `templates/README.md` maps them; each header says what to change

@@ -50,8 +50,9 @@ its dates, units, and sources all participate in semantic recall:
 
 The header fields are also parsed into dedicated columns (`tag`,
 `fact_date`, `source`, `status`, `keys`, `superseded_by`) so recall can use
-more than similarity (see Phase 2). Schema: base tables in the root README;
-upgrades via [`db/memory_v2.sql`](../../db/memory_v2.sql).
+more than similarity (see Phase 2). Schema: the numbered migrations in
+[`db/migrations/`](../../db/migrations/), installed and upgraded by
+`npx melchizedek-agents db apply` (or `print`, for the SQL editor).
 
 ## 3. The core pipeline
 
@@ -122,6 +123,10 @@ Every fact and every session row is keyed by:
 user_key = {appName}/{userId}
 ```
 
+`appName` is the syndicate's `memory_namespace` when it declares one; without
+one it is `melchizedek-a2a` on the A2A server and the syndicate's name in the
+CLI.
+
 Retrieval is filtered by `user_key` in Postgres, so facts can never cross
 keys. **The entire silo therefore depends on `userId` being distinct per
 human.** Where `userId` comes from, by entry point:
@@ -129,8 +134,10 @@ human.** Where `userId` comes from, by entry point:
 | Entry point | userId | Silo granularity |
 |---|---|---|
 | CLI (`syndicate_chat.ts`) | `MELCHIZEDEK_USER_ID` env var, default `local-user` | one bucket per env value — everyone at the terminal shares unless you set it |
-| A2A server, no header | `a2a-{sha256(apiKey)[:16]}` | one bucket per API key — all end users behind one backend key SHARE memory |
-| A2A server + `X-User-Id` | `a2a-{keyhash}/{X-User-Id}` | **one bucket per end user** — this is the mode for sites/apps |
+| A2A server (shared secret, the server's keys), no header | `default` | one bucket — all end users SHARE memory |
+| A2A server + `X-User-Id` | `{X-User-Id}` | **one bucket per end user** — this is the mode for sites/apps |
+| A2A server, `A2A_KEY_MODE=byok` | `a2a-{sha256(apiKey)[:16]}`, then `/{X-User-Id}` when sent | one bucket per API key, or per end user beneath it |
+| A2A server, `A2A_AUTH=callers`, `jwt` or `header` | the caller's scope (with `/{X-User-Id}` beneath it for `callers`), the token's user claim, or the gateway's header | see [A2A, Identity and keys](../../wiki/protocols/a2a.md) |
 
 ### Deploying an agent (e.g. the Patient Advocate) behind a website
 
@@ -140,22 +147,24 @@ A2A request:
 ```bash
 curl -X POST https://your-server/patient_advocate/a2a/jsonrpc \
   -H "Authorization: Bearer $A2A_SERVER_SECRET" \
-  -H "X-API-Key: $BACKEND_GEMINI_KEY" \
-  -H "X-Provider: google" \
   -H "X-User-Id: user-8f3a2c" \
   -H "Content-Type: application/json" \
   -d '{ "jsonrpc": "2.0", "id": 1, "method": "message/send", ... }'
 ```
+
+Under `A2A_KEY_MODE=byok` the request also carries `X-API-Key` and
+`X-Provider`.
 
 Rules of the header:
 
 - Format: `[A-Za-z0-9._-]{1,64}` — anything else is rejected with 400.
   Use your app's opaque account id, never an email or name (the id appears
   in keys and logs).
-- The id is **namespaced beneath the caller's API-key hash**
-  (`a2a-{keyhash}/{id}`), so two different callers using the same id can
-  never touch each other's silos — a caller can only reach silos it could
-  have written.
+- With caller tokens or BYOK the id is **namespaced beneath the caller**
+  (its scope, or `a2a-{keyhash}`), so two different callers using the same id
+  can never touch each other's silos — a caller can only reach silos it could
+  have written. Under one shared secret with the server's keys there is no
+  such prefix: any holder of the secret can act as any user.
 - **The server trusts the header within the caller's silo.** Authenticate
   your users BEFORE putting their id in it; a site that lets visitors
   choose arbitrary ids has defeated its own siloing.
@@ -185,9 +194,9 @@ numbers only and are not erased. Programmatic
 equivalent: `eraseScope(client, scopeKey)` in `lib/memory/erase.ts`;
 `SupabaseVectorMemoryService.deleteUserMemory(userKey)` deletes facts only.
 
-**Scope caveat:** this clears `adk_memory_facts` only. Session transcripts
-in `adk_sessions` are a separate store; full erasure of a user requires
-clearing their rows there as well (`npm run db:purge` wipes ALL sessions —
+**Scope caveat:** `deleteUserMemory` clears `adk_memory_facts` only. Session
+transcripts in `adk_sessions` are a separate store; to erase a user fully use
+`DELETE /memory` or `eraseScope` (`npm run db:purge` wipes ALL sessions —
 dev only).
 
 ### Hand-clearing individual records (`npm run memory`)
@@ -260,11 +269,12 @@ tier. It belongs to the server environment only.
 - **Embedding dimensionality is a hard coupling.** `embedding vector(768)`
   in the table schema must match `MEMORY_EMBEDDING_DIMENSIONS` (default
   768). The embedder refuses a vector of any other length. Changing the
-  embedding model needs every stored row re-embedded.
+  embedding model needs every stored row re-embedded: `npm run memory --
+  reembed` (a dry run unless `--yes`).
 - **Structured columns require the v2 schema.** Inserts write `tag`,
   `fact_date`, `source`, `status`, `keys` — a database still on the v1
-  table shape will reject them. Run `db/memory_v2.sql` (or the v2 create
-  block in the README) before upgrading the code.
+  table shape will reject them. Run `npx melchizedek-agents db apply` before
+  upgrading the code.
 - **Extraction is lossy and costs one model call per ingestion.** What the
   extractor discards is gone; what it stores wrong persists wrong. On the
   A2A server, ingestion runs after the reply is delivered so it never adds

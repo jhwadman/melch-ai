@@ -43,6 +43,7 @@ The starter pack (file → name → what it does → tier / extra requirement):
 - scribe.yaml → The Scribe → writes one document from a technical brief and audits it against the brief before returning it (the melchizedek-scribe skill) → gemini
 - classifier.yaml → Classifier → one decision model reads a support message and returns its team, its urgency and whether a person must look first, as typed JSON with calibrated confidence → typesafe (TYPESAFE_API_KEY, or a gateway key)
 - connectors.yaml → Connectors → one agent reaching several MCP servers (`mcp_servers:`), each with the tools it may use from it → gemini, plus the demo catalog and wiki servers
+- support_desk.yaml → Support Desk → a workflow whose first node runs the decision file decisions/support_triage.yaml, routes the message to a specialist and asks the person when the decision is unsure → gemini
 - event_assistant.yaml → Event Assistant → the course capstone's smallest syndicate: one agent answering questions about one event through one read-only MCP tool → keyless, plus the capstone's MCP server
 - research.yaml → Research → questions about clinical and biomedical evidence, answered from trial registries and the literature with every claim linked → gemini
 
