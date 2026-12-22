@@ -554,6 +554,7 @@ function needsOf(agent: Partial<AgentNeedsInput> & { tools?: string[] }, delegat
     outputSchema: agent.outputSchema,
     generateContentConfig: agent.generateContentConfig,
     reasoning: agent.reasoning,
+    thinkingConfig: agent.thinkingConfig,
     delegates,
   };
 }
