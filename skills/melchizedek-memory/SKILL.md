@@ -18,7 +18,7 @@ Without Supabase credentials, both persistent modes fall back to in-memory sessi
 1. Create a project at supabase.com and add its Project URL and `service_role` key to `.env` as `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 2. Run `npx melchizedek-agents db print` and paste what it prints into the Supabase SQL Editor, or run `npx melchizedek-agents db apply` with `DATABASE_URL` set (section 4 of `DOCUMENTATION.md` describes both). The schema enables `pgvector`, creates `adk_sessions` and `adk_memory_facts` (a 768-dimension embedding beside `tag`, `fact_date`, `source`, `status`, `keys`, and `superseded_by`), creates the indexes, and defines the `match_memory_facts` similarity function.
 3. For an older install, apply the schema again: the migrations are numbered and each records itself, and they subsume `db/memory_v2.sql`.
-4. Run `db/hardening.sql` in the same editor to enable deny-by-default row-level security so the `anon` key cannot read the session or memory tables over the REST API.
+4. Check that `db/hardening.sql` was applied (`db print` and `db apply` include it): its deny-by-default row-level security means the `anon` key cannot read the session or memory tables over the REST API.
 
 ## What gets stored
 

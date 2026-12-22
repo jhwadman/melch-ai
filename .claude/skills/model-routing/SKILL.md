@@ -18,16 +18,21 @@ metadata:
 | `grok-*` | xAI | `XAI_API_KEY` |
 | `kimi-*` | Moonshot AI (Kimi) | `MOONSHOT_API_KEY` |
 | `deepseek-*` | DeepSeek | `DEEPSEEK_API_KEY` |
+| `jev-*` | TypeSafe (Jev, a decision model) | `TYPESAFE_API_KEY` |
 | anything else | Gemini (the default) | `GOOGLE_GENAI_API_KEY` (or `GEMINI_API_KEY`) |
 
 The fallback is silent and deliberate: a typo in a `claude-` id does not error,
 it becomes a Gemini call. When an agent answers in an unexpected voice, check
 the id against this table before reading the prompt. `providerMap.ts` is a
-**leaf module** — no imports — keep it dependency-free.
+**leaf module**: it imports only `credentialSource.ts`; keep it that way.
+
+A `gemini-decision-*` id runs only in a decision file (`lib/decisions/`,
+`wiki/models/decisions.md`); an agent that names one is refused at load.
 
 The transport is a second decision (`lib/models/gateway.ts`): a provider's own
 adapter whenever its key is present; a configured gateway (`MODEL_GATEWAY`)
-only when it is absent.
+only when it is absent. `MODEL_GATEWAY_PREFER=gateway` reverses that, and
+`MODEL_GATEWAY_EXCEPT` names the providers that take the opposite (ADR 0145).
 
 `resolveAdapter` (`lib/models/adapterResolver.ts`) turns the id into its
 provider's adapter over that prefix table, with the gateway rule, BYOK key
@@ -41,7 +46,7 @@ populate: the id is resolved at compile time, per agent.
 
 One `ModelAdapter` per provider on the engine's model contract
 (`lib/models/contract.ts`): `claudeAdapter.ts`, `gptAdapter.ts`,
-`grokAdapter.ts`, `geminiAdapter.ts` (on `@google/genai`), and the
+`grokAdapter.ts`, `jevAdapter.ts` (System One), `geminiAdapter.ts` (on `@google/genai`), and the
 chat-completions four, `kimiAdapter.ts`, `deepseekAdapter.ts`, `ollamaAdapter.ts` and
 `gatewayAdapter.ts` on `chatCompletionsAdapter.ts`. `fallbackAdapter.ts`
 wraps an agent's `model` and `fallback_model`. The native loop calls the
@@ -50,6 +55,10 @@ adapter directly, and that call is where `max_steps`, cancellation, the
 declarations come from `contractToolDeclaration()` (`schemaNormalize.ts`),
 never from a tool's private fields. A provider quirk belongs in its adapter, never at a call site
 and never in a prompt.
+
+`reasoning:` is the provider-neutral effort setting; `thinkingConfig:` is
+Gemini's own payload, sent as written, and an agent may set only one of them
+(ADR 0173, `wiki/models/gemini-adapter.md`).
 
 What each provider and transport can do — delegation, structured output, image
 parts, thinking with tools — is the capability matrix

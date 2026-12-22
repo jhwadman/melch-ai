@@ -111,7 +111,7 @@ decisions go to the owner.
 ## 5. Split into sessions
 
 1. **The lead writes the contract first**: the types, the `defineTool`
-   schemas, the YAML keys in `config/agents/syndicateSchema.yaml`, the
+   schemas, the YAML keys in `lib/syndicateSchema.ts`, the
    migration number. A session never invents a shared interface.
 2. **Disjoint file ownership.** Each session owns a list of paths; no two
    write the same file. Contract files are read-only to all of them.
@@ -161,10 +161,9 @@ file's phase status and fill **Baseline** with measured results. At the
 release gate: the version bump and `CHANGELOG.md` entry (`package-surface`),
 then the network. Two workspace skills cover that — `active-work-inventory`
 (every branch, worktree and session accounted for before a release) and
-`lyceum-sync` (every mirror of a fact in melchizedek-deploy, melch-app, melch
-and lyceumagents). They live in `~/Desktop/Git/.claude/skills/` and load only
-in a session rooted at `~/Desktop/Git`; from a session rooted here, read their
-`SKILL.md` files directly.
+`lyceum-sync` (every mirror of a fact in the sibling repositories). They live
+in the parent workspace's `.claude/skills/` and load only in a session rooted
+there; from a session rooted here, read their `SKILL.md` files directly.
 
 ## What holds at every stage
 

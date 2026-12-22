@@ -71,6 +71,6 @@ A script turn runs under the turn's `max_steps`, deadline and cancel; replayed c
 
 A `yaml_reference` to a script syndicate runs its whole script wherever it appears, as a delegated subagent, a dispatch route or a workflow node, as a turn of its own on its own conversation (as a nested dispatch syndicate does, [ADR 0120](/decisions/0120-nested-dispatch-syndicates-route-as-at-the-top.md)); its `askUser` and gated calls pause the turn with the path, and the answer resumes it.
 
-## In use
+## A typical script
 
-The deployment's Discord routers, `financial_router` and `archimedes`, are scripts: deterministic regex overrides, then the classifier reading the transcript digest, a fail-static default route, and the route answering in the conversation, with the `Routed to <route> — <reason>` progress line the Penguin's route trace parses.
+A router is the common case: deterministic regex overrides, then a classifier reading the transcript digest, a fail-static default route, and the route answering in the conversation.

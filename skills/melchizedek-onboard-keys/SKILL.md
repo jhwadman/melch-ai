@@ -24,7 +24,7 @@ Print the guide for the level before you start: `npx melchizedek-agents setup --
 
 ## What to tell them about the gateway
 
-It is a fallback, never a preempt: a direct key set beside it wins for its provider. On the gateway path, native search is dropped (Gemini grounding, Anthropic and OpenAI `web_search`, xAI `x_search`), and long-term memory's embedder still needs `GOOGLE_GENAI_API_KEY` (or `MEMORY_EMBEDDING_PROVIDER=openai` or `ollama`). A model id the gateway rejects is fixed with `MODEL_GATEWAY_MODEL_MAP`, not in code.
+It is a fallback by default: a direct key set beside it wins for its provider (`MODEL_GATEWAY_PREFER=gateway` turns that round). On the gateway path, `web_search` runs as the gateway's own search and xAI's `x_search` is dropped. Long-term memory embeds through Vercel's gateway, which carries Gemini's embedding model; OpenRouter does not, so there the embedder still needs `GOOGLE_GENAI_API_KEY` (or `MEMORY_EMBEDDING_PROVIDER=openai` or `ollama`). A model id the gateway rejects is fixed with `MODEL_GATEWAY_MODEL_MAP`, not in code.
 
 ## Sign in with ChatGPT (level 9, local only)
 
