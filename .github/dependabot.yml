@@ -15,6 +15,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # init and analyze refuse to run at different versions: bump them together.
+    groups:
+      codeql:
+        patterns: ['github/codeql-action/*']
   # Container images are pinned by digest (Dockerfile, compose.yaml, the CI
   # service): these propose the new digest when an image moves.
   - package-ecosystem: docker
