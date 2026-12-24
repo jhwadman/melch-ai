@@ -83,7 +83,7 @@ Two separate questions, each a plug point ([ADR 0017](/decisions/0017-plug-point
 Billing is `A2A_KEY_MODE`, whatever the authenticator:
 
 - `server` (default) — the server's own provider keys pay.
-- `byok` — the caller's `X-API-Key` pays, and a task request without one is refused (unless the authenticator supplies a key itself). `X-Provider` (default `google`) names the provider that key belongs to; the key reaches only agents whose model is on that provider. Agents on any other provider, tools that call a model, and memory extraction and embeddings run on the server's own environment keys. Under the shared secret only (`A2A_AUTH=secret`, or `A2A_SERVER_SECRET` still accepted beside caller tokens), the key's hash also prefixes the stored scope (`a2a-<hash>[/<user>]`).
+- `byok` — the caller's `X-API-Key` pays, and a task request without one is refused (unless the authenticator supplies a key itself). `X-Provider` (default `google`) names the provider that key belongs to; the key reaches only agents and [decision files](/models/decisions.md) whose model is on that provider. Agents and decisions on any other provider, tools that call a model, and memory extraction and embeddings run on the server's own environment keys. Under the shared secret only (`A2A_AUTH=secret`, or `A2A_SERVER_SECRET` still accepted beside caller tokens), the key's hash also prefixes the stored scope (`a2a-<hash>[/<user>]`).
 
 In `server` mode `X-API-Key` and `X-Provider` are ignored.
 

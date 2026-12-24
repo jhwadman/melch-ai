@@ -49,7 +49,7 @@ It rejects with the error of the node that gave up, unchanged, with `NodeRunLimi
 | option | is |
 |---|---|
 | `input` | the workflow's input, which every node after `START` receives |
-| `runNode(run)` | runs one attempt of an agent, tool or ask_user node, or of one map item, and returns `{ output?, route?, error?, interruptIds? }` |
+| `runNode(run)` | runs one attempt of an agent, tool, decision or ask_user node, or of one map item, and returns `{ output?, route?, error?, interruptIds? }` |
 | `signal` | stops the walk and aborts every run in flight; default: the current turn's signal (`turnControl`), so a cancel or the turn's deadline stops it |
 | `maxNodeRuns` | the most node runs the walk starts (below); default: inside a turn, `nodeRunCeiling` of the turn's `max_steps`; outside one, none |
 | `onEvent(event)` | `node_start`, `node_end`, `node_waiting`, `node_resumed`, `item_start`, `item_end` and `node_error`, synchronously, in order |
@@ -66,7 +66,7 @@ A `NodeRun` carries the `target`: the graph node, or `{ kind: 'map_item', agent,
 | node kind | run by | output |
 |---|---|---|
 | `start` | the scheduler: one trigger per `START` edge, with the workflow input | — |
-| `agent`, `tool`, `ask_user` | `runNode` | what the runner returns |
+| `agent`, `tool`, `decision`, `ask_user` | `runNode` | what the runner returns |
 | `join` | the scheduler, once every predecessor has completed | `{ <predecessor>: <output> }`, keyed in edge order |
 | `route` | the scheduler | its input, with `routeOf(input, routeKey)` as the route ([lib/workflow/route.ts](/overview/workflow-agent-node.md#route-derivation)) |
 | `map` | the scheduler's pool, one `runNode` per item | the results, by index |
@@ -91,7 +91,7 @@ Every attempt of a node, and of a map item, goes through one loop that copies AD
 - **A node that gives up** fails the walk. The walk emits `node_error` (source `workflow`, with the error's type and the attempts made) once, unless the node reported the error itself or the walk was stopped. `nodeErrorEvent(event, invocationId)` turns that report into the `isNodeError` event ADK stored for it, for every node kind. The walk then aborts the other runs and waits for them. A run that still finishes ends with its `node_end` and triggers nothing. The error is rethrown unchanged.
 - **Abort and deadline.** Once the walk's signal fires, no node starts. An attempt with a timeout ends at once with `InvocationAbortedError`. An attempt without one is awaited, as ADK awaited it.
 - **`max_concurrency`** counts every pending run, a retrying one included.
-- **The node-run ceiling** ([ADR 0105](/decisions/0105-workflow-node-run-ceiling.md)). `max_steps` counts model calls, so a routed cycle through nodes that make none (a tool node and its route step) would otherwise run until the deadline. The walk counts every run it starts of an agent, tool, ask_user, route, join or map node, once however many attempts it makes; a map's items and a node completed from its stored run on a resume do not count. Inside a turn the ceiling is `nodeRunCeiling(max_steps)`: `max(20 × max_steps, 100)`, 1,000 at the default of 50. The run that would pass it is not started: its node fails with `NodeRunLimitError` (code `NODE_RUN_LIMIT`), reported once with source `workflow` and attempt count 0, never retried, and nothing more starts. The native turn stores it as the workflow's node-error event, and the turn fails `NODE_RUN_LIMIT` with the progress line `Stopped: the workflow reached its limit of <n> node runs`. ADK's `Workflow` had no such ceiling; the engine adds it.
+- **The node-run ceiling** ([ADR 0105](/decisions/0105-workflow-node-run-ceiling.md)). `max_steps` counts model calls, so a routed cycle through nodes that make none (a tool node and its route step) would otherwise run until the deadline. The walk counts every run it starts of an agent, tool, decision, ask_user, route, join or map node, once however many attempts it makes; a map's items and a node completed from its stored run on a resume do not count. Inside a turn the ceiling is `nodeRunCeiling(max_steps)`: `max(20 × max_steps, 100)`, 1,000 at the default of 50. The run that would pass it is not started: its node fails with `NodeRunLimitError` (code `NODE_RUN_LIMIT`), reported once with source `workflow` and attempt count 0, never retried, and nothing more starts. The native turn stores it as the workflow's node-error event, and the turn fails `NODE_RUN_LIMIT` with the progress line `Stopped: the workflow reached its limit of <n> node runs`. ADK's `Workflow` had no such ceiling; the engine adds it.
 
 A map item runs under its agent's own `retry` and `timeout` (`nodes.<agent>`, kept on the model as `MapNode.agentSettings`). An item that gives up fails the map with `DynamicNodeFailError`, reported under the map's name. The map entry cannot carry `retry` or `timeout`: ADK's compile applied neither, so the schema refuses them and names the mapped agent's entry instead ([ADR 0103](/decisions/0103-workflow-retry-spelling-and-signed-reflection-call.md)). A `null` output is no output, as it was on ADK: nothing is recorded and the successor runs on `undefined`.
 
