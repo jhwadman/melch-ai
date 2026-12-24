@@ -49,9 +49,9 @@ on a decision, and positive examples where the agent branches.
 
 ## Using one
 
-Run it: `npm run chat:syndicate -- --syndicate <name>`. The CLI compiles
-every file in delegate mode, so a `dispatch:` block, a nested
-`yaml_reference` and `guards:` take effect only when the file is served.
+Run it: `npm run chat:syndicate -- --syndicate <name>`. The CLI and the
+server run the same turn, `dispatch:`, nested `yaml_reference` and `guards:`
+included.
 Serve it: `npm run start:a2a`, then `/<name>/a2a/rest/v1/message:send`.
 
 A bare name resolves at `config/agents/`, then `examples/`, then

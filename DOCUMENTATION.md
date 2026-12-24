@@ -29,12 +29,13 @@ lib/loadSyndicate.ts      YAML → validated config (+ variable binding)
 lib/dispatch.ts           plan-dispatch route resolution (§6)
 lib/toolRegistry.ts       tool name → the engine's own Tool
 lib/models/claudeAdapter.ts  Claude on the engine's model contract
-lib/models/ollamaLlm.ts   open-weight local adapter (Ollama, keyless)
+lib/models/ollamaAdapter.ts  open-weight local adapter (Ollama, keyless)
 lib/models/chatCompletionsAdapter.ts  the chat-completions wire on the model contract
 lib/tools/mcpToolFactory.ts  MCP client: remote tools → the engine's own Tools
 scripts/demo_mcp_server.ts   demo MCP server (library catalog, SSE)
 lib/runtime/native/…      the native loop: steps, delegation, compaction, interrupts
 lib/workflow/…            the workflow scheduler for `workflow:` syndicates
+lib/decisions/…           decision files: load, validate, run (ADR 0174)
 lib/script/…              the runner for `script:` syndicates: journal, replay, pause (ADR 0137)
 lib/sandbox/…             the QuickJS code sandbox on a worker thread (run_code, script:)
 lib/session/…             Supabase-backed session service
@@ -45,7 +46,7 @@ lib/a2a/app.ts            the A2A server as a library (createA2AApp)
 lib/a2a/remoteAgent.ts    A2A client: remote agents as subagents
 scripts/syndicate_chat.ts CLI REPL / one-shot runner
 scripts/a2a_server.ts     the A2A server bin (melchizedek-serve)
-db/schema.sql             the base schema (sessions, memory, expiry)
+db/migrations/            the numbered schema migrations (sessions, memory, expiry, …)
 db/hardening.sql          deny-by-default RLS for the Supabase tables
 tests/agents.test.ts      compiles every shipped syndicate; opt-in live check
 ```
@@ -132,26 +133,28 @@ Field reference:
 | `memory_extraction_model` | root | The model that distils this syndicate's turns into memory records (long-term only); any model id. Default: the deployment's `MEMORY_EXTRACTION_MODEL`. |
 | `memory_retention_days` | root | Days a fact in this syndicate's namespace is kept; the server deletes older facts when it loads the syndicate and daily after. Requires `memory_namespace` (never applied to the shared default namespace). |
 | `dispatch` | root | Switches the syndicate from DELEGATE to PLAN-DISPATCH routing (§6). `default_route` (required) names the fail-static subagent; `route_key` / `reason_key` name the router's JSON properties (defaults `route` / `reason`). Honoured by every surface (the CLI, the server, the worker, evals). |
-| `workflow` | root | Switches the syndicate to a WORKFLOW (§6): a graph whose nodes are its agents plus declared `join`, `map`, `tool` and `ask_user` nodes, and whose `edges` say what runs after what and on which route. The orchestrator is a node like any other; nothing delegates. Cannot be combined with `dispatch`. Contract: `lib/workflow.ts`; worked example: `examples/pipeline.yaml`. |
-| `script` | root | Switches the syndicate to a SCRIPT ([ADR 0137](./wiki/decisions/0137-script-orchestration-and-sandboxed-code.md)): `source` is one JavaScript module, run in the engine's QuickJS sandbox, whose default export gets `{ message, transcript, variables, agent, tool, askUser, parallel, now, random, log }` and returns the answer. `models` lists the models `agent(name, input, { model })` may move a call to; `tools` the registry tools `tool(name, args)` may run. `askUser` pauses the turn; the next message replays the run's journal on the source it pinned. Needs `MELCHIZEDEK_CODE_SANDBOX=on`; cannot be combined with `dispatch` or `workflow`; the agents may not pause inside themselves (no `require_approval`, `ask_user` tool, local skill scripts or authorization_code grants). `{{token}}` does not touch `source`. |
+| `workflow` | root | Switches the syndicate to a WORKFLOW (§6): a graph whose nodes are its agents plus declared `join`, `map`, `tool`, `decision` and `ask_user` nodes, and whose `edges` say what runs after what and on which route. The orchestrator is a node like any other; nothing delegates. Cannot be combined with `dispatch`. Contract: `lib/workflow.ts`; worked example: `examples/pipeline.yaml`. |
+| `script` | root | Switches the syndicate to a SCRIPT ([ADR 0137](./wiki/decisions/0137-script-orchestration-and-sandboxed-code.md)): `source` is one JavaScript module, run in the engine's QuickJS sandbox, whose default export gets `{ message, transcript, variables, agent, tool, decide, askUser, parallel, now, random, log }` and returns the answer. `models` lists the models `agent(name, input, { model })` may move a call to; `tools` the registry tools `tool(name, args)` may run; `decisions` the decision files `decide(file, input)` may run. `askUser` pauses the turn; the next message replays the run's journal on the source it pinned. Needs `MELCHIZEDEK_CODE_SANDBOX=on`; cannot be combined with `dispatch` or `workflow`; the agents may not pause inside themselves (no `require_approval`, `ask_user` tool, local skill scripts or authorization_code grants). `{{token}}` does not touch `source`. |
 | `retries` | root | Self-correction, on by default ([ADR 0034](./wiki/decisions/0034-self-correction.md)): `model_errors` (default 2) retries a model reply marked malformed (`MALFORMED_FUNCTION_CALL`) instead of failing the turn; `tool_errors` (default 3) answers a tool that threw with structured reflection guidance and caps its retries. `0` turns either off. Every retry is a model call under `max_steps`. |
 | `guards` | root | Optional list of post-answer guard NAMES (`lib/guards/index.ts`). Each runs after the answering turn and before the reply publishes, receiving the final text plus every tool-result text of that turn, and rewrites in place rather than re-asking the model; its notes land in the `[STATUS]` stream. Guards declared by a syndicate reached through `yaml_reference:` count too — the server resolves the union via `collectGuards()`. Resolved by name, never by module path, so adding one is a deliberate act in code; **the published registry ships one, `science`** (citation checks for `research.yaml`); `registerGuard()` adds your own from code, and an unregistered name is warned about and skipped. |
 | `name` / `model` / `instruction` | agent | The agent triple. Any Gemini id, `claude-*`, or `ollama/*` for open-weight local models (see §5). |
 | `description` | subagent | **The delegation API.** The orchestrator reads this when deciding to hand off — write it like a function signature ("Use this subagent to…, pass it…"). |
 | `tools` | agent | Names resolved by the tool registry (§3). Long-term memory agents add `preload_memory` / `load_memory`. |
 | `run_code` | agent | With `run_code` in `tools`, the agent runs JavaScript in the engine's sandbox on any provider (`{ code, input? }` → `{ result, logs, error }`; no network, host, clock or randomness; needs `MELCHIZEDEK_CODE_SANDBOX=on`, [ADR 0137](./wiki/decisions/0137-script-orchestration-and-sandboxed-code.md)). `run_code: { attach: true }` puts each run's code and result on the reply as a `code_run` data part (`result.codeRuns`). |
+| `emit_visual` | agent | With `emit_visual` in `tools`, the agent attaches a chart to its answer as a spec (`{ spec, caption? }`, type `line`, `bars` or `price`) that the client draws; the engine draws nothing. The turn result carries them as `result.visuals` (two at most). With `MELCHIZEDEK_A2UI_VISUALS=on` the A2A server publishes them as an `a2ui` artifact of A2UI v1.0 messages, only to a client whose message metadata declares a renderer for the engine's catalog ([ADR 0172](./wiki/decisions/0172-visuals-as-a2ui-artifacts.md)). |
 | `reasoning` | agent | How hard the agent reasons, on any provider: `none`, `low`, `medium`, `high`, `xhigh`, `max`, or `{ budget_tokens: <int> }`. The compiler sends each provider the field it reads: a thinking level on Gemini 3, a thinking budget on Claude 4.6 and earlier (2,048 / 8,192 / 16,384 tokens for low / medium / high), adaptive thinking with that effort on later Claude models ([ADR 0049](./wiki/decisions/0049-claude-requests-by-model-generation.md)), an effort word on GPT, Grok, Kimi, DeepSeek (beside its thinking switch), Ollama and the gateway ([ADR 0047](./wiki/decisions/0047-provider-neutral-reasoning-key.md)). `xhigh` and `max` reach the models that take them (both on Claude from Opus 4.7 and Sonnet 5, `max` on Kimi K3, `xhigh` on GPT-5.2 and later and grok-4.7); elsewhere the model's highest setting is sent and the span carries `llm.reasoning.weakened` (`npm run doctor -- --matrix` lists each path, [ADR 0117](./wiki/decisions/0117-tool-choice-and-effort-above-high-in-v2.md)). Unset, each adapter keeps its own default. |
+| `thinkingConfig` | agent | Gemini's own thinking payload, sent as written: `thinkingLevel` (`MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `XHIGH`), `thinkingBudget` (tokens; `0` off where the model allows it, `-1` dynamic) and `includeThoughts`. Nothing is mapped, added or held at the model's ceiling, so a level the model does not take reaches the API and is refused there, and the turn shows no thinking unless `includeThoughts: true` is written. A Gemini model only; a `fallback_model` reads the nearest `reasoning` level. Through a model gateway (`MODEL_GATEWAY`, a Gemini id with no Gemini key) the payload is not sent: the gateway gets the `reasoning` level it reads as. One of `reasoning` and `thinkingConfig` per agent: a file that sets both does not load, and a config built in code that sets both runs on `thinkingConfig` ([ADR 0173](./wiki/decisions/0173-agent-thinking-config-sent-as-written.md)). |
 | `sampling` | agent | `{ temperature, top_p, max_output_tokens, stop }`, the fields the engine sends to every provider; each adapter sends the ones its API takes ([ADR 0115](./wiki/decisions/0115-yaml-schema-v2-provider-neutral-keys.md)). |
 | `output` | agent | `{ schema, mime }`. `mime` is `application/json` (JSON mode, with or without a schema) or `text/plain` (the default). `schema` is the structured-JSON contract: the agent ends its turn on one JSON object matching it. An orchestrator may hold one beside its subagents: it delegates first, then answers in the schema itself. The schema travels in the provider's own structured-output field beside the tools on Claude from Opus 4.8, Sonnet 5 and Haiku 5.5, on OpenAI, and on Gemini 2+ through Vertex AI, and as a `set_model_response` tool elsewhere (the capability matrix's `structured_output_with_tools`, [ADR 0109](./wiki/decisions/0109-structured-output-beside-tools.md)). Worked example: `examples/structured_critic.yaml`. A leaf that holds the schema (`critic.yaml`) and plan-dispatch remain the choices when the answer should be a specialist's. |
 | `model_overrides` | agent | A prompt nuance for one provider: keyed by `gemini`, `anthropic`, `openai`, `xai`, `moonshot`, `deepseek`, `typesafe` or `ollama`, each entry holds `instruction` (replaces the agent's instruction on that provider) or `instruction_append` (added after a blank line). The entry for the provider of the agent's `model` applies, before the skills index is appended; a `fallback_model` gets the primary's instruction. |
 | `tool_choice` | agent | Which tools the model may call: `auto` (the default), `none`, `required` (some tool), or `{ name: <tool> }` (that tool). A provider that rejects forcing sends a weaker choice and marks the span `llm.tool_choice.weakened` ([ADR 0117](./wiki/decisions/0117-tool-choice-and-effort-above-high-in-v2.md)). |
-| `generateContentConfig` / `outputSchema` | agent | The deprecated v1 spelling of `sampling`, `output.mime`, `reasoning` (as `thinkingConfig` / `reasoningEffort`), `tool_choice` (as `toolConfig.functionCallingConfig`) and `output.schema`. Both still load and behave the same; a load that finds either prints one deprecation line per file per process (`LoadSyndicateOptions.onWarning`, default `console.warn`), and a v2 key beside its v1 spelling on one agent is a load error. Only `toolConfig.functionCallingConfig.mode: VALIDATED` and Gemini's dynamic budget (`thinkingBudget: -1`) have no v2 form; `topK`, `seed`, the penalties, `candidateCount`, `safetySettings` and `includeThoughts` reach no provider, and the codemod drops `includeThoughts`. `npx melchizedek-codemod [--check] <file|dir>` rewrites a v1 file to v2, comments kept ([ADR 0115](./wiki/decisions/0115-yaml-schema-v2-provider-neutral-keys.md)). |
+| `generateContentConfig` / `outputSchema` | agent | The deprecated v1 spelling of `sampling`, `output.mime`, `reasoning` (as `thinkingConfig` / `reasoningEffort`), `tool_choice` (as `toolConfig.functionCallingConfig`) and `output.schema`. Both still load and behave the same; a load that finds either prints one deprecation line per file per process (`LoadSyndicateOptions.onWarning`, default `console.warn`), and a v2 key beside its v1 spelling on one agent is a load error. Only `toolConfig.functionCallingConfig.mode: VALIDATED` has no v2 form (Gemini's dynamic budget is `thinkingConfig.thinkingBudget: -1` on the agent); `topK`, `seed`, the penalties, `candidateCount`, `safetySettings` and `includeThoughts` reach no provider, and the codemod drops `includeThoughts`. `npx melchizedek-codemod [--check] <file|dir>` rewrites a v1 file to v2, comments kept ([ADR 0115](./wiki/decisions/0115-yaml-schema-v2-provider-neutral-keys.md)). |
 | `yaml_reference` | subagent | Mount another syndicate file as a nested subagent. |
 | `a2a_agent_url` | subagent | A REMOTE agent over A2A (§6): the orchestrator delegates to it with one `request` argument; in plan-dispatch it can be a route. No `model`/`instruction` — the remote agent has its own. Credentials come from `A2A_AGENT_TOKENS`, never YAML. |
 | `max_steps` | root | Cap on model calls per turn, counted across every agent the turn reaches (orchestrator, subagents, nested syndicates). Exceeding it fails the turn with `STEP_LIMIT`. |
 | `includeContents` / `outputKey` / `globalInstruction` / `disallowTransferToParent` / `disallowTransferToPeers` | agent | Passed through to the agent (spelled after ADK's `LlmAgent` fields). `includeContents: none` makes an agent see only the current message. |
 | `fallback_model` | any agent | A model, ideally on another provider, that answers when this agent's model fails provider-side (5xx, 429, a connection reset, after its own retries) before producing any output, or while that provider's circuit is open: after `MODEL_BREAKER_THRESHOLD` consecutive provider failures (default 5; 0 disables) the provider is skipped for `MODEL_BREAKER_COOLDOWN_MS` (default 30 s). A 4xx and a canceled turn are never redirected, and a stream that already produced text is never replayed elsewhere ([ADR 0044](./wiki/decisions/0044-fallback-model-and-circuit-breaker.md)). |
-| `mcp_tools` | subagent | The MCP server's tools this agent may use; any other tool the server lists is not exposed. On a dispatch route `require_approval` may name them ([ADR 0041](./wiki/decisions/0041-tool-vendors-get-least-privilege.md)). |
+| `mcp_tools` | subagent | The MCP server's tools this agent may use; any other tool the server lists is not exposed. `require_approval` may name them ([ADR 0041](./wiki/decisions/0041-tool-vendors-get-least-privilege.md)). |
 | `mcp_auth` | subagent | Exactly one of `{ bearer_env: NAME }`, `{ header: { env: NAME, name: X-Api-Key } }` or `{ oauth2 }`. A static credential is read by name through the credential source, then the environment, at each request, and sent only to this server's own origin, over https (http only to a loopback host), bound by `MELCHIZEDEK_CREDENTIAL_HOSTS`, following no redirect off it; a header the HTTP layer or the transport sets (`Host`, `Content-Length`, …) is refused at load ([ADR 0163](./wiki/decisions/0163-a-remote-mcp-servers-static-credential-by-variable-name.md)). `{ oauth2 }`: the OAuth grant the MCP server takes, the same block as an OpenAPI `auth.oauth2`. `client_credentials` sends the server's own token; `authorization_code` sends each user's own token on their own connection (the consent pause asks for it) and needs `mcp_tools` ([ADR 0112](./wiki/decisions/0112-oauth-grants-declared-beside-the-tool.md)). With `client_registration: dynamic` and no client id or endpoints, the authorization server is discovered from the MCP server and this deployment registers itself as a client, every discovered host held to `MELCHIZEDEK_OAUTH_HOSTS` (ADR 0124). |
 | `mcp_server_url` | subagent | Discover this subagent's tools from a remote MCP server at load time (§3). SSRF-guarded; `ALLOW_PRIVATE_MCP=true` permits localhost for development. |
 | `mcp_transport` | subagent | How `mcp_server_url` is reached: `auto` (default: Streamable HTTP, falling back to the legacy SSE transport on the spec's signal), `streamable_http` or `sse` ([ADR 0124](./wiki/decisions/0124-mcp-client-streamable-http-several-servers-and-dynamic-registration.md)). |
@@ -181,15 +184,20 @@ function, and every adapter recognises it by marker
 
 | Name | Kind | Does |
 |---|---|---|
-| `web_search` | Provider-agnostic | Live web search via the agent model's NATIVE search: Gemini grounding, Anthropic `web_search` server tool, OpenAI Responses `web_search`, xAI Agent Tools `web_search`. On local `ollama/*` models, and on `kimi-*` (Moonshot's model-side search retires 2026-10-20; its successor is a REST API, not a request field), the tool is omitted with a one-time warning (keyless stays keyless). On grok-* agents, optional server-side domain filters via `XAI_WEB_SEARCH_ALLOWED_DOMAINS` / `_EXCLUDED_DOMAINS` in `.env` (max 5, mutually exclusive; xAI accepts no date bounds — those are `x_search`-only). Prefer this in new YAMLs. |
+| `web_search` | Provider-agnostic | Live web search via the agent model's NATIVE search: Gemini grounding, Anthropic `web_search` server tool, OpenAI Responses `web_search`, xAI Agent Tools `web_search`. On local `ollama/*` models, on `deepseek-*`, and on `kimi-*` (Moonshot's model-side search retires 2026-10-20; its successor is a REST API, not a request field), the tool is omitted with a one-time warning (keyless stays keyless). On grok-* agents, optional server-side domain filters via `XAI_WEB_SEARCH_ALLOWED_DOMAINS` / `_EXCLUDED_DOMAINS` in `.env` (max 5, mutually exclusive; xAI accepts no date bounds — those are `x_search`-only). Prefer this in new YAMLs. |
 | `web_extract` | Contract | Deterministic page reading: fetches 1–5 agent-chosen URLs and returns clean page text (no LLM summarization). Keyless — works on every provider including local `ollama/*`. Per-page char budget (default 15k, `WEB_EXTRACT_CHAR_LIMIT`); long pages return a head+tail window with an `offset` continuation call served from a 15-minute cache. SSRF-guarded (http(s) only, private/link-local hosts refused, redirects re-checked). Block pages (bot checks, paywall stubs, JS shells) are detected code-side and returned as labeled `Error:` blocks, never as content. Pair with `web_search`: search to find, extract to read past the headline. |
 | `x_search` | xAI-only | Live search over X (Twitter) posts via xAI Agent Tools. Self-gates to `grok-*` agents; a silent no-op on every other provider, so mixed-provider YAMLs stay safe. Optional server-side constraints in `.env`: `XAI_X_SEARCH_FROM_DATE`/`_TO_DATE` (inclusive `YYYY-MM-DD`) and `_ALLOWED_HANDLES`/`_EXCLUDED_HANDLES` (max 20, mutually exclusive — allowlist wins). |
+| `x_api_search` | Contract | Post search over the X API, on any provider: a function tool the engine runs with `X_BEARER_TOKEN` (`lib/tools/xApiSearchTool.ts`). `X_API_MAX_RESULTS`, `X_API_IMAGE_MAX`, `X_API_DEFAULT_MIN_LIKES` and `X_API_EXPAND_QUOTED` tune it. |
 | `collections_search` | xAI-only | Semantic search over xAI **Collections** — hosted document stores (PDFs/text/CSVs) uploaded at console.x.ai — server-side RAG with `collections://…` citations. Which collections: `XAI_COLLECTION_IDS` in `.env` (optional `XAI_COLLECTIONS_MAX_RESULTS`). Declared with no ids → omitted with a warning; non-xAI providers → silent no-op. |
 | `url_context` | Gemini built-in | Gemini reads the pages at URLs in the conversation, server-side (Google fetches them, not this host). On any other provider it is a no-op the doctor reports as dropped; use `web_extract` there. |
 | `google_search` | Gemini built-in | Live web search — Gemini agents only (legacy alias; use `web_search`). |
 | `preload_memory` | Instruction tool | Silently injects similarity-matched facts into every request's instruction (ambient recall). The model never calls it. |
 | `load_memory` | Contract | Explicit tool call to search the fact store (deliberate recall). Both memory tools read the caller's own silo only and send the model what ADK's tools of the same names sent ([ADR 0059](./wiki/decisions/0059-memory-on-the-engines-own-interfaces.md)). |
 | `generate_image` | Contract | Calls the Gemini image model directly, saves the result under `outputs/`, returns the path. A function tool because binary `inlineData` cannot survive delegation, where a subagent returns only its final text. |
+| `run_code` | Contract | JavaScript in the engine's sandbox, on any provider; needs `MELCHIZEDEK_CODE_SANDBOX=on` (§2, `run_code`). |
+| `emit_visual` | Contract | Attaches a chart spec to the answer for the client to draw (§2, `emit_visual`). |
+| `search_literature` / `search_preprints` / `search_trials` / `resolve_identifier` / `cited_by` / `survey_field` / `check_retraction` | Contract | Clinical and literature sources (`lib/tools/scienceTools.ts`; see `research.yaml`). |
+| `wiki_*` | Contract | Search, read and write an OKF knowledge bundle (`lib/tools/wikiTools.ts`; [`wiki/tools/wiki-tools.md`](./wiki/tools/wiki-tools.md)). |
 | `inspect_image` | Contract | **Blind visual inventory** of a file under `outputs/`: subjects with exact counts, composition, light, palette, medium cues, artifacts — zero quality judgments. Its signature accepts *only* a file path, so an orchestrator cannot leak expectations into the observation (see `image_production.yaml`). |
 | `task_add` / `task_list` / `task_get` / `task_update` | Contract | A to-do list and job queue. Default: a single-user JSON file (`MELCHIZEDEK_TASKS_FILE`, default `outputs/tasks.json`), so every caller of a shared endpoint shares one list. With `DATABASE_URL` (migration 0009) each caller has its own list, scoped by the caller's scope key, and any number of workers take jobs safely. |
 | `ask_user` | Contract, long-running | Asks the person one question (optionally with `options`) and ends the turn `input-required`; the next message on the conversation is the call's result. Any agent but a workflow node's; inside a delegated subagent the question reaches the person with the agent path (§6, Questions). |
@@ -326,7 +334,7 @@ Two Supabase tables carry the two kinds of remembering:
   Full pipeline: [`lib/memory/README.md`](./lib/memory/README.md).
 
 Install both, with their indexes, the recall function and the nightly
-session expiry, from the one canonical file:
+session expiry, from the numbered migrations:
 
 ```bash
 npx melchizedek-db print     # paste into the Supabase SQL Editor (clone: npm run db -- print)
@@ -356,7 +364,7 @@ run the server with the same setting:
 
 ```bash
 MELCHIZEDEK_DB_SCHEMA=melchizedek npx melchizedek-db apply   # or: apply --schema melchizedek
-MELCHIZEDEK_DB_SCHEMA=melchizedek DATABASE_URL=... npx melchizedek-a2a
+MELCHIZEDEK_DB_SCHEMA=melchizedek DATABASE_URL=... npx melchizedek-serve
 ```
 
 A private schema needs `DATABASE_URL` (the pg driver); supabase-js storage
@@ -364,9 +372,9 @@ reaches only exposed schemas, so the server refuses that combination. Moving an
 existing `public` install is a data migration, not a setting: keep `public`
 there.
 
-Then run [`db/hardening.sql`](./db/hardening.sql) (RLS deny-by-default;
-see §8). Upgrading an existing project to the structured columns:
-[`db/memory_v2.sql`](./db/memory_v2.sql). `npm run db:purge` clears both
+The install already includes the hardening (RLS deny-by-default; see §8).
+[`db/memory_v2.sql`](./db/memory_v2.sql) is only for a database that
+predates the numbered migrations. `npm run db:purge` clears both
 tables; for per-record inspection and hand-clearing, `npm run memory`
 (`scripts/memory_admin.ts`) lists silos, groups likely restatements
 (`--dupes`), and deletes chosen records — a dry run unless `--yes`, with
@@ -435,9 +443,9 @@ accordingly — model optionality is a single YAML line per agent:
 | `ollama/*` | Local Ollama | `lib/models/ollamaAdapter.ts` (chat completions) | none | ⚠ omitted + warning |
 | *any cloud id whose direct key is absent, or every cloud id under `MODEL_GATEWAY_PREFER=gateway`* | the id's own provider, via a gateway | `lib/models/gatewayAdapter.ts` (chat completions; `jev-*` keeps `JevAdapter` on the gateway's System One route) | `MODEL_GATEWAY` + `MODEL_GATEWAY_API_KEY` | ◐ the gateway's own search (`MODEL_GATEWAY_SEARCH`) |
 
-The xAI adapter carries the deepest capability surface: `grok-4.5`
-requests pin `reasoning.effort: "medium"` (`lib/config.ts`), SSE
-streaming works end-to-end (`runConfig: { streamingMode: 'sse' }` —
+The xAI adapter carries the deepest capability surface: `grok-4.5`,
+`grok-4.6` and `grok-4.7` requests pin `reasoning.effort: "medium"` (`lib/config.ts`), SSE
+streaming works end-to-end (`streaming: true` on `runSyndicateTurn` —
 partial delta events stream, one aggregated event persists with usage),
 structured outputs ride `output.schema` → `text.format`, and two
 xAI-only tools — `x_search` and `collections_search` (§3) — turn on
@@ -473,9 +481,9 @@ thinking. K2.x models take a `thinking: { type }` switch instead:
 the body. What does
 not: native `web_search` (dropped with a warning; `web_extract` works, and
 Moonshot's standalone `POST /v1/tools/search`, billed per call, could back
-a client-side tool), and thinking carried across a tool loop (Moonshot asks
-for K3's `reasoning_content` back on the assistant message; this adapter
-keeps scratchpads out of history, so K3 re-reasons each step). K3's open
+a client-side tool), and thinking carried across turns: `reasoning_content`
+goes back to `kimi-k3`, `kimi-k2.6` and `kimi-k2.7-code` within the turn's
+tool loop, never from an earlier turn. K3's open
 weights mean the same id is served by OpenRouter, Together, Fireworks and
 Vercel AI Gateway; with no direct key, `MODEL_GATEWAY` maps it to
 `moonshotai/kimi-k3`. The row in the capability matrix is asserted against
@@ -552,11 +560,37 @@ adapter sends; the classifier and all four ids were run live through
 Vercel AI Gateway on 2026-10-23 (answers in 150 to 715 ms); TypeSafe's own
 API and OpenRouter's route were not.
 
+**Decision files.** A decision model needs no agent. A decision file, in
+`decisions/` under the agents folder, holds a `decision_name`, a `model`
+(`jev-*` or `gemini-decision-*`), a `context` and typed `questions`:
+`yes_no`, `choice` (2 to 255 `options`) or `score` (2 to 10 `levels`), each
+with an `ask` and an optional `min_confidence`, below which its answer comes
+back marked `unsure`.
+
+```ts
+import { loadDecision, runDecision } from 'melchizedek-agents/decisions';
+
+const triage = loadDecision('decisions/support_triage.yaml');
+const { answers, unsure } = await runDecision(triage, message);
+answers.department.value;       // 'technical'
+answers.department.confidence;  // 0.98
+```
+
+`gemini-decision-2` posts to Google's Decisions API with
+`GOOGLE_GENAI_API_KEY`, or to a gateway's System One route; it is not served
+on Vertex AI here, and on an agent it is refused at load. A failure is a
+`DecisionError` with a `DECISION_*` code. `validateDecisionConfig` checks a
+parsed file, `isDecisionFile` tells one from a syndicate, and
+`decisionProvider` names a model's provider. Each call is a row in the
+ledger with its tokens and cost, never the input or the answers (a failed
+call records the provider's message, which may quote the input). A workflow
+runs one as a `decision:` node and a script with `decide()` (§6). ADR 0174.
+
 **Which path wins.** By default a provider's own key wins for its
 provider and the gateway serves only what has no key (ADR 0012).
 `MODEL_GATEWAY_PREFER=gateway` turns that round: every cloud id goes
 through the configured gateway even beside a direct key, one bill and one
-dashboard, at the gateway's fidelity (no native search). `MODEL_GATEWAY_EXCEPT`
+dashboard, at the gateway's fidelity (its own search, not the provider's). `MODEL_GATEWAY_EXCEPT`
 is a comma list of provider ids that take the opposite of the preference
 either way: `gemini` under `prefer=gateway` keeps Gemini on its own key for
 grounding; `xai` under the default sends Grok through the gateway while
@@ -626,7 +660,8 @@ credential settings, or a tool's OAuth grant whose hosts
 `MELCHIZEDEK_OAUTH_HOSTS` refuses. Every
 starter-pack file opens with a `# tier:` header (`keyless`, one provider
 such as `gemini`, or `multi-provider`) the doctor checks against the
-models. `GOOGLE_GENAI_API_KEY` alone runs fourteen of the nineteen examples.
+models. `GOOGLE_GENAI_API_KEY` alone runs every `gemini`-tier example
+(`current_events.yaml` also needs `X_BEARER_TOKEN` for its X search).
 
 **Start on the key you have: `npx melchizedek-init`.** It copies a
 shipped template (`--template <name>`, `--list` for the names) into
@@ -663,11 +698,12 @@ are canonical: the native features above exist only on a provider's own
 endpoint. But with `MODEL_GATEWAY=vercel` (or `openrouter`) and
 `MODEL_GATEWAY_API_KEY` set, any cloud model id whose direct key is
 *absent* is served through that gateway's OpenAI-compatible endpoint
-(`lib/models/gateway.ts` owns the rule). A present provider key always
-wins for its own ids, Ollama never routes through a gateway, and adding a
+(`lib/models/gateway.ts` owns the rule). By default a present
+provider key wins for its own ids (`MODEL_GATEWAY_PREFER` and
+`MODEL_GATEWAY_EXCEPT` change that, above), Ollama never routes through a gateway, and adding a
 direct key later restores that provider's native search with no YAML
-change. Through the gateway every server-side sentinel (`web_search`,
-`google_search`, `x_search`, `collections_search`) is dropped — the doctor
+change. Through the gateway `web_search` and `google_search` run as the
+gateway's own search (above); `x_search` and `collections_search` are dropped — the doctor
 and the startup log say so per agent, and the span records
 `llm.transport = gateway:<id>` and `llm.capability.dropped` while
 `llm.provider` keeps the upstream attribution. Tool calling, structured
@@ -817,7 +853,7 @@ under ADK's `invoke_agent`, `call_llm` and `execute_tool` spans hold ADK's
 request, and the ledger still reads them (ADR 0076). The view `adk_turns_production` excludes
 eval and classifier turns. `adk_turns.cost_usd` and `adk_telemetry.cost_usd`
 are filled at write time by a trigger from `model_pricing` (migration 0015,
-USD per million tokens, seeded from melch-obs's `pricing.toml` with a
+USD per million tokens, seeded by the migrations with a
 `verified_at` per row; NULL means unchecked): a model call from its model and
 tokens, a turn from its per-model usage (`syndicate.usage` on the root span,
 input summed per call), thinking at the output rate unless the row sets
@@ -833,8 +869,8 @@ calls), and `syndicate.usage` carries `cache_read` / `cache_write` per
 model. `model_pricing.cache_read_per_mtok` / `cache_write_per_mtok` price
 them (migration 0017; NULL prices them as input), seeded for Anthropic and
 OpenAI from their price lists (ADR 0139). Migration 0019 adds DeepSeek (at
-its peak rate) and Moonshot Kimi rows; 0022 adds TypeSafe Jev (input only,
-output free).
+its peak rate) and Moonshot Kimi rows; 0022 adds TypeSafe Jev and
+0029 `gemini-decision-2` (input only, output free).
 **A program's run.** A program that runs several turns records itself
 with `traceRun({ name, id?, meta? }, fn)` and `traceStep(name, fn, { meta? })`
 (from the package index, or `melchizedek-agents/observability/run`; ADR
@@ -1113,7 +1149,9 @@ in flight, and the task ends `canceled`. Final states: `completed`,
 `failed` (the message names the stage and the provider's reason),
 `canceled`, `rejected` (a file its model does not read, a file by URL, an empty message, or the server at
 capacity). Message parts may be `text` or `data` (sent to the model as
-JSON); `file` parts are refused.
+JSON), or an inline file the agent's model reads, up to
+`A2A_MAX_FILE_BYTES` a message on `melchizedek-serve` (default 10 MiB; `0`
+refuses files). `createA2AApp` refuses files unless `maxFileBytes` is set.
 
 In code, `runSyndicateTurn`'s `events` follow a turn as it runs:
 `onProgress` (the `[STATUS]` lines), `onEvent` (every event of the
@@ -1177,8 +1215,8 @@ the path running from the route or node down, e.g. `["Writer", "Send"]`.
 Skill scripts (`skills.scripts: local`) on a delegated
 subagent pause the same way, with `run_skill_script` as the tool
 ([ADR 0118](./wiki/decisions/0118-skill-scripts-and-oauth-consent-inside-delegated-subagents.md));
-an agent a map node runs still may not carry them. Only function tools from the registry can be gated, not MCP tools
-or native-search sentinels. In code, `runSyndicateTurn` returns
+an agent a map node runs still may not carry them. What can be gated: an agent's registry function tools, named OpenAPI
+operations and named MCP tools, not native-search sentinels. In code, `runSyndicateTurn` returns
 `status: 'input-required'` with `approval`, and the next turn's part
 `approvalResponsePart(approval.id, approved)` answers it.
 
@@ -1336,7 +1374,8 @@ to its host.
 | `A2A_MAX_CONCURRENT_PER_CALLER`: tasks at once for one caller | unlimited |
 | `max_steps` (YAML): model calls per turn, subagents included | 50 |
 | `A2A_TRUST_PROXY`: proxies in front (required with `PUBLIC_URL`) | none trusted |
-| `A2A_BODY_LIMIT` | 1 MB |
+| `A2A_MAX_FILE_BYTES`: inline files per message (`0` refuses them) | 10 MiB |
+| `A2A_BODY_LIMIT` (`createA2AApp`'s own default is 1 MB) | large enough for `A2A_MAX_FILE_BYTES` as base64, 15 MB |
 | `A2A_SHUTDOWN_GRACE_MS`: SIGTERM waits for running tasks | 25 s |
 | `A2A_SHUTDOWN_DELAY_MS`: of that, `/readyz` fails while requests are still served | 5 s |
 
@@ -1510,7 +1549,7 @@ a rollback.** The library is `melchizedek-agents/registry`.
 A syndicate is versioned as a unit. `publish` reads every nested
 `yaml_reference` the definition reaches (nested ones of nested ones too) from
 the agents root, validates each, and stores them with it under
-`bundled_references`; the server loads nested syndicates of that version from
+`bundled_references` (and the decision files they name under `bundled_decisions`); the server loads nested syndicates of that version from
 the bundle, never from files that may have changed since. Change a nested file
 and the parent changes only when it is published again. `--no-bundle` stores
 the references bare, to resolve from files at run time; a version published
@@ -1711,7 +1750,8 @@ calls to responses by id and a widowed half breaks the history. 21.72 MB → 4.8
 rows shrink retroactively on their next write. Note the constraint this
 rests on: dropping the signature is safe only because stored events are
 never replayed to a model. The quadratic upload is untouched — `append`
-still rewrites the whole array per event — and is the next lever if row size
+on the Supabase store still rewrites the whole array per event (Postgres
+keeps one row per event) — and is the next lever if row size
 returns.
 
 The classifier does not write to that session — its JSON verdicts would
@@ -1795,7 +1835,8 @@ message; a join hands on `{ <predecessor>: <output>, … }`.
 exactly one kind: `join: true`; `map: <Agent>` (runs the agent once per
 item of a list input, concurrently, `max_parallel` at a time, and outputs
 the list of results); `tool: <registry name>` (runs the tool with the
-node input as its arguments); `ask_user: "<question>"` (below). An entry
+node input as its arguments); `decision: <file>` and `ask_user:
+"<question>"` (both below). An entry
 named after an agent carries modifiers only: `route_key`, `retry`
 (`max_attempts`, `initial_delay`, `max_delay`, `backoff_factor`, in
 seconds; `jitter`, the backoff's randomness, 0 for none; `exceptions`,
@@ -1803,6 +1844,32 @@ the error names to retry on, every error when absent) and `timeout`
 (seconds), which any node but a `map` may carry. A map's items run under
 the mapped agent's own `retry` and `timeout`, so a `map` entry refuses
 both and the load error names the agent's entry instead.
+
+**A decision.** `decision: decisions/<name>.yaml` runs a decision file
+(§5) on the node input. Its output is an object: each question's value
+by name, `decision` (the full result, with probabilities) and `input`
+(what was decided on, so the agent after it can read the message). To
+route on an answer, set `route_key` to the question's name; the map's
+keys are then its answers (`true` and `false`, an option, or a level),
+and the output adds the `route` taken:
+
+```yaml
+workflow:
+  edges:
+    - [START, Triage, { billing: Billing, technical: Technical, unsure: Clarify, default: FrontDesk }]
+    - [Clarify, FrontDesk]
+  nodes:
+    Triage: { decision: decisions/support_triage.yaml, route_key: department }
+    Clarify: { ask_user: "Is this about a charge, something not working, or something else?" }
+```
+
+An answer below its question's `min_confidence` takes the `unsure` route,
+or `default` when there is none; the map must have one of the two. The
+file is loaded before the first node runs, and a missing file, a question
+it does not ask, a key that is not one of its answers, or an answer with
+no route and no `default` stops the turn there. Worked example:
+`examples/support_desk.yaml`. A registry version carries its decision
+files in `bundled_decisions` and decides from those.
 
 **The pause.** An `ask_user` node ends the turn `input-required`
 (`result.input`: the node, the question, and what it was asked about).
@@ -1945,8 +2012,8 @@ them, and an unknown subcommand exits 2.
   `long-term`); on in-memory sessions it exits 2. `melchizedek-chat
   --help` lists the flags.
 - `validate [file|dir] [--json]` checks agent files the way the loader
-  will: the YAML, the syndicate schema and every nested `yaml_reference`,
-  with no environment and no model call. The default is the agents
+  will: the YAML, the syndicate schema, every nested `yaml_reference` and
+  every decision file, with no environment and no model call. The default is the agents
   folder's root files; a file outside the agents folder resolves its
   references beside itself. Each problem is printed as the validator words
   it, `path — message`, and any problem exits 1. `--json` prints `{ files:
@@ -1957,8 +2024,8 @@ them, and an unknown subcommand exits 2.
 
 **Teach your coding agent the framework**: `skills/` holds thirteen Agent
 Skills (the open SKILL.md standard — a directory per skill, `name` and
-`description` frontmatter) that give Claude Code, Codex, Cursor,
-OpenCode or Gemini CLI the catalog of syndicates and the procedures in
+`description` frontmatter) that give Claude Code, Codex, Antigravity,
+Cursor, OpenCode or Gemini CLI the catalog of syndicates and the procedures in
 this document: `melchizedek` (find and run, delegate a task),
 `melchizedek-author`, `melchizedek-serve`, `melchizedek-integrate`
 (call a served agent from an application), `melchizedek-deploy`,
@@ -1981,8 +2048,8 @@ records the procedure.
 
 ## 8. Security notes
 
-- **Secrets** live in `.env` only; `.env.example` documents every
-  variable and ships no values (placeholders are ignored if copied in).
+- **Secrets** live in `.env` only; `.env.example` is the
+  template and ships no values (placeholders are ignored if copied in).
   Nothing in the repo ships a key. Report vulnerabilities per SECURITY.md.
 - **Database**: default Supabase leaves `public`-schema tables readable
   by the anon key over REST. `db/hardening.sql` enables deny-by-default

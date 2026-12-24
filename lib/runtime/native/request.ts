@@ -70,7 +70,7 @@
  * and defineTool, as registerTool refuses one (ADR 0107).
  */
 
-import type { JsonSchema, Message, ModelRequest, NativeTool, ToolDeclaration } from '../../models/contract.ts';
+import type { GeminiThinkingConfig, JsonSchema, Message, ModelRequest, NativeTool, ToolDeclaration } from '../../models/contract.ts';
 import { contentsToMessages, reasoningOf, samplingOf, systemText, toolChoiceOf } from '../../models/genaiMapping.ts';
 import { outputSchemaBesideTools } from '../../models/capabilities.ts';
 import { providerForModel } from '../../models/providerMap.ts';
@@ -124,6 +124,8 @@ export interface NativeAgent {
   outputSchema?: Record<string, unknown>;
   /** As lib/compile.ts builds it: the YAML's config with `reasoning:` mapped in (withReasoning). */
   generateContentConfig?: Record<string, unknown>;
+  /** `thinkingConfig:` (ADR 0173): Gemini's thinking payload, sent as written; read in place of the config's reasoning fields. */
+  thinkingConfig?: GeminiThinkingConfig;
   includeContents?: 'default' | 'none';
   disallowTransferToParent?: boolean;
   disallowTransferToPeers?: boolean;
@@ -675,7 +677,10 @@ export async function buildModelRequest(agent: NativeAgent, ctx: RequestContext)
   };
   const maskedRefs = new Set<string>();
   const contents = projectHistory(ctx.session.events, { ...historyScope, onMasked: (ref) => maskedRefs.add(ref) });
-  if (maskedRefs.size > 0) system = appendInstructions(system, [RECALL_NOTE]);
+  // A schema-only agent (an output schema, no tools of its own) is not given the tool: it answers
+  // in one call from the stubs' heads, never in a recall loop beside its schema.
+  const offerRecall = maskedRefs.size > 0 && !(agent.outputSchema && listed.length === 0);
+  if (offerRecall) system = appendInstructions(system, [RECALL_NOTE]);
   const configNatives: NativeTool[] = [];
   if (agent.codeExecution === 'gemini') {
     if (!isGemini2OrAbove(model)) throw new Error(`Gemini code execution tool is not supported for model ${model}`);
@@ -707,7 +712,7 @@ export async function buildModelRequest(agent: NativeAgent, ctx: RequestContext)
   if (taskMode) all.push(finishTaskTool(agent.outputSchema));
   else if (schemaWithTools) all.push(setModelResponseTool(agent.outputSchema as Record<string, unknown>));
   if (ctx.extraTools) all.push(...ctx.extraTools);
-  if (maskedRefs.size > 0) all.push(recallToolResultTool(ctx.session.events, historyScope));
+  if (offerRecall) all.push(recallToolResultTool(ctx.session.events, historyScope));
 
   // One entry per name, in first-listed order, the later object winning (ADK's toolsDict).
   const dict = new Map<string, { tool: unknown; declaration?: ToolDeclaration; native?: NativeTool }>();
@@ -775,7 +780,11 @@ export async function buildModelRequest(agent: NativeAgent, ctx: RequestContext)
   for (const native of configNatives) nativeTools.add(native);
   const schema = cfg.responseJsonSchema ?? cfg.responseSchema;
   const jsonMode = !isObject(schema) && cfg.responseMimeType === 'application/json';
-  const reasoning = reasoningOf(cfg);
+  // The agent's own thinkingConfig wins over every reasoning field in the
+  // config (ADR 0173). The Gemini adapter sends it as written; `reasoning`
+  // is what it reads as, for an adapter that is not Gemini's.
+  const thinkingConfig = agent.thinkingConfig;
+  const reasoning = thinkingConfig !== undefined ? reasoningOf({ thinkingConfig } as never) : reasoningOf(cfg);
   const sampling = samplingOf(cfg);
   const systemPrompt = systemText(system);
   const messages: Message[] = answerEveryCall(contentsToMessages(contents as Parameters<typeof contentsToMessages>[0]).messages);
@@ -791,6 +800,7 @@ export async function buildModelRequest(agent: NativeAgent, ctx: RequestContext)
     ...(isObject(schema) ? { outputSchema: toContractJsonSchema(schema) as JsonSchema } : {}),
     ...(jsonMode ? { outputFormat: 'json' as const } : {}),
     ...(reasoning !== undefined ? { reasoning } : {}),
+    ...(thinkingConfig !== undefined ? { thinkingConfig: { ...thinkingConfig } } : {}),
     ...(sampling ? { sampling } : {}),
     stream: ctx.stream ?? false,
     ...(ctx.signal ? { signal: ctx.signal } : {}),

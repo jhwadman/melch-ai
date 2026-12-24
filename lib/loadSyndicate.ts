@@ -17,7 +17,7 @@ import type { ContextSetting, ExampleConfig } from './compile.ts';
 export type { OpenApiConfig } from './tools/openapiTools.ts';
 export type { SkillsConfig } from './tools/skillToolset.ts';
 import type { WorkflowConfig } from './workflowConfig.ts';
-import type { ReasoningSetting } from './models/contract.ts';
+import type { GeminiThinkingConfig, ReasoningSetting } from './models/contract.ts';
 export type { WorkflowConfig } from './workflowConfig.ts';
 export type { ScriptConfig } from './script/config.ts';
 import type { ScriptConfig } from './script/config.ts';
@@ -46,7 +46,7 @@ export interface ThinkingConfig {
  * (lib/compile.ts reasoningConfig); `thinkingConfig` and `reasoningEffort`
  * inside generateContentConfig are the older, provider-specific spelling.
  */
-export type { ReasoningLevel, ReasoningSetting } from './models/contract.ts';
+export type { GeminiThinkingConfig, ReasoningLevel, ReasoningSetting } from './models/contract.ts';
 
 export interface SafetySetting {
   category: string;
@@ -133,6 +133,13 @@ export interface AgentYamlConfig {
    * thinkingConfig or reasoningEffort (ADR 0047).
    */
   reasoning?: ReasoningSetting;
+  /**
+   * Gemini's thinking payload, sent as written (ADR 0173): thinkingLevel,
+   * thinkingBudget, includeThoughts. A gemini model only. The loader refuses
+   * it beside `reasoning`; a config built in code that sets both runs on
+   * this one.
+   */
+  thinkingConfig?: GeminiThinkingConfig;
   /**
    * Output schema for structured JSON responses.
    * Maps to LlmAgentConfig.outputSchema. In YAML a v1 spelling, deprecated
@@ -329,6 +336,8 @@ export interface SyndicateYamlConfig {
    * nested references load from here (`nestedLoader`), never from files.
    */
   bundled_references?: Record<string, Record<string, unknown>>;
+  /** The decision files this syndicate and its nested ones name, keyed by reference, written by the publisher with the bundle above (lib/decisions/references.ts). */
+  bundled_decisions?: Record<string, Record<string, unknown>>;
 }
 
 /**
@@ -443,10 +452,15 @@ function resolveAndValidate(
   const { bindings = {}, overrides } = options;
   // A bundle holds other syndicates, raw: each is interpolated with its OWN
   // variables when it is loaded, so the parent's bindings must not touch it.
-  let bundle: unknown;
-  if (isPlainObject(raw) && 'bundled_references' in raw) {
-    const { bundled_references, ...rest } = raw;
-    bundle = bundled_references;
+  // A decision takes no variables at all.
+  const bundles: Record<string, unknown> = {};
+  if (isPlainObject(raw)) {
+    const rest = { ...raw };
+    for (const key of ['bundled_references', 'bundled_decisions']) {
+      if (!(key in rest)) continue;
+      bundles[key] = rest[key];
+      delete rest[key];
+    }
     raw = rest;
   }
   const yamlVars = isPlainObject(raw) && isPlainObject(raw.variables)
@@ -476,7 +490,7 @@ function resolveAndValidate(
   }
 
   const valid = validateSyndicateConfig(
-    bundle !== undefined && isPlainObject(interpolated) ? { ...interpolated, bundled_references: bundle } : interpolated,
+    isPlainObject(interpolated) ? { ...interpolated, ...bundles } : interpolated,
     label,
   );
   const { variables: _stripped, ...clean } = valid;
@@ -750,7 +764,7 @@ export function bundleReferences(
       if (!ref || Object.hasOwn(bundle, ref)) continue;
       const { raw, label } = readSyndicateFile(ref, options);
       if (!isPlainObject(raw)) throw new Error(`${label}: not a syndicate definition`);
-      const { bundled_references: _ignored, ...nested } = raw;
+      const { bundled_references: _ignored, bundled_decisions: _carried, ...nested } = raw;
       resolveAndValidate(nested, label, {}); // fail the publish, not the request
       bundle[ref] = nested;
       visit(nested);

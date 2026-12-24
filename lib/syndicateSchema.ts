@@ -25,12 +25,13 @@
 import { z } from 'zod';
 
 import type { SyndicateYamlConfig } from './loadSyndicate.ts';
-import { DEFAULT_ROUTE_KEY, NODE_KINDS, ROUTE_STEP_SUFFIX, START_NAME, elementNames, nodeKind } from './workflowConfig.ts';
+import { DEFAULT_ROUTE_KEY, NODE_KINDS, ROUTE_STEP_SUFFIX, START_NAME, elementNames, nodeKind, routingMapProblem } from './workflowConfig.ts';
 import { isSecretShapedEnvName } from './tools/skills/env.ts';
 import { OAUTH_SCOPE, PROVIDER_NAME } from './tools/auth.ts';
 import type { EdgeElement, WorkflowNodeYaml } from './workflowConfig.ts';
 import { V2_AGENT_KEYS, conflictMessage, conflictsOf, toEngineAgent } from './agentDialect.ts';
 import { MCP_TRANSPORTS } from './tools/mcpTransports.ts';
+import { providerForModel } from './models/providerMap.ts';
 import { credentialHeaderProblem } from './tools/credentialHeader.ts';
 import { MAX_META_KEYS, MAX_META_VALUE_CHARS, META_KEY } from './observability/metadata.ts';
 
@@ -57,6 +58,25 @@ const thinkingConfig = z
     includeThoughts: z.boolean().optional().describe('Stream the thinking trace in the response.'),
   })
   .describe('Older spelling of `reasoning` for Gemini and Claude (thinkingLevel or thinkingBudget). Cannot be combined with `reasoning`.');
+
+/** The thinkingLevel values Gemini's API takes, as it spells them. */
+export const THINKING_LEVELS = ['MINIMAL', 'LOW', 'MEDIUM', 'HIGH', 'XHIGH'] as const;
+
+/**
+ * An agent's own `thinkingConfig` (ADR 0173): Gemini's thinking payload,
+ * sent as written. Strict, so a misspelt field or level fails at load
+ * instead of reaching the API or being dropped by the SDK.
+ */
+const agentThinkingShape = z.strictObject({
+  thinkingLevel: z.enum(THINKING_LEVELS).optional().describe('How much the model thinks, in Gemini\'s spelling. Each model takes its own subset; the API refuses the rest.'),
+  thinkingBudget: z.number().int().min(-1).optional().describe('Thinking tokens. 0 = off where the model allows it, -1 = dynamic.'),
+  includeThoughts: z.boolean().optional().describe('Return the thought summaries. Unset, Gemini returns none, so the turn shows no thinking.'),
+});
+
+const agentThinkingConfig = agentThinkingShape
+  .describe(
+    'Gemini\'s thinking payload for this agent, sent as written: nothing is mapped, added or held at a model\'s ceiling (ADR 0173). A gemini model only. Cannot be combined with `reasoning`, the provider-neutral key.',
+  );
 
 export const REASONING_LEVELS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
 
@@ -189,6 +209,7 @@ function v2KnownKeysAt(key: string): readonly string[] {
   const agentKey = key.replace(/^(orchestrator|subagents\/#)\//, '');
   if (agentKey === key) return [];
   if (agentKey === 'sampling') return Object.keys(samplingSchema.shape);
+  if (agentKey === 'thinkingConfig') return Object.keys(agentThinkingShape.shape);
   if (agentKey === 'output') return Object.keys(outputSchemaV2.shape);
   if (agentKey === 'model_overrides') return Object.keys(modelOverridesSchema.shape);
   if (agentKey.startsWith('model_overrides/') && !agentKey.slice('model_overrides/'.length).includes('/')) return Object.keys(modelOverrideEntry.shape);
@@ -461,6 +482,7 @@ const agentFields = {
   outputKey: z.string().optional().describe('Session-state key the final reply is saved under.'),
   generateContentConfig: generateContentConfig.optional(),
   reasoning: reasoningSchema.optional(),
+  thinkingConfig: agentThinkingConfig.optional(),
   sampling: samplingSchema.optional(),
   output: outputSchemaV2.optional(),
   tool_choice: toolChoiceSchema.optional(),
@@ -628,11 +650,12 @@ const workflowNodeSchema = z
     map: z.string().min(1).optional().describe('Run this agent once per item of a list input, concurrently; output the list of results.'),
     max_parallel: z.number().int().positive().optional().describe('Concurrency of map. Default 8.'),
     tool: z.string().min(1).optional().describe('Run this registry tool with the node input as its arguments.'),
-    route_key: z.string().min(1).optional().describe('Property of a JSON output holding the route. Default "route".'),
+    decision: z.string().min(1).optional().describe('Run this decision file (decisions/<name>.yaml under the agents folder) on the node input; output each question\'s value, and the full result under `decision`.'),
+    route_key: z.string().min(1).optional().describe('Property of a JSON output holding the route, default "route"; on a decision node, the question a routing map reads. An unsure answer takes the map\'s `unsure` route, else `default`.'),
     retry: retrySchema.optional().describe('Retry this node on failure. Not on a map node: each item runs under its agent\'s own retry.'),
     timeout: z.number().positive().optional().describe('Seconds this node may run before it fails. Not on a map node: each item runs under its agent\'s own timeout.'),
   })
-  .describe('A declared node (exactly one of ask_user, join, map, tool) or modifiers for an agent node (retry, timeout, route_key).');
+  .describe('A declared node (exactly one of ask_user, join, map, tool, decision) or modifiers for an agent node (retry, timeout, route_key).');
 
 const workflowSchema = z
   .strictObject({
@@ -656,7 +679,7 @@ const scriptSchema = z
       .string()
       .min(1)
       .max(MAX_SCRIPT_SOURCE_CHARS)
-      .describe('One JavaScript module whose default export is an async function of { message, variables, agent, tool, askUser, parallel, now, random, log }: the orchestration. Its return value is the answer. {{token}} interpolation does not touch it; it reads `variables`.'),
+      .describe('One JavaScript module whose default export is an async function of { message, variables, agent, tool, decide, askUser, parallel, now, random, log }: the orchestration. Its return value is the answer. {{token}} interpolation does not touch it; it reads `variables`.'),
     models: z
       .array(z.string().min(1))
       .max(16)
@@ -666,6 +689,10 @@ const scriptSchema = z
       .array(z.string().min(1))
       .optional()
       .describe('The registry tools tool(name, args) may run; the only path from the script to the network or the host.'),
+    decisions: z
+      .array(z.string().min(1))
+      .optional()
+      .describe('The decision files decide(file, input) may run (decisions/<name>.yaml under the agents folder).'),
     require_approval: z
       .array(z.string().min(1))
       .optional()
@@ -750,6 +777,10 @@ export const syndicateSchema = z
       .describe(
         'Written by the registry publisher, not by hand: every nested yaml_reference this syndicate reaches, as it was when published, so a registry version is one unit (ADR 0018). Nested references load from here instead of from files.',
       ),
+    bundled_decisions: z
+      .record(z.string(), z.record(z.string(), z.unknown()))
+      .optional()
+      .describe('Written by the registry publisher, not by hand: every decision file this syndicate and its nested ones name, as it was when published. Decisions load from here instead of from files.'),
   })
   .describe('A Melchizedek syndicate definition (lib/loadSyndicate.ts).');
 
@@ -1010,6 +1041,17 @@ function crossFieldProblems(raw: unknown): Problem[] {
   }
   const subs = Array.isArray(raw.subagents) ? raw.subagents : [];
 
+  // A Gemini Decision model answers typed questions on an API of its own; as an agent it would be sent to the chat one.
+  const notAnAgentModel = (model: unknown, path: Path) => {
+    if (typeof model === 'string' && /^gemini-decision-/.test(model)) out.push({ path, message: `${model} is a decision model, not an agent's: put its questions in a decision file (lib/decisions/config.ts)` });
+  };
+  for (const [path, agent] of [[['orchestrator'], raw.orchestrator], ...subs.map((sub, i) => [['subagents', i], sub])] as Array<[Path, unknown]>) {
+    if (!isObj(agent)) continue;
+    notAnAgentModel(agent.model, [...path, 'model']);
+    notAnAgentModel(agent.fallback_model, [...path, 'fallback_model']);
+  }
+  if (isObj(raw.script) && Array.isArray(raw.script.models)) raw.script.models.forEach((m, i) => notAnAgentModel(m, ['script', 'models', i]));
+
   // Approval gates (ADR 0028): only tools the agent has. A delegated
   // subagent's pause reaches the caller through the open call (ADR 0110),
   // so every agent of a delegate, dispatch or workflow syndicate may gate.
@@ -1122,6 +1164,35 @@ function crossFieldProblems(raw: unknown): Problem[] {
   };
   if (isObj(raw.orchestrator)) reasoningProblems(raw.orchestrator, ['orchestrator']);
   for (const [i, sub] of subs.entries()) if (isObj(sub)) reasoningProblems(sub, ['subagents', i]);
+
+  // The agent's own thinkingConfig (ADR 0173): Gemini's payload, sent as
+  // written. One reasoning key per agent, on an inline agent, on a model
+  // whose API takes it.
+  const thinkingProblems = (agent: Record<string, unknown>, path: (string | number)[]) => {
+    if (agent.thinkingConfig === undefined) return;
+    const at = [...path, 'thinkingConfig'];
+    if (isObj(agent.thinkingConfig) && Object.keys(agent.thinkingConfig).length === 0) {
+      out.push({ path: at, message: 'needs thinkingLevel, thinkingBudget or includeThoughts' });
+    }
+    if (typeof agent.yaml_reference === 'string' || typeof agent.a2a_agent_url === 'string') {
+      out.push({ path: at, message: 'applies to an inline agent; a nested syndicate (yaml_reference) or a remote agent (a2a_agent_url) sets its own' });
+    }
+    if (agent.reasoning !== undefined) {
+      out.push({ path: at, message: 'cannot be combined with reasoning: thinkingConfig is Gemini\'s payload sent as written, reasoning is the level the engine maps for any provider, so keep one (ADR 0173)' });
+    }
+    if (isObj(agent.generateContentConfig)) {
+      for (const key of REASONING_OLDER_SPELLING) {
+        if (agent.generateContentConfig[key] === undefined) continue;
+        out.push({ path: at, message: `cannot be combined with generateContentConfig.${key}, its deprecated spelling, so keep this one (ADR 0173)` });
+      }
+    }
+    const model = typeof agent.model === 'string' ? agent.model : isObj(raw.orchestrator) && typeof raw.orchestrator.model === 'string' ? raw.orchestrator.model : '';
+    if (model && !model.includes('{{') && providerForModel(model) !== 'gemini') {
+      out.push({ path: at, message: `thinkingConfig is Gemini's payload, and this agent's model (${model}) is not a Gemini model: write reasoning, which the engine maps for any provider (ADR 0173)` });
+    }
+  };
+  if (isObj(raw.orchestrator)) thinkingProblems(raw.orchestrator, ['orchestrator']);
+  for (const [i, sub] of subs.entries()) if (isObj(sub)) thinkingProblems(sub, ['subagents', i]);
 
   // YAML v2 (ADR 0115): one spelling per setting, as for `reasoning` above;
   // and the v2 keys belong to an inline agent, never to a nested or remote one.
@@ -1303,8 +1374,9 @@ function workflowProblems(raw: Record<string, unknown>, subs: unknown[]): Proble
         const previous = chain[j - 1];
         if (typeof previous !== 'string' || previous === START_NAME) {
           out.push({ path, message: 'a routing map follows the name of the node whose output it routes' });
-        } else if (!agentNames.includes(previous) && nodeKind(nodes[previous]) !== 'tool') {
-          out.push({ path, message: `'${previous}' is a ${nodeKind(nodes[previous]) ?? 'node'}; only an agent or a tool node emits a route` });
+        } else {
+          const problem = routingMapProblem(previous, agentNames.includes(previous), nodes[previous], element);
+          if (problem) out.push({ path, message: problem });
         }
         if (j !== chain.length - 1) out.push({ path, message: 'a routing map ends its chain; start another chain from each target' });
         for (const [key, target] of Object.entries(element)) {

@@ -98,11 +98,11 @@ export interface GatewayInfo {
   consoleUrl: string;
   /** The gateway's slug for each upstream provider, e.g. "x-ai" vs "xai". */
   slugs: Record<CloudProviderId, string>;
-  /** The gateway's System One route for TypeSafe Jev (lib/models/jev.ts). */
+  /** The gateway's System One route: TypeSafe Jev (lib/models/jev.ts) and Gemini Decision (lib/decisions/providers.ts). */
   systemOne: {
-    /** Where a Jev request posts. */
+    /** Where a decision posts. */
     url: string;
-    /** The gateway's id for a `jev-*` YAML id. */
+    /** The gateway's id for a `jev-*` or `gemini-decision-*` YAML id. */
     wire: (model: string) => string;
   };
   /** The gateway's own web search for the web_search sentinel (ADR 0146). */
@@ -145,7 +145,7 @@ export const GATEWAYS: Record<GatewayId, GatewayInfo> = {
       // The TypeSafe SDK's base URL on Vercel is /typesafe, where the documented id is typesafe-ai/jev
       // (vercel.com/ai-gateway/models/jev); GET /typesafe/v1/models also lists jev-1.13.0 and jev-1.14.0 as written.
       url: 'https://ai-gateway.vercel.sh/typesafe/v1/systemone',
-      wire: (model) => (/^jev-(latest|preview)$/.test(model) ? 'typesafe-ai/jev' : model),
+      wire: (model) => (/^gemini-decision-/.test(model) ? `google/${model}` : /^jev-(latest|preview)$/.test(model) ? 'typesafe-ai/jev' : model),
     },
     search: {
       // vercel.com/docs/ai-gateway/models-and-providers/web-search: server tools the gateway runs; no config, so the model writes the query.
@@ -180,7 +180,7 @@ export const GATEWAYS: Record<GatewayId, GatewayInfo> = {
     systemOne: {
       // OpenRouter serves the TypeSafe SDK's wire at /api/v1/systemone; ids drop the patch (typesafe/jev-1.14), aliases track ~typesafe/jev-latest.
       url: 'https://openrouter.ai/api/v1/systemone',
-      wire: (model) => (/^jev-(latest|preview)$/.test(model) ? '~typesafe/jev-latest' : `typesafe/${model.replace(/^(jev-\d+\.\d+)\.\d+$/, '$1')}`),
+      wire: (model) => (/^gemini-decision-/.test(model) ? `google/${model}` : /^jev-(latest|preview)$/.test(model) ? '~typesafe/jev-latest' : `typesafe/${model.replace(/^(jev-\d+\.\d+)\.\d+$/, '$1')}`),
     },
     search: {
       // openrouter.ai/docs/features/web-search: the web plugin; unset engine = the provider's native search where it has one, else Exa.
@@ -357,8 +357,8 @@ export function gatewayWireModel(model: string, gateway: GatewayInfo): string {
 }
 
 /**
- * The id a gateway's System One route expects for a `jev-*` YAML id
- * (lib/models/jev.ts): MODEL_GATEWAY_MODEL_MAP first, then the gateway's
+ * The id a gateway's System One route expects for a decision model's YAML id
+ * (lib/models/jev.ts, lib/decisions/providers.ts): MODEL_GATEWAY_MODEL_MAP first, then the gateway's
  * own rule.
  */
 export function gatewaySystemOneModel(model: string, gateway: GatewayInfo): string {

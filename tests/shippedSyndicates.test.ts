@@ -22,7 +22,7 @@ import { everyExampleTurnScript, lastJson, moduleUrl, runChild } from './helpers
 const SHIPPED = fs
   .readdirSync(path.join(ROOT, 'config', 'agents'), { recursive: true })
   .map(String)
-  .filter((f) => f.endsWith('.yaml') && !f.endsWith('syndicateSchema.yaml'))
+  .filter((f) => f.endsWith('.yaml') && !f.endsWith('syndicateSchema.yaml') && !f.split(/[\\/]/).includes('decisions'))
   .sort();
 
 test('every shipped syndicate completes a turn, and the adk runtime is refused by name (source)', () => {

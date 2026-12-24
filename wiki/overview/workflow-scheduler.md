@@ -49,7 +49,7 @@ It rejects with the error of the node that gave up, unchanged, with `NodeRunLimi
 | option | is |
 |---|---|
 | `input` | the workflow's input, which every node after `START` receives |
-| `runNode(run)` | runs one attempt of an agent, tool or ask_user node, or of one map item, and returns `{ output?, route?, error?, interruptIds? }` |
+| `runNode(run)` | runs one attempt of an agent, tool, decision or ask_user node, or of one map item, and returns `{ output?, route?, error?, interruptIds? }` |
 | `signal` | stops the walk and aborts every run in flight; default: the current turn's signal (`turnControl`), so a cancel or the turn's deadline stops it |
 | `maxNodeRuns` | the most node runs the walk starts (below); default: inside a turn, `nodeRunCeiling` of the turn's `max_steps`; outside one, none |
 | `onEvent(event)` | `node_start`, `node_end`, `node_waiting`, `node_resumed`, `item_start`, `item_end` and `node_error`, synchronously, in order |
@@ -66,7 +66,7 @@ A `NodeRun` carries the `target`: the graph node, or `{ kind: 'map_item', agent,
 | node kind | run by | output |
 |---|---|---|
 | `start` | the scheduler: one trigger per `START` edge, with the workflow input | — |
-| `agent`, `tool`, `ask_user` | `runNode` | what the runner returns |
+| `agent`, `tool`, `decision`, `ask_user` | `runNode` | what the runner returns |
 | `join` | the scheduler, once every predecessor has completed | `{ <predecessor>: <output> }`, keyed in edge order |
 | `route` | the scheduler | its input, with `routeOf(input, routeKey)` as the route ([lib/workflow/route.ts](/overview/workflow-agent-node.md#route-derivation)) |
 | `map` | the scheduler's pool, one `runNode` per item | the results, by index |
@@ -91,7 +91,7 @@ Every attempt of a node, and of a map item, goes through one loop that copies AD
 - **A node that gives up** fails the walk. The walk emits `node_error` (source `workflow`, with the error's type and the attempts made) once, unless the node reported the error itself or the walk was stopped. `nodeErrorEvent(event, invocationId)` turns that report into the `isNodeError` event ADK stored for it, for every node kind. The walk then aborts the other runs and waits for them. A run that still finishes ends with its `node_end` and triggers nothing. The error is rethrown unchanged.
 - **Abort and deadline.** Once the walk's signal fires, no node starts. An attempt with a timeout ends at once with `InvocationAbortedError`. An attempt without one is awaited, as ADK awaited it.
 - **`max_concurrency`** counts every pending run, a retrying one included.
-- **The node-run ceiling** ([ADR 0105](/decisions/0105-workflow-node-run-ceiling.md)). `max_steps` counts model calls, so a routed cycle through nodes that make none (a tool node and its route step) would otherwise run until the deadline. The walk counts every run it starts of an agent, tool, ask_user, route, join or map node, once however many attempts it makes; a map's items and a node completed from its stored run on a resume do not count. Inside a turn the ceiling is `nodeRunCeiling(max_steps)`: `max(20 × max_steps, 100)`, 1,000 at the default of 50. The run that would pass it is not started: its node fails with `NodeRunLimitError` (code `NODE_RUN_LIMIT`), reported once with source `workflow` and attempt count 0, never retried, and nothing more starts. The native turn stores it as the workflow's node-error event, and the turn fails `NODE_RUN_LIMIT` with the progress line `Stopped: the workflow reached its limit of <n> node runs`. ADK's `Workflow` had no such ceiling; the engine adds it.
+- **The node-run ceiling** ([ADR 0105](/decisions/0105-workflow-node-run-ceiling.md)). `max_steps` counts model calls, so a routed cycle through nodes that make none (a tool node and its route step) would otherwise run until the deadline. The walk counts every run it starts of an agent, tool, decision, ask_user, route, join or map node, once however many attempts it makes; a map's items and a node completed from its stored run on a resume do not count. Inside a turn the ceiling is `nodeRunCeiling(max_steps)`: `max(20 × max_steps, 100)`, 1,000 at the default of 50. The run that would pass it is not started: its node fails with `NodeRunLimitError` (code `NODE_RUN_LIMIT`), reported once with source `workflow` and attempt count 0, never retried, and nothing more starts. The native turn stores it as the workflow's node-error event, and the turn fails `NODE_RUN_LIMIT` with the progress line `Stopped: the workflow reached its limit of <n> node runs`. ADK's `Workflow` had no such ceiling; the engine adds it.
 
 A map item runs under its agent's own `retry` and `timeout` (`nodes.<agent>`, kept on the model as `MapNode.agentSettings`). An item that gives up fails the map with `DynamicNodeFailError`, reported under the map's name. The map entry cannot carry `retry` or `timeout`: ADK's compile applied neither, so the schema refuses them and names the mapped agent's entry instead ([ADR 0103](/decisions/0103-workflow-retry-spelling-and-signed-reflection-call.md)). A `null` output is no output, as it was on ADK: nothing is recorded and the successor runs on `undefined`.
 
@@ -162,7 +162,7 @@ The turn runner's reader reads the question from the request event (`inputReques
 The scheduler takes `resume` and changes only how a node's first activation starts (ADK's `startNodeTask`):
 
 - A prior run with an output or a route and no open interrupt is done. The node completes at once with them and emits `node_resumed` (`from: 'stored'`), not `node_start` and `node_end`. Nothing that stores events on `node_end` stores anything for it, as ADK wrote nothing.
-- A paused prior run of a node that does not rerun on resume (`rerunsOnResume`: a tool node, a join, a route step) completes with its answers (`from: 'answers'`).
+- A paused prior run of a node that does not rerun on resume (`rerunsOnResume`: a tool node, a decision, a join, a route step) completes with its answers (`from: 'answers'`).
 - Any other node runs. A paused one runs on the input it recorded, not on the trigger's, with every answer in `run.resumeInputs` and the interrupts its prior run paused on in `run.resumedInterruptIds`. A repeat activation in the same walk gets neither. Neither shortcut counts as a run, so run ids and branches are ADK's.
 
 An ask_user node rerun with an answer does not ask again. `runAskUserNode` writes the FunctionNode's output event and returns `{ reply, input }`: the last answer, and the input it asked about. The next node sees both. As it was on ADK, every answer reaches every ask_user node of the resumed walk, so a second one in a row takes the first answer.
@@ -181,7 +181,7 @@ An approval request raised by an agent node resumes too: the node continues its 
 |---|---|---|
 | the message | stored as the user's event under a new `e-` invocation id, before the walk; nothing is stored when the signal fired first | the Runner stored it |
 | the start | `workflowResume` on the session, every turn: the message's text as the walk's input, every node's prior runs, the answers. With nothing paused every node runs fresh | the rehydration ran on every message |
-| the walk | `runWorkflowGraph` with `askUserNodeRunner`, `toolNodeRunner` and `agentNodeRuntime` chained, under the turn's signal; every event through the agent node runtime's queue | the Workflow's node runners |
+| the walk | `runWorkflowGraph` with `askUserNodeRunner`, `toolNodeRunner`, `decisionNodeRunner` and `agentNodeRuntime` chained, under the turn's signal; every event through the agent node runtime's queue | the Workflow's node runners |
 | a node that gave up | `nodeErrorEvent` stored on the walk's `node_error` (source `workflow`), on the same queue; the walk's error rethrown once every event is stored and yielded, and the turn fails `NODE_FAILED` (`NODE_RUN_LIMIT` for the node-run ceiling, which ADK did not have) | the workflow's node-error event, then the Runner threw |
 | a paused walk | `workflowPauseEvent` stored after every node's event, with the text as the recorded input; the turn ends `input-required` with `result.approval` when a gated call waits (`pendingApproval`, which trusts the pause record over node turns stored after the request), else with `result.consent` when a node waits for a grant (`walkConsents`), else with `result.input` read from the request event | `recordInputForResume` |
 | a stopped walk | `InvocationAbortedError`, or any failure once the signal fired, ends the stream quietly; the turn fails with its stop reason | the Runner ended an aborted run without an error |

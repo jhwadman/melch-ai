@@ -1,0 +1,139 @@
+{
+  "id": "<task>",
+  "contextId": "<context>",
+  "status": {
+    "state": "TASK_STATE_COMPLETED",
+    "message": {
+      "messageId": "<message>",
+      "contextId": "<context>",
+      "taskId": "<task>",
+      "role": "ROLE_AGENT",
+      "content": [
+        {
+          "text": "West leads at $30.20."
+        }
+      ]
+    },
+    "timestamp": "<timestamp>"
+  },
+  "artifacts": [
+    {
+      "artifactId": "a2ui",
+      "name": "a2ui",
+      "description": "Visuals attached to the answer",
+      "parts": [
+        {
+          "data": {
+            "data": {
+              "value": [
+                {
+                  "version": "1.0",
+                  "createSurface": {
+                    "surfaceId": "visual-1",
+                    "catalogId": "https://melch.ai/catalogs/visuals/v1"
+                  }
+                },
+                {
+                  "version": "1.0",
+                  "updateComponents": {
+                    "surfaceId": "visual-1",
+                    "components": [
+                      {
+                        "id": "root",
+                        "component": "Column",
+                        "children": [
+                          "caption",
+                          "chart"
+                        ]
+                      },
+                      {
+                        "id": "caption",
+                        "component": "Text",
+                        "text": "Dollars per barrel, latest week"
+                      },
+                      {
+                        "id": "chart",
+                        "component": "Chart",
+                        "spec": {
+                          "type": "bars",
+                          "title": "Refining margin by region",
+                          "unit": "$",
+                          "items": [
+                            {
+                              "label": "Gulf",
+                              "value": 21.4
+                            },
+                            {
+                              "label": "Midwest",
+                              "value": 18.9
+                            },
+                            {
+                              "label": "West",
+                              "value": 30.2
+                            },
+                            {
+                              "label": "East",
+                              "value": 16.1
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "mimeType": "application/a2ui+json",
+        "a2uiVersion": "1.0"
+      }
+    }
+  ],
+  "history": [
+    {
+      "messageId": "<message>",
+      "contextId": "<context>",
+      "taskId": "<task>",
+      "role": "ROLE_USER",
+      "content": [
+        {
+          "text": "chart it"
+        }
+      ],
+      "metadata": {
+        "a2uiRendererCapabilities": {
+          "1.0": {
+            "supportedCatalogIds": [
+              "https://melch.ai/catalogs/visuals/v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "messageId": "<message>",
+      "contextId": "<context>",
+      "taskId": "<task>",
+      "role": "ROLE_AGENT",
+      "content": [
+        {
+          "text": "[STATUS] Invoking tool: emit_visual"
+        }
+      ]
+    },
+    {
+      "messageId": "<message>",
+      "contextId": "<context>",
+      "taskId": "<task>",
+      "role": "ROLE_AGENT",
+      "content": [
+        {
+          "text": "West leads at $30.20."
+        }
+      ]
+    }
+  ]
+}

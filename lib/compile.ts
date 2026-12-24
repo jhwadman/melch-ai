@@ -40,8 +40,12 @@ import { relative } from 'node:path';
 import { isDispatchSyndicate } from './dispatch.ts';
 import { isWorkflowSyndicate, nodeKind } from './workflowConfig.ts';
 import { isScriptSyndicate } from './script/config.ts';
+import type { DecisionConfig } from './decisions/config.ts';
+import { decisionLoader, resolveDecisions } from './decisions/references.ts';
+import type { LoadDecision } from './decisions/references.ts';
+import { WorkflowGraphError } from './workflow/graph.ts';
 import { loadSyndicate, nestedLoader } from './loadSyndicate.ts';
-import type { ReasoningSetting, SubagentYamlConfig, SyndicateYamlConfig } from './loadSyndicate.ts';
+import type { GeminiThinkingConfig, ReasoningSetting, SubagentYamlConfig, SyndicateYamlConfig } from './loadSyndicate.ts';
 import { REASONING_OLDER_SPELLING } from './syndicateSchema.ts';
 import { reasoningConfig } from './models/reasoning.ts';
 import { instructionFor, toEngineAgent } from './agentDialect.ts';
@@ -74,6 +78,14 @@ export interface CompileOptions {
    * this to apply its variant overrides to nested syndicates too.
    */
   loadNested?: (ref: string) => SyndicateYamlConfig;
+  /** Loads a decision file a workflow node or a script names. Default: the definition's bundle when it has one, else the agents folder (lib/decisions/references.ts). */
+  loadDecision?: LoadDecision;
+  /**
+   * The caller's own key for a decision model (BYOK), or undefined for the
+   * environment's. `resolveModel` returns an adapter, which a decision does
+   * not run on, so an entrypoint that funds models per request sets both.
+   */
+  decisionKey?: (model: string) => string | undefined;
   /** Called once per YAML tool name that no registry entry matches. */
   onUnknownTool?: (name: string) => void;
   /** Progress/diagnostic line sink (nested loads, MCP discovery). */
@@ -100,21 +112,49 @@ function withServerSideToolInvocations(
 // model adapter can map `reasoning:` without importing the compiler.
 export { REASONING_BUDGETS, reasoningConfig } from './models/reasoning.ts';
 
+/** Agents already told that their thinking config overrode `reasoning`, so a recompiled config says it once. */
+const overrideNoted = new Set<string>();
+
+function noteOverride(name: string | undefined, winner: string): void {
+  const key = `${name ?? 'agent'}:${winner}`;
+  if (overrideNoted.has(key)) return;
+  overrideNoted.add(key);
+  console.warn(`⚠ ${name ?? 'agent'}: ${winner} and reasoning are both set; ${winner} is used and reasoning is ignored, so keep one (ADR 0173)`);
+}
+
 /**
  * An agent's generateContentConfig with its `reasoning:` key mapped in for
  * the model it runs on. Unchanged (the same object) when the agent sets no
- * `reasoning`. The loader refuses `reasoning` next to the older spelling;
- * this refuses it too, for a config built in code.
+ * `reasoning` and no `thinkingConfig`.
+ *
+ * A thinking config wins over `reasoning` (ADR 0173). The loader refuses a
+ * file that sets both; a config built in code that does runs on the
+ * thinking config, and `reasoning` is not mapped at all, so the effort word
+ * it would write cannot change what the thinking config reads as:
+ *   - the agent's own `thinkingConfig` travels on the spec, sent as written,
+ *     and the deprecated spellings are taken out of the config returned;
+ *   - else `generateContentConfig.thinkingConfig` stays as it is.
+ * `reasoning` beside `generateContentConfig.reasoningEffort` alone is still
+ * refused: neither is a thinking config, and the two would be merged.
  */
 export function withReasoning(
-  agent: { name?: string; reasoning?: ReasoningSetting; generateContentConfig?: object },
+  agent: { name?: string; reasoning?: ReasoningSetting; thinkingConfig?: GeminiThinkingConfig; generateContentConfig?: object },
   model: string | undefined,
 ): Record<string, unknown> | undefined {
   const cfg = agent.generateContentConfig as Record<string, unknown> | undefined;
+  if (agent.thinkingConfig !== undefined) {
+    if (agent.reasoning !== undefined) noteOverride(agent.name, 'thinkingConfig');
+    if (!cfg || REASONING_OLDER_SPELLING.every((k) => cfg[k] === undefined)) return cfg;
+    const { thinkingConfig: _thinkingConfig, reasoningEffort: _reasoningEffort, ...rest } = cfg;
+    return rest;
+  }
   if (agent.reasoning === undefined) return cfg;
-  const clash = REASONING_OLDER_SPELLING.filter((k) => cfg?.[k] !== undefined);
-  if (clash.length) {
-    throw new Error(`${agent.name ?? 'agent'}: reasoning cannot be combined with ${clash.map((k) => `generateContentConfig.${k}`).join(' or ')}; reasoning replaces it (ADR 0047)`);
+  if (cfg?.thinkingConfig !== undefined) {
+    noteOverride(agent.name, 'generateContentConfig.thinkingConfig');
+    return cfg;
+  }
+  if (cfg?.reasoningEffort !== undefined) {
+    throw new Error(`${agent.name ?? 'agent'}: reasoning cannot be combined with generateContentConfig.reasoningEffort; reasoning replaces it (ADR 0047)`);
   }
   return { ...cfg, ...reasoningConfig(model ?? '', agent.reasoning) };
 }
@@ -365,6 +405,10 @@ export interface WorkflowSpec {
   dispatches?: Array<{ yaml: SubagentYamlConfig; dispatch: DispatchSpec }>;
   /** The registry entry for a tool node's tool name, or undefined (CompileOptions.onUnknownTool applies). */
   resolveTool: (name: string) => unknown;
+  /** The decision files its nodes name, loaded and checked, by reference. */
+  decisions?: Map<string, DecisionConfig>;
+  /** CompileOptions.decisionKey. */
+  decisionKey?: (model: string) => string | undefined;
 }
 
 /**
@@ -393,6 +437,8 @@ export interface AgentSpec {
   outputSchema?: Record<string, unknown>;
   /** The YAML's config with `reasoning:` mapped in and server-side tool invocations on. */
   generateContentConfig: Record<string, unknown>;
+  /** `thinkingConfig:` (ADR 0173): Gemini's thinking payload, sent as written; it wins over `reasoning`. */
+  thinkingConfig?: GeminiThinkingConfig;
   includeContents?: 'default' | 'none';
   outputKey?: string;
   disallowTransferToParent?: boolean;
@@ -424,6 +470,7 @@ interface AgentYaml {
   context?: ContextSetting;
   mode?: 'task';
   reasoning?: ReasoningSetting;
+  thinkingConfig?: GeminiThinkingConfig;
   generateContentConfig?: object;
   metadata?: Record<string, string | number | boolean>;
 }
@@ -458,6 +505,7 @@ function specOf(
   if (yaml.model !== undefined) spec.model = yaml.model;
   if (modelId !== undefined) spec.modelId = modelId;
   if (yaml.fallback_model) spec.fallbackModel = yaml.fallback_model;
+  if (yaml.thinkingConfig !== undefined) spec.thinkingConfig = { ...yaml.thinkingConfig };
   if (yaml.outputSchema) spec.outputSchema = yaml.outputSchema as Record<string, unknown>;
   if (yaml.includeContents !== undefined) spec.includeContents = yaml.includeContents;
   if (yaml.outputKey !== undefined) spec.outputKey = yaml.outputKey;
@@ -555,6 +603,10 @@ export async function compileWorkflowSpec(
 ): Promise<WorkflowSpec> {
   if (!isWorkflowSyndicate(config)) throw new Error(`${config.syndicate_name}: no workflow block`);
   const workflowName = name || config.syndicate_name;
+  const loadDecision = opts.loadDecision ?? decisionLoader(config);
+  opts = { ...opts, loadDecision };
+  const { decisions, problems } = resolveDecisions(config, loadDecision);
+  if (problems.length) throw new WorkflowGraphError(problems.map((p) => `${ref ? `${ref}: ` : ''}${p.path.map(String).join('.')} — ${p.message}`));
   const agents: WorkflowSpec['agents'] = [];
   const workflows: WorkflowSpec['workflows'] = [];
   const dispatches: WorkflowSpec['dispatches'] = [];
@@ -583,6 +635,8 @@ export async function compileWorkflowSpec(
     workflows,
     dispatches,
     resolveTool: (tool) => resolveNamedTools([tool], opts.onUnknownTool)[0],
+    decisions,
+    ...(opts.decisionKey ? { decisionKey: opts.decisionKey } : {}),
   };
 }
 
@@ -683,6 +737,7 @@ export async function compileSpec(
 ): Promise<AgentSpec> {
   // A registry definition carries its nested syndicates (ADR 0018 item 6).
   if (config.bundled_references && !opts.loadNested) opts = { ...opts, loadNested: nestedLoader(config) };
+  if (!opts.loadDecision) opts = { ...opts, loadDecision: decisionLoader(config) };
   // A graph has no orchestrator-with-tools shape to build: its agents are
   // nodes (lib/workflow.ts). A yaml_reference to one runs the whole graph, as
   // a delegated tool (ADR 0098), a dispatch route or a workflow node (ADR

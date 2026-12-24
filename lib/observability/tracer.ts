@@ -6,6 +6,7 @@ import { RUN_ID_ATTRIBUTE, RUN_NAME_ATTRIBUTE, RUN_STEP_ATTRIBUTE, currentRun } 
 import { FilteringSpanExporter, otlpContentMode } from './otlpFilter.ts';
 import { telemetryRedactor } from './redact.ts';
 import { chargeLlmCall, chargeTokens, turnUntraced } from '../runtime/turnControl.ts';
+import { collectGrounding, newGroundingState } from '../grounding.ts';
 
 import sdkNode from '@opentelemetry/sdk-trace-node';
 const { NodeTracerProvider } = sdkNode;
@@ -547,13 +548,15 @@ export interface TraceMetadata {
  * (`responses.server_tool_calls`, which the native step writes from
  * lib/models/gptAdapter.ts's responsesServerTools).
  * Pure, so the projection is testable without an OTEL provider. Partial
- * (streamed) events carry none and repeat nothing.
+ * (streamed) events carry none and repeat nothing. An event without that
+ * record is read for Gemini search grounding instead (groundingToolEvents),
+ * never both, so no adapter's searches are counted twice.
  */
 export function serverToolEvents(
   ev: any,
 ): Array<{ name: 'ToolCall' | 'ToolResponse'; attributes: Record<string, string | boolean> }> {
   const calls = ev?.partial ? undefined : ev?.customMetadata?.['responses.server_tool_calls'];
-  if (!Array.isArray(calls)) return [];
+  if (!Array.isArray(calls)) return ev?.partial ? [] : groundingToolEvents(ev);
   const out: Array<{ name: 'ToolCall' | 'ToolResponse'; attributes: Record<string, string | boolean> }> = [];
   for (const c of calls) {
     const name = String(c?.name ?? 'server_tool');
@@ -571,6 +574,33 @@ export function serverToolEvents(
         },
       });
     }
+  }
+  return out;
+}
+
+/**
+ * The same projection for Gemini's native search, which runs inside the
+ * model call and reports itself as `groundingMetadata` on the final event:
+ * one ToolCall per query run, and one ToolResponse naming the source
+ * domains. Without it a Gemini turn that searched six times and a turn that
+ * searched once both read `tool_calls` from their function calls alone, and
+ * the queries live only in the stored session events. An event with sources
+ * and no query called nothing and records nothing. Pure.
+ */
+function groundingToolEvents(
+  ev: any,
+): Array<{ name: 'ToolCall' | 'ToolResponse'; attributes: Record<string, string | boolean> }> {
+  const state = newGroundingState();
+  if (!collectGrounding(ev, state) || state.queries.size === 0) return [];
+  const out: Array<{ name: 'ToolCall' | 'ToolResponse'; attributes: Record<string, string | boolean> }> = [];
+  for (const query of state.queries) {
+    out.push({ name: 'ToolCall', attributes: { 'tool.name': 'web_search', 'tool.args': JSON.stringify({ query }), 'tool.server_side': true } });
+  }
+  if (state.sources.size > 0) {
+    out.push({
+      name: 'ToolResponse',
+      attributes: { 'tool.name': 'web_search', 'tool.data_gathered': JSON.stringify({ sources: [...state.sources] }), 'tool.server_side': true },
+    });
   }
   return out;
 }

@@ -4,6 +4,175 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
+## 1.23.0 — unreleased
+
+A minor release for an agent that states Gemini's thinking payload itself:
+`thinkingConfig:` on the agent, sent as written, beside the provider-neutral
+`reasoning:` (ADR 0173). No migration.
+
+### Breaking — read before upgrading
+
+A YAML that loaded on 1.22 loads unchanged and sends what it sent. One
+behaviour changes for a config **built in code**:
+
+- **`reasoning` beside a thinking config compiles, and the thinking config
+  wins.** An agent object that sets `reasoning` and
+  `generateContentConfig.thinkingConfig` threw at compile (`reasoning cannot
+  be combined with generateContentConfig.thinkingConfig`). It now compiles
+  and runs on the thinking config; `reasoning` is ignored, and one
+  `console.warn` line per agent says so. A caller that relied on the throw
+  to catch the clash validates the config instead
+  (`validateSyndicateConfig`), which still refuses both. `reasoning` beside
+  `generateContentConfig.reasoningEffort` alone still throws.
+
+### Added
+
+- **`thinkingConfig:` on an agent**: Gemini's thinking payload,
+  `thinkingLevel` (`MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `XHIGH`),
+  `thinkingBudget` (tokens; `0` off where the model allows it, `-1` dynamic)
+  and `includeThoughts`. It reaches the API exactly as written: no level is
+  held at the model's ceiling, Gemini 4's `MINIMAL` is not rewritten to
+  `LOW`, and `includeThoughts` is not added, so the turn shows no thinking
+  unless the file asks for it. A level the model does not take is refused by
+  the API (400), not by the engine.
+- The loader refuses `thinkingConfig` beside `reasoning`, beside the
+  deprecated `generateContentConfig.thinkingConfig` or `reasoningEffort`, on
+  an agent whose model is not Gemini's, on a `yaml_reference` or
+  `a2a_agent_url` subagent, with a level outside Gemini's (`low` gets
+  `did you mean "LOW"?`), with an unknown field, and empty.
+- `ModelRequest.thinkingConfig` and the `GeminiThinkingConfig` type
+  (`melchizedek-agents/models/contract`, and from the loader's types). The
+  Gemini adapter sends it in place of its mapping of `reasoning`; every
+  other adapter ignores it and reads `reasoning`, which carries what the
+  payload reads as, and so does a model gateway serving a Gemini id. A
+  request answered by a `fallback_model` never carries it. `AgentSpec.thinkingConfig` and `NativeAgent.thinkingConfig` carry it
+  from the compiler.
+- Gemini's dynamic budget, which had no v2 form, is
+  `thinkingConfig: { thinkingBudget: -1 }`.
+- Rebasing a file's models (`rebase`, `melchizedek-agents/modelBase`) keeps
+  an agent with `thinkingConfig` on Gemini, as it keeps one with
+  `code_execution`.
+
+### Changed
+
+- `config/agents/syndicate.schema.json` and `syndicateSchema.yaml` describe
+  the key.
+- The `prompt_writer` template knows the key: it writes `thinkingConfig`
+  only on a Gemini agent, never beside `reasoning`, and only when the
+  request names that exact Gemini payload; otherwise it writes `reasoning`.
+- The `melchizedek-models` skill covers `thinkingConfig:` beside
+  `reasoning:`. `melchizedek-codemod` is unchanged: it still rewrites a v1
+  thinking config to `reasoning`.
+
+## 1.22.0 — 2026-12-21
+
+Decision models get a file and an API of their own. Migration 0029 adds a
+price row; nothing breaking.
+
+- **Decision files.** `melchizedek-agents/decisions` (and the index) loads,
+  checks and runs a YAML of typed questions (`yes_no`, `choice`, `score`)
+  that a decision model answers with probabilities: `loadDecision`,
+  `runDecision`, `validateDecisionConfig`, `isDecisionFile`,
+  `decisionProvider`, `DecisionError`. A question's `min_confidence` marks a
+  weaker answer `unsure`. The files live in `decisions/` under the agents
+  folder; `examples/decisions/support_triage.yaml` is the pattern.
+- **Gemini Decision.** `gemini-decision-2` runs from a decision file, with
+  `GOOGLE_GENAI_API_KEY` or through a gateway, and changing `model:` to
+  `jev-latest` runs the same file on Jev. On an agent the id is refused when
+  the syndicate loads. Jev agents work as before.
+- **Decisions in a workflow.** A node `{ decision: decisions/x.yaml,
+  route_key: <question> }` runs a decision file and routes on an answer; a
+  routing map's `unsure` key catches an answer below its `min_confidence`.
+  The next agent gets the answers and, under `input`, the message.
+  `examples/support_desk.yaml` is the pattern.
+- **Decisions in a script.** `decide(file, input)` runs a file listed in
+  `script.decisions`, journalled and replayed like any other call.
+- **Everywhere a syndicate goes.** A registry version carries its decision
+  files (`bundled_decisions`) and its config hash follows them;
+  `CompileOptions` gains `loadDecision` and `decisionKey`, and the A2A server
+  passes a caller's own key; `validate`, `init` and the doctor cover the files.
+
+## 1.20.2 — 2026-12-07
+
+A patch for masked tool results and the cost of an X page. No migration, nothing breaking.
+
+- **A recall cannot recall itself.** A `recall_tool_result` result is no
+  longer masked when it leaves the verbatim tail. Masked, it became a new
+  stub with a new ref, and a model that recalled it chained recalls until
+  `max_steps` stopped the turn with no answer.
+- **A schema-only agent is not offered `recall_tool_result`.** An agent
+  with an output schema and no tools of its own (a router, a classifier)
+  gets the stubs but no recall tool and no system-prompt line, so it
+  answers in one call.
+- **`x_api_search` takes a likes floor.** A `min_likes` argument, and the
+  `min_likes:`, `min_replies:` and `min_reposts:` operators, which the query
+  hygiene used to drop. `X_API_DEFAULT_MIN_LIKES` (default 0, off) sets a
+  floor for `relevancy` searches the agent left unset; a page it leaves under
+  half full is bought once more without it, and the page says which it got.
+- **`X_API_EXPAND_QUOTED=false`** drops the quoted post and its author from
+  every page's expansions. X bills an expanded quoted post as a post read:
+  a 10-post page of quotes moved the usage count by 20.
+
+## 1.20.1 — 2026-12-05
+
+A patch for `emit_visual` on Gemini. No migration, nothing breaking.
+
+- **`emit_visual` declares the shape of `spec`.** The tool declared `spec`
+  as a value with no type, and a Gemini agent filled it with a stub
+  (`series: [1]`) that no client could draw. The declaration now describes
+  the `line`, `bars` and `price` fields; a line point is declared as
+  `{ date, value }` and still reaches the client as the `[date, value]` pair
+  the catalog carries. The parse still accepts any value, so a refusal stays
+  an object (`{ attached: false, reason }`), and the tool now refuses a spec
+  with no series, points, items or ticker, naming what is missing.
+
+## 1.20.0 — 2026-12-04
+
+A minor release for charts: an agent attaches one as a spec, and the A2A
+server hands it to a client that can draw it (ADR 0172). Off by default. No
+migration, nothing breaking.
+
+- **`emit_visual`: an agent attaches a chart the client draws**
+  ([ADR 0172](./wiki/decisions/0172-visuals-as-a2ui-artifacts.md)). A new
+  registry tool, `emit_visual({ spec, caption? })`, takes a chart spec of
+  type `line`, `bars` or `price`. `runSyndicateTurn`'s result gains
+  `visuals` (the answering run's, two at most). With
+  `MELCHIZEDEK_A2UI_VISUALS=on`, the A2A server publishes them as an `a2ui`
+  artifact of A2UI v1.0 messages before the final status, only when the
+  request's `message.metadata.a2uiRendererCapabilities["1.0"].supportedCatalogIds`
+  lists `https://melch.ai/catalogs/visuals/v1`, and each agent card lists
+  the A2UI extension. Off by default: no card change, no artifact. The
+  engine draws nothing. New exports: `EMIT_VISUAL`, `emitVisualTool`,
+  `visualMessages`, `VISUALS_CATALOG_ID`, `A2UI_VERSION`,
+  `A2UI_EXTENSION_URI`, `A2UI_MIME_TYPE`, `A2UI_CAPABILITIES_KEY`,
+  `A2UI_ARTIFACT_ID`, and the types `Visual` and `EmitVisualOutput`.
+
+- **A Gemini native search is counted in the turn row.** The root span
+  records one `ToolCall` per search query on a final event's
+  `groundingMetadata`, and one `ToolResponse` naming the source domains, as
+  it already did for the Responses adapters' server-side calls. A Gemini
+  turn's `adk_turns.tool_calls` now includes its `web_search` queries and
+  `tool_events` lists them; a reader that summed `tool_calls` as function
+  calls only will see a higher number on grounded turns. No schema change.
+
+## 1.19.1 — 2026-12-04
+
+A patch release: one tool's output gains a line, and two indirect
+dependencies move past security advisories. No API change, no migration.
+
+- **`x_api_search` says how old its page is.** Every result opens with an
+  `AGE:` line (newest, median, oldest, and how many posts are older than
+  48 h). A relevance page whose median is past two days is marked
+  `OLD PAGE`, and a full recency page spanning under three hours is marked
+  `SHALLOW PAGE`, each with the search to run next. A `conversation_id:`
+  thread carries the line and no warning. The tool and `sort` descriptions
+  say the same. Defaults are unchanged. `ageLine` is exported beside
+  `renderBlock`.
+
+- **Dependencies.** The lockfile moves `cross-spawn` to 7.1.2
+  (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh) and `ws` to 8.23.1
+  (GHSA-37g9-w4hg-h9qr). Both are indirect; `package.json` is unchanged.
+
 ## 1.19.0 — 2026-11-30
 
 A minor release for working from a coding agent with nothing installed: one

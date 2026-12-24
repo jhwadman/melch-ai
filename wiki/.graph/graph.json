@@ -2,41 +2,41 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-01"
+    "at": "2026-12-22"
   },
   "stats": {
-    "nodes": 1158,
-    "edges": 4616,
+    "nodes": 1186,
+    "edges": 4745,
     "byKind": {
-      "doc": 247,
+      "doc": 253,
       "provider": 8,
-      "env": 120,
+      "env": 122,
       "model": 13,
-      "tool": 35,
-      "file": 280,
-      "syndicate": 37,
-      "agent": 99,
+      "tool": 36,
+      "file": 286,
+      "syndicate": 38,
+      "agent": 102,
       "mcp-server": 5,
       "table": 20,
-      "module": 228,
+      "module": 237,
       "script": 53,
       "external": 13
     },
     "byRelation": {
-      "links_to": 935,
-      "requires_env": 187,
+      "links_to": 960,
+      "requires_env": 189,
       "routes_to": 13,
-      "defined_in": 84,
-      "documents": 61,
-      "contains": 99,
-      "uses_model": 99,
+      "defined_in": 85,
+      "documents": 62,
+      "contains": 102,
+      "uses_model": 102,
       "uses_tool": 59,
       "connects_mcp": 6,
       "delegates_to": 1,
-      "imports": 1062,
+      "imports": 1126,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1416,
+      "derives_from": 1446,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,10 +45,10 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4132,
+      "extracted": 4261,
       "inferred": 484
     },
-    "isolated": 5
+    "isolated": 6
   },
   "nodes": [
     {
@@ -433,6 +433,18 @@
         "status": "stable",
         "trust": "unverified",
         "words": 192
+      }
+    },
+    {
+      "id": "/agents/support_desk.md",
+      "kind": "doc",
+      "label": "Support Desk",
+      "source": "/agents/support_desk.md",
+      "attrs": {
+        "type": "syndicate",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 137
       }
     },
     {
@@ -1032,7 +1044,7 @@
         "type": "decision",
         "status": "stable",
         "trust": "unverified",
-        "words": 146
+        "words": 169
       }
     },
     {
@@ -1812,7 +1824,7 @@
         "type": "decision",
         "status": "stable",
         "trust": "unverified",
-        "words": 113
+        "words": 129
       }
     },
     {
@@ -2160,7 +2172,7 @@
         "type": "decision",
         "status": "stable",
         "trust": "unverified",
-        "words": 483
+        "words": 498
       }
     },
     {
@@ -2268,7 +2280,7 @@
         "type": "decision",
         "status": "stable",
         "trust": "unverified",
-        "words": 376
+        "words": 499
       }
     },
     {
@@ -2500,6 +2512,42 @@
       }
     },
     {
+      "id": "/decisions/0172-visuals-as-a2ui-artifacts.md",
+      "kind": "doc",
+      "label": "ADR 0172: An agent's chart leaves the server as an A2UI artifact the client draws",
+      "source": "/decisions/0172-visuals-as-a2ui-artifacts.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 256
+      }
+    },
+    {
+      "id": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "kind": "doc",
+      "label": "ADR 0173: An agent may write Gemini's thinking config, sent as written; it wins over reasoning",
+      "source": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 380
+      }
+    },
+    {
+      "id": "/decisions/0174-decisions-are-their-own-file.md",
+      "kind": "doc",
+      "label": "ADR 0174: A decision is its own file, not an agent",
+      "source": "/decisions/0174-decisions-are-their-own-file.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 191
+      }
+    },
+    {
       "id": "/memory/architecture.md",
       "kind": "doc",
       "label": "Memory architecture",
@@ -2520,7 +2568,7 @@
         "type": "schema",
         "status": "stable",
         "trust": "unverified",
-        "words": 20962
+        "words": 21142
       }
     },
     {
@@ -2620,6 +2668,18 @@
       }
     },
     {
+      "id": "/models/decisions.md",
+      "kind": "doc",
+      "label": "Decisions",
+      "source": "/models/decisions.md",
+      "attrs": {
+        "type": "subsystem",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 1216
+      }
+    },
+    {
       "id": "/models/gemini-adapter.md",
       "kind": "doc",
       "label": "Gemini adapter",
@@ -2628,7 +2688,7 @@
         "type": "model-provider",
         "status": "stable",
         "trust": "unverified",
-        "words": 4256
+        "words": 4343
       }
     },
     {
@@ -2640,7 +2700,7 @@
         "type": "model-provider",
         "status": "stable",
         "trust": "unverified",
-        "words": 1096
+        "words": 1124
       }
     },
     {
@@ -2652,7 +2712,7 @@
         "type": "schema",
         "status": "stable",
         "trust": "unverified",
-        "words": 8753
+        "words": 8826
       }
     },
     {
@@ -2664,7 +2724,7 @@
         "type": "model-provider",
         "status": "stable",
         "trust": "unverified",
-        "words": 794
+        "words": 804
       }
     },
     {
@@ -2676,7 +2736,7 @@
         "type": "model-provider",
         "status": "stable",
         "trust": "unverified",
-        "words": 6635
+        "words": 6653
       }
     },
     {
@@ -2772,7 +2832,7 @@
         "type": "runbook",
         "status": "stable",
         "trust": "unverified",
-        "words": 3276
+        "words": 3291
       }
     },
     {
@@ -2796,7 +2856,7 @@
         "type": "overview",
         "status": "stable",
         "trust": "unverified",
-        "words": 290
+        "words": 301
       }
     },
     {
@@ -2808,7 +2868,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 9852
+        "words": 9998
       }
     },
     {
@@ -2832,7 +2892,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 1063
+        "words": 1098
       }
     },
     {
@@ -2856,7 +2916,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 905
+        "words": 938
       }
     },
     {
@@ -2868,7 +2928,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 5976
+        "words": 5979
       }
     },
     {
@@ -2880,7 +2940,7 @@
         "type": "protocol",
         "status": "stable",
         "trust": "unverified",
-        "words": 3996
+        "words": 4011
       }
     },
     {
@@ -2917,6 +2977,18 @@
         "status": "stable",
         "trust": "unverified",
         "words": 468
+      }
+    },
+    {
+      "id": "/tools/emit-visual.md",
+      "kind": "doc",
+      "label": "Emit visual",
+      "source": "/tools/emit-visual.md",
+      "attrs": {
+        "type": "tool",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 842
       }
     },
     {
@@ -3000,7 +3072,7 @@
         "type": "tool",
         "status": "stable",
         "trust": "unverified",
-        "words": 396
+        "words": 654
       }
     },
     {
@@ -3970,6 +4042,38 @@
       }
     },
     {
+      "id": "agent:support_desk/Billing",
+      "kind": "agent",
+      "label": "Billing",
+      "source": "config/agents/examples/support_desk.yaml",
+      "attrs": {
+        "role": "subagent",
+        "syndicate": "support_desk",
+        "description": "Answers messages about charges, refunds, invoices and payment methods."
+      }
+    },
+    {
+      "id": "agent:support_desk/FrontDesk",
+      "kind": "agent",
+      "label": "FrontDesk",
+      "source": "config/agents/examples/support_desk.yaml",
+      "attrs": {
+        "role": "orchestrator",
+        "syndicate": "support_desk"
+      }
+    },
+    {
+      "id": "agent:support_desk/Technical",
+      "kind": "agent",
+      "label": "Technical",
+      "source": "config/agents/examples/support_desk.yaml",
+      "attrs": {
+        "role": "subagent",
+        "syndicate": "support_desk",
+        "description": "Answers messages about bugs, outages, errors and integrations."
+      }
+    },
+    {
       "id": "agent:support_triage/account",
       "kind": "agent",
       "label": "account",
@@ -4428,6 +4532,12 @@
       "source": "scripts/wiki/mcp_server.ts"
     },
     {
+      "id": "env:MELCHIZEDEK_A2UI_VISUALS",
+      "kind": "env",
+      "label": "MELCHIZEDEK_A2UI_VISUALS",
+      "source": "lib/a2ui/messages.ts"
+    },
+    {
       "id": "env:MELCHIZEDEK_AGENT_ID",
       "kind": "env",
       "label": "MELCHIZEDEK_AGENT_ID",
@@ -4786,6 +4896,12 @@
       "source": "lib/wiki/vault.ts"
     },
     {
+      "id": "env:X_API_EXPAND_QUOTED",
+      "kind": "env",
+      "label": "X_API_EXPAND_QUOTED",
+      "source": "lib/tools/xApiSearchTool.ts"
+    },
+    {
       "id": "env:X_API_VISION_MODEL",
       "kind": "env",
       "label": "X_API_VISION_MODEL",
@@ -5034,6 +5150,12 @@
       "attrs": {}
     },
     {
+      "id": "file:config/agents/examples/decisions/support_triage.yaml",
+      "kind": "file",
+      "label": "support_triage.yaml",
+      "source": "config/agents/examples/decisions/support_triage.yaml"
+    },
+    {
       "id": "file:config/agents/examples/delegation.yaml",
       "kind": "file",
       "label": "delegation.yaml",
@@ -5129,6 +5251,13 @@
       "kind": "file",
       "label": "style_council.yaml",
       "source": "config/agents/examples/style_council.yaml",
+      "attrs": {}
+    },
+    {
+      "id": "file:config/agents/examples/support_desk.yaml",
+      "kind": "file",
+      "label": "support_desk.yaml",
+      "source": "config/agents/examples/support_desk.yaml",
       "attrs": {}
     },
     {
@@ -5452,6 +5581,13 @@
       "attrs": {}
     },
     {
+      "id": "file:db/migrations/0029_gemini_decision_pricing.sql",
+      "kind": "file",
+      "label": "0029_gemini_decision_pricing.sql",
+      "source": "db/migrations/0029_gemini_decision_pricing.sql",
+      "attrs": {}
+    },
+    {
       "id": "file:db/telemetry.sql",
       "kind": "file",
       "label": "telemetry.sql",
@@ -5687,6 +5823,12 @@
       "attrs": {}
     },
     {
+      "id": "file:tests/a2uiVisual.test.ts",
+      "kind": "file",
+      "label": "a2uiVisual.test.ts",
+      "source": "tests/a2uiVisual.test.ts"
+    },
+    {
       "id": "file:tests/adkSessionBridge.test.ts",
       "kind": "file",
       "label": "adkSessionBridge.test.ts",
@@ -5868,6 +6010,12 @@
       "kind": "file",
       "label": "credentialSource.test.ts",
       "source": "tests/credentialSource.test.ts"
+    },
+    {
+      "id": "file:tests/decisions.test.ts",
+      "kind": "file",
+      "label": "decisions.test.ts",
+      "source": "tests/decisions.test.ts"
     },
     {
       "id": "file:tests/delegatedPauses.test.ts",
@@ -6585,6 +6733,12 @@
       "source": "tests/taskTools.test.ts"
     },
     {
+      "id": "file:tests/thinkingConfigKey.test.ts",
+      "kind": "file",
+      "label": "thinkingConfigKey.test.ts",
+      "source": "tests/thinkingConfigKey.test.ts"
+    },
+    {
       "id": "file:tests/toolBaseRest.test.ts",
       "kind": "file",
       "label": "toolBaseRest.test.ts",
@@ -6866,7 +7020,7 @@
       "label": "lib/a2a/app.ts",
       "source": "lib/a2a/app.ts",
       "attrs": {
-        "lines": 1433
+        "lines": 1452
       }
     },
     {
@@ -6875,7 +7029,7 @@
       "label": "lib/a2a/executor.ts",
       "source": "lib/a2a/executor.ts",
       "attrs": {
-        "lines": 1051
+        "lines": 1086
       }
     },
     {
@@ -6942,6 +7096,15 @@
       }
     },
     {
+      "id": "module:lib/a2ui/messages.ts",
+      "kind": "module",
+      "label": "lib/a2ui/messages.ts",
+      "source": "lib/a2ui/messages.ts",
+      "attrs": {
+        "lines": 93
+      }
+    },
+    {
       "id": "module:lib/agentDialect.ts",
       "kind": "module",
       "label": "lib/agentDialect.ts",
@@ -6956,7 +7119,7 @@
       "label": "lib/authoring.ts",
       "source": "lib/authoring.ts",
       "attrs": {
-        "lines": 225
+        "lines": 231
       }
     },
     {
@@ -7010,7 +7173,7 @@
       "label": "lib/compile.ts",
       "source": "lib/compile.ts",
       "attrs": {
-        "lines": 735
+        "lines": 790
       }
     },
     {
@@ -7019,7 +7182,7 @@
       "label": "lib/compileNative.ts",
       "source": "lib/compileNative.ts",
       "attrs": {
-        "lines": 314
+        "lines": 322
       }
     },
     {
@@ -7041,6 +7204,60 @@
       }
     },
     {
+      "id": "module:lib/decisions/config.ts",
+      "kind": "module",
+      "label": "lib/decisions/config.ts",
+      "source": "lib/decisions/config.ts",
+      "attrs": {
+        "lines": 134
+      }
+    },
+    {
+      "id": "module:lib/decisions/errors.ts",
+      "kind": "module",
+      "label": "lib/decisions/errors.ts",
+      "source": "lib/decisions/errors.ts",
+      "attrs": {
+        "lines": 35
+      }
+    },
+    {
+      "id": "module:lib/decisions/index.ts",
+      "kind": "module",
+      "label": "lib/decisions/index.ts",
+      "source": "lib/decisions/index.ts",
+      "attrs": {
+        "lines": 13
+      }
+    },
+    {
+      "id": "module:lib/decisions/providers.ts",
+      "kind": "module",
+      "label": "lib/decisions/providers.ts",
+      "source": "lib/decisions/providers.ts",
+      "attrs": {
+        "lines": 278
+      }
+    },
+    {
+      "id": "module:lib/decisions/references.ts",
+      "kind": "module",
+      "label": "lib/decisions/references.ts",
+      "source": "lib/decisions/references.ts",
+      "attrs": {
+        "lines": 125
+      }
+    },
+    {
+      "id": "module:lib/decisions/run.ts",
+      "kind": "module",
+      "label": "lib/decisions/run.ts",
+      "source": "lib/decisions/run.ts",
+      "attrs": {
+        "lines": 94
+      }
+    },
+    {
       "id": "module:lib/dispatch.ts",
       "kind": "module",
       "label": "lib/dispatch.ts",
@@ -7055,7 +7272,7 @@
       "label": "lib/doctor.ts",
       "source": "lib/doctor.ts",
       "attrs": {
-        "lines": 1142
+        "lines": 1215
       }
     },
     {
@@ -7064,7 +7281,7 @@
       "label": "lib/envSyndicate.ts",
       "source": "lib/envSyndicate.ts",
       "attrs": {
-        "lines": 86
+        "lines": 92
       }
     },
     {
@@ -7100,7 +7317,7 @@
       "label": "lib/index.ts",
       "source": "lib/index.ts",
       "attrs": {
-        "lines": 187
+        "lines": 195
       }
     },
     {
@@ -7118,7 +7335,7 @@
       "label": "lib/loadSyndicate.ts",
       "source": "lib/loadSyndicate.ts",
       "attrs": {
-        "lines": 862
+        "lines": 876
       }
     },
     {
@@ -7127,7 +7344,7 @@
       "label": "lib/mcp/server.ts",
       "source": "lib/mcp/server.ts",
       "attrs": {
-        "lines": 782
+        "lines": 785
       }
     },
     {
@@ -7199,7 +7416,7 @@
       "label": "lib/modelBase.ts",
       "source": "lib/modelBase.ts",
       "attrs": {
-        "lines": 449
+        "lines": 453
       }
     },
     {
@@ -7226,7 +7443,7 @@
       "label": "lib/models/capabilities.ts",
       "source": "lib/models/capabilities.ts",
       "attrs": {
-        "lines": 527
+        "lines": 532
       }
     },
     {
@@ -7280,7 +7497,7 @@
       "label": "lib/models/contract.ts",
       "source": "lib/models/contract.ts",
       "attrs": {
-        "lines": 514
+        "lines": 535
       }
     },
     {
@@ -7325,7 +7542,7 @@
       "label": "lib/models/fallbackAdapter.ts",
       "source": "lib/models/fallbackAdapter.ts",
       "attrs": {
-        "lines": 107
+        "lines": 111
       }
     },
     {
@@ -7352,7 +7569,7 @@
       "label": "lib/models/geminiAdapter.ts",
       "source": "lib/models/geminiAdapter.ts",
       "attrs": {
-        "lines": 1072
+        "lines": 1076
       }
     },
     {
@@ -7541,7 +7758,7 @@
       "label": "lib/observability/lineage.ts",
       "source": "lib/observability/lineage.ts",
       "attrs": {
-        "lines": 186
+        "lines": 199
       }
     },
     {
@@ -7550,7 +7767,7 @@
       "label": "lib/observability/metadata.ts",
       "source": "lib/observability/metadata.ts",
       "attrs": {
-        "lines": 155
+        "lines": 158
       }
     },
     {
@@ -7613,7 +7830,7 @@
       "label": "lib/observability/tracer.ts",
       "source": "lib/observability/tracer.ts",
       "attrs": {
-        "lines": 1010
+        "lines": 1040
       }
     },
     {
@@ -7622,7 +7839,7 @@
       "label": "lib/onboarding.ts",
       "source": "lib/onboarding.ts",
       "attrs": {
-        "lines": 684
+        "lines": 687
       }
     },
     {
@@ -7658,7 +7875,7 @@
       "label": "lib/registry.ts",
       "source": "lib/registry.ts",
       "attrs": {
-        "lines": 275
+        "lines": 292
       }
     },
     {
@@ -7757,7 +7974,7 @@
       "label": "lib/runtime/native/history.ts",
       "source": "lib/runtime/native/history.ts",
       "attrs": {
-        "lines": 427
+        "lines": 434
       }
     },
     {
@@ -7775,7 +7992,7 @@
       "label": "lib/runtime/native/recall.ts",
       "source": "lib/runtime/native/recall.ts",
       "attrs": {
-        "lines": 51
+        "lines": 56
       }
     },
     {
@@ -7784,7 +8001,7 @@
       "label": "lib/runtime/native/request.ts",
       "source": "lib/runtime/native/request.ts",
       "attrs": {
-        "lines": 800
+        "lines": 810
       }
     },
     {
@@ -7802,7 +8019,7 @@
       "label": "lib/runtime/native/step.ts",
       "source": "lib/runtime/native/step.ts",
       "attrs": {
-        "lines": 367
+        "lines": 372
       }
     },
     {
@@ -7874,7 +8091,7 @@
       "label": "lib/runtime/syndicateTurn.ts",
       "source": "lib/runtime/syndicateTurn.ts",
       "attrs": {
-        "lines": 1941
+        "lines": 2002
       }
     },
     {
@@ -7919,7 +8136,7 @@
       "label": "lib/script/config.ts",
       "source": "lib/script/config.ts",
       "attrs": {
-        "lines": 37
+        "lines": 39
       }
     },
     {
@@ -7937,7 +8154,7 @@
       "label": "lib/script/run.ts",
       "source": "lib/script/run.ts",
       "attrs": {
-        "lines": 433
+        "lines": 440
       }
     },
     {
@@ -8054,7 +8271,7 @@
       "label": "lib/syndicateSchema.ts",
       "source": "lib/syndicateSchema.ts",
       "attrs": {
-        "lines": 1500
+        "lines": 1572
       }
     },
     {
@@ -8063,7 +8280,7 @@
       "label": "lib/toolRegistry.ts",
       "source": "lib/toolRegistry.ts",
       "attrs": {
-        "lines": 280
+        "lines": 285
       }
     },
     {
@@ -8127,6 +8344,15 @@
       "source": "lib/tools/credentialUses.ts",
       "attrs": {
         "lines": 181
+      }
+    },
+    {
+      "id": "module:lib/tools/emitVisualTool.ts",
+      "kind": "module",
+      "label": "lib/tools/emitVisualTool.ts",
+      "source": "lib/tools/emitVisualTool.ts",
+      "attrs": {
+        "lines": 164
       }
     },
     {
@@ -8450,7 +8676,7 @@
       "label": "lib/tools/xApiSearchTool.ts",
       "source": "lib/tools/xApiSearchTool.ts",
       "attrs": {
-        "lines": 666
+        "lines": 779
       }
     },
     {
@@ -8580,12 +8806,21 @@
       }
     },
     {
+      "id": "module:lib/workflow/decisionNode.ts",
+      "kind": "module",
+      "label": "lib/workflow/decisionNode.ts",
+      "source": "lib/workflow/decisionNode.ts",
+      "attrs": {
+        "lines": 81
+      }
+    },
+    {
       "id": "module:lib/workflow/graph.ts",
       "kind": "module",
       "label": "lib/workflow/graph.ts",
       "source": "lib/workflow/graph.ts",
       "attrs": {
-        "lines": 552
+        "lines": 570
       }
     },
     {
@@ -8630,7 +8865,7 @@
       "label": "lib/workflow/scheduler.ts",
       "source": "lib/workflow/scheduler.ts",
       "attrs": {
-        "lines": 1063
+        "lines": 1065
       }
     },
     {
@@ -8648,7 +8883,7 @@
       "label": "lib/workflow/turn.ts",
       "source": "lib/workflow/turn.ts",
       "attrs": {
-        "lines": 516
+        "lines": 517
       }
     },
     {
@@ -8657,7 +8892,7 @@
       "label": "lib/workflowConfig.ts",
       "source": "lib/workflowConfig.ts",
       "attrs": {
-        "lines": 130
+        "lines": 145
       }
     },
     {
@@ -8765,7 +9000,7 @@
       "label": "scripts/init.ts",
       "source": "scripts/init.ts",
       "attrs": {
-        "lines": 391
+        "lines": 405
       }
     },
     {
@@ -9791,6 +10026,17 @@
       }
     },
     {
+      "id": "syndicate:support_desk",
+      "kind": "syndicate",
+      "label": "Support Desk",
+      "source": "config/agents/examples/support_desk.yaml",
+      "attrs": {
+        "memory": "internal-only",
+        "agents": 3,
+        "mode": "workflow"
+      }
+    },
+    {
       "id": "syndicate:support_triage",
       "kind": "syndicate",
       "label": "Support Triage",
@@ -10036,6 +10282,12 @@
       "id": "tool:collections_search",
       "kind": "tool",
       "label": "collections_search",
+      "source": "lib/toolRegistry.ts"
+    },
+    {
+      "id": "tool:emit_visual",
+      "kind": "tool",
+      "label": "emit_visual",
       "source": "lib/toolRegistry.ts"
     },
     {
@@ -10956,6 +11208,20 @@
       "rel": "documents",
       "tier": "extracted",
       "evidence": "/agents/style_council.md"
+    },
+    {
+      "from": "/agents/support_desk.md",
+      "to": "file:config/agents/examples/support_desk.yaml",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/agents/support_desk.md frontmatter"
+    },
+    {
+      "from": "/agents/support_desk.md",
+      "to": "syndicate:support_desk",
+      "rel": "documents",
+      "tier": "extracted",
+      "evidence": "/agents/support_desk.md"
     },
     {
       "from": "/agents/support_triage.md",
@@ -12857,6 +13123,13 @@
     {
       "from": "/decisions/0047-provider-neutral-reasoning-key.md",
       "to": "/decisions/0117-tool-choice-and-effort-above-high-in-v2.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0047-provider-neutral-reasoning-key.md:28"
+    },
+    {
+      "from": "/decisions/0047-provider-neutral-reasoning-key.md",
+      "to": "/decisions/0173-agent-thinking-config-sent-as-written.md",
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/decisions/0047-provider-neutral-reasoning-key.md:28"
@@ -17126,10 +17399,17 @@
     },
     {
       "from": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
-      "to": "/overview/native-loop.md",
+      "to": "/decisions/0173-agent-thinking-config-sent-as-written.md",
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md:29"
+    },
+    {
+      "from": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
+      "to": "/overview/native-loop.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md:31"
     },
     {
       "from": "/decisions/0116-a-steps-subagent-calls-run-at-once-under-max-concurrency.md",
@@ -19009,10 +19289,17 @@
     },
     {
       "from": "/decisions/0144-typesafe-jev-decision-provider.md",
+      "to": "/decisions/0174-decisions-are-their-own-file.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0144-typesafe-jev-decision-provider.md:32"
+    },
+    {
+      "from": "/decisions/0144-typesafe-jev-decision-provider.md",
       "to": "/models/jev-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0144-typesafe-jev-decision-provider.md:34"
+      "evidence": "/decisions/0144-typesafe-jev-decision-provider.md:36"
     },
     {
       "from": "/decisions/0145-gateway-preference.md",
@@ -19502,14 +19789,14 @@
       "to": "/overview/native-loop.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:29"
+      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:31"
     },
     {
       "from": "/decisions/0152-old-tool-results-are-masked-and-recallable.md",
       "to": "/tools/tool-contracts.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:29"
+      "evidence": "/decisions/0152-old-tool-results-are-masked-and-recallable.md:31"
     },
     {
       "from": "/decisions/0153-compaction-writes-a-sectioned-anchored-summary.md",
@@ -20338,6 +20625,153 @@
       "evidence": "/decisions/0171-evidence-channels-carry-a-grade-ceiling.md:24"
     },
     {
+      "from": "/decisions/0172-visuals-as-a2ui-artifacts.md",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-visuals-as-a2ui-artifacts.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-visuals-as-a2ui-artifacts.md",
+      "to": "module:lib/tools/emitVisualTool.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-visuals-as-a2ui-artifacts.md frontmatter"
+    },
+    {
+      "from": "/decisions/0172-visuals-as-a2ui-artifacts.md",
+      "to": "/tools/emit-visual.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0172-visuals-as-a2ui-artifacts.md:26"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "file:tests/thinkingConfigKey.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/compile.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/modelBase.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/models/contract.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/models/fallbackAdapter.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/models/geminiAdapter.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/runtime/native/request.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/runtime/native/step.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "module:lib/syndicateSchema.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md frontmatter"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "/decisions/0047-provider-neutral-reasoning-key.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md:32"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md:32"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "/models/gemini-adapter.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md:36"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "/models/model-contract.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md:36"
+    },
+    {
+      "from": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "to": "/overview/native-loop.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0173-agent-thinking-config-sent-as-written.md:36"
+    },
+    {
+      "from": "/decisions/0174-decisions-are-their-own-file.md",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0174-decisions-are-their-own-file.md frontmatter"
+    },
+    {
+      "from": "/decisions/0174-decisions-are-their-own-file.md",
+      "to": "module:lib/decisions/run.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0174-decisions-are-their-own-file.md frontmatter"
+    },
+    {
+      "from": "/decisions/0174-decisions-are-their-own-file.md",
+      "to": "/decisions/0144-typesafe-jev-decision-provider.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0174-decisions-are-their-own-file.md:23"
+    },
+    {
+      "from": "/decisions/0174-decisions-are-their-own-file.md",
+      "to": "/models/decisions.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0174-decisions-are-their-own-file.md:27"
+    },
+    {
       "from": "/memory/architecture.md",
       "to": "file:lib/memory/README.md",
       "rel": "derives_from",
@@ -20759,6 +21193,13 @@
     },
     {
       "from": "/memory/schema.md",
+      "to": "file:db/migrations/0029_gemini_decision_pricing.sql",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/memory/schema.md frontmatter"
+    },
+    {
+      "from": "/memory/schema.md",
       "to": "file:db/telemetry.sql",
       "rel": "derives_from",
       "tier": "extracted",
@@ -20769,21 +21210,21 @@
       "to": "/decisions/0021-postgres-first-storage.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/schema.md:49"
+      "evidence": "/memory/schema.md:50"
     },
     {
       "from": "/memory/schema.md",
       "to": "/decisions/0150-the-registry-follows-database-url.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/schema.md:51"
+      "evidence": "/memory/schema.md:52"
     },
     {
       "from": "/memory/schema.md",
       "to": "/memory/architecture.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/schema.md:3600"
+      "evidence": "/memory/schema.md:3632"
     },
     {
       "from": "/memory/sessions.md",
@@ -21577,6 +22018,104 @@
       "evidence": "/models/claude-adapter.md:23"
     },
     {
+      "from": "/models/decisions.md",
+      "to": "file:config/agents/examples/decisions/support_triage.yaml",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "file:db/migrations/0029_gemini_decision_pricing.sql",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "file:tests/decisions.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "module:lib/decisions/errors.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "module:lib/decisions/providers.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "module:lib/decisions/references.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "module:lib/decisions/run.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "module:lib/models/gateway.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "module:lib/workflow/decisionNode.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md frontmatter"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "/decisions/0174-decisions-are-their-own-file.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md:26"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "/models/jev-adapter.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md:62"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "/models/provider-routing.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md:58"
+    },
+    {
+      "from": "/models/decisions.md",
+      "to": "/overview/script-orchestration.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/decisions.md:71"
+    },
+    {
       "from": "/models/gemini-adapter.md",
       "to": "file:tests/capabilityMatrix.test.ts",
       "rel": "derives_from",
@@ -21658,7 +22197,7 @@
       "to": "/decisions/0019-multi-model-parity-matrix.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:144"
+      "evidence": "/models/gemini-adapter.md:145"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21679,7 +22218,7 @@
       "to": "/decisions/0046-provider-reasoning-state-on-the-part.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:89"
+      "evidence": "/models/gemini-adapter.md:90"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21700,14 +22239,14 @@
       "to": "/decisions/0053-adapter-caller-charges-and-traces.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:71"
+      "evidence": "/models/gemini-adapter.md:72"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0059-memory-on-the-engines-own-interfaces.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:126"
+      "evidence": "/models/gemini-adapter.md:127"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21728,7 +22267,7 @@
       "to": "/decisions/0062-server-side-tools-as-markers.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:123"
+      "evidence": "/models/gemini-adapter.md:124"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21749,7 +22288,7 @@
       "to": "/decisions/0103-workflow-retry-spelling-and-signed-reflection-call.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:96"
+      "evidence": "/models/gemini-adapter.md:97"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21763,14 +22302,14 @@
       "to": "/decisions/0108-adk-reference-recorded-by-the-parity-suites.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:132"
+      "evidence": "/models/gemini-adapter.md:133"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0109-structured-output-beside-tools.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:151"
+      "evidence": "/models/gemini-adapter.md:152"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21785,6 +22324,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/models/gemini-adapter.md:62"
+    },
+    {
+      "from": "/models/gemini-adapter.md",
+      "to": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/gemini-adapter.md:63"
     },
     {
       "from": "/models/gemini-adapter.md",
@@ -21805,7 +22351,7 @@
       "to": "/overview/native-loop.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:123"
+      "evidence": "/models/gemini-adapter.md:124"
     },
     {
       "from": "/models/jev-adapter.md",
@@ -21862,6 +22408,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/models/jev-adapter.md:23"
+    },
+    {
+      "from": "/models/jev-adapter.md",
+      "to": "/models/decisions.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/jev-adapter.md:25"
     },
     {
       "from": "/models/jev-adapter.md",
@@ -22050,35 +22603,35 @@
       "to": "/decisions/0049-claude-requests-by-model-generation.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:216"
+      "evidence": "/models/model-contract.md:217"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0053-adapter-caller-charges-and-traces.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:128"
+      "evidence": "/models/model-contract.md:129"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0055-claude-adapter-keeps-the-adk-request.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:210"
+      "evidence": "/models/model-contract.md:211"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0056-responses-usage-meaning-on-the-adk-path.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:394"
+      "evidence": "/models/model-contract.md:395"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0057-chat-completions-shims-keep-the-adk-shape.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:394"
+      "evidence": "/models/model-contract.md:395"
     },
     {
       "from": "/models/model-contract.md",
@@ -22099,7 +22652,7 @@
       "to": "/decisions/0065-gemini-carried-parts-and-server-side-invocations.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:183"
+      "evidence": "/models/model-contract.md:184"
     },
     {
       "from": "/models/model-contract.md",
@@ -22113,28 +22666,28 @@
       "to": "/decisions/0088-native-parity-followups.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:384"
+      "evidence": "/models/model-contract.md:385"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0096-ollama-structured-output-sends-json-schema.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:299"
+      "evidence": "/models/model-contract.md:300"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0100-gemini-row-asserted-on-the-engine-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:183"
+      "evidence": "/models/model-contract.md:184"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0101-native-loop-security-gate.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:387"
+      "evidence": "/models/model-contract.md:388"
     },
     {
       "from": "/models/model-contract.md",
@@ -22148,7 +22701,7 @@
       "to": "/decisions/0115-yaml-schema-v2-provider-neutral-keys.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:433"
+      "evidence": "/models/model-contract.md:434"
     },
     {
       "from": "/models/model-contract.md",
@@ -22162,14 +22715,14 @@
       "to": "/decisions/0144-typesafe-jev-decision-provider.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:305"
+      "evidence": "/models/model-contract.md:306"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/decisions/0146-gateway-search-and-embeddings.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:301"
+      "evidence": "/models/model-contract.md:302"
     },
     {
       "from": "/models/model-contract.md",
@@ -22180,38 +22733,45 @@
     },
     {
       "from": "/models/model-contract.md",
+      "to": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/model-contract.md:107"
+    },
+    {
+      "from": "/models/model-contract.md",
       "to": "/memory/sessions.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:396"
+      "evidence": "/models/model-contract.md:397"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/models/chat-completions-adapters.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:271"
+      "evidence": "/models/model-contract.md:272"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/models/claude-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:199"
+      "evidence": "/models/model-contract.md:200"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/models/jev-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:305"
+      "evidence": "/models/model-contract.md:306"
     },
     {
       "from": "/models/model-contract.md",
       "to": "/models/responses-adapters.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/model-contract.md:267"
+      "evidence": "/models/model-contract.md:268"
     },
     {
       "from": "/models/model-contract.md",
@@ -22268,6 +22828,13 @@
       "rel": "derives_from",
       "tier": "extracted",
       "evidence": "/models/model-tiers.md frontmatter"
+    },
+    {
+      "from": "/models/model-tiers.md",
+      "to": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/model-tiers.md:41"
     },
     {
       "from": "/models/model-tiers.md",
@@ -22471,6 +23038,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/models/provider-routing.md:46"
+    },
+    {
+      "from": "/models/provider-routing.md",
+      "to": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/models/provider-routing.md:176"
     },
     {
       "from": "/models/provider-routing.md",
@@ -24602,6 +25176,13 @@
     },
     {
       "from": "/overview/native-loop.md",
+      "to": "/decisions/0173-agent-thinking-config-sent-as-written.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/overview/native-loop.md:71"
+    },
+    {
+      "from": "/overview/native-loop.md",
       "to": "/memory/sessions.md",
       "rel": "links_to",
       "tier": "extracted",
@@ -24794,7 +25375,7 @@
       "to": "/decisions/0120-nested-dispatch-syndicates-route-as-at-the-top.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/overview/script-orchestration.md:71"
+      "evidence": "/overview/script-orchestration.md:72"
     },
     {
       "from": "/overview/script-orchestration.md",
@@ -24802,6 +25383,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/overview/script-orchestration.md:23"
+    },
+    {
+      "from": "/overview/script-orchestration.md",
+      "to": "/models/decisions.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/overview/script-orchestration.md:46"
     },
     {
       "from": "/overview/script-orchestration.md",
@@ -25004,7 +25592,7 @@
       "to": "/decisions/0087-workflow-scheduler-walks-the-graph-as-adk-does.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/overview/workflow-graph.md:64"
+      "evidence": "/overview/workflow-graph.md:65"
     },
     {
       "from": "/overview/workflow-graph.md",
@@ -25032,7 +25620,7 @@
       "to": "/decisions/0108-adk-reference-recorded-by-the-parity-suites.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/overview/workflow-graph.md:62"
+      "evidence": "/overview/workflow-graph.md:63"
     },
     {
       "from": "/overview/workflow-graph.md",
@@ -25603,6 +26191,13 @@
     },
     {
       "from": "/protocols/a2a.md",
+      "to": "/tools/emit-visual.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/protocols/a2a.md:118"
+    },
+    {
+      "from": "/protocols/a2a.md",
       "to": "/tools/task-tools.md",
       "rel": "links_to",
       "tier": "extracted",
@@ -26048,6 +26643,55 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/tools/ask-user.md:26"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "file:tests/a2uiVisual.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "module:lib/a2a/executor.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "module:lib/runtime/syndicateTurn.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "module:lib/tools/emitVisualTool.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md frontmatter"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "/decisions/0172-visuals-as-a2ui-artifacts.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md:22"
+    },
+    {
+      "from": "/tools/emit-visual.md",
+      "to": "/tools/run-code.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/tools/emit-visual.md:36"
     },
     {
       "from": "/tools/evidence-tools.md",
@@ -28220,6 +28864,27 @@
       "evidence": "config/agents/examples/style_council.yaml"
     },
     {
+      "from": "agent:support_desk/Billing",
+      "to": "model:gemini-3.5-flash-lite",
+      "rel": "uses_model",
+      "tier": "extracted",
+      "evidence": "config/agents/examples/support_desk.yaml"
+    },
+    {
+      "from": "agent:support_desk/FrontDesk",
+      "to": "model:gemini-3.5-flash-lite",
+      "rel": "uses_model",
+      "tier": "extracted",
+      "evidence": "config/agents/examples/support_desk.yaml"
+    },
+    {
+      "from": "agent:support_desk/Technical",
+      "to": "model:gemini-3.5-flash-lite",
+      "rel": "uses_model",
+      "tier": "extracted",
+      "evidence": "config/agents/examples/support_desk.yaml"
+    },
+    {
       "from": "agent:support_triage/account",
       "to": "mcp-server:{{systems_mcp_url}}",
       "rel": "connects_mcp",
@@ -28480,6 +29145,13 @@
     },
     {
       "from": "module:lib/a2a/app.ts",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/a2a/app.ts"
+    },
+    {
+      "from": "module:lib/a2a/app.ts",
       "to": "module:lib/chatgpt/state.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -28663,6 +29335,13 @@
     {
       "from": "module:lib/a2a/executor.ts",
       "to": "module:lib/a2a/turnLock.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/a2a/executor.ts"
+    },
+    {
+      "from": "module:lib/a2a/executor.ts",
+      "to": "module:lib/a2ui/messages.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/a2a/executor.ts"
@@ -28934,6 +29613,13 @@
       "evidence": "lib/a2a/remoteAgent.ts"
     },
     {
+      "from": "module:lib/a2ui/messages.ts",
+      "to": "env:MELCHIZEDEK_A2UI_VISUALS",
+      "rel": "requires_env",
+      "tier": "extracted",
+      "evidence": "lib/a2ui/messages.ts"
+    },
+    {
       "from": "module:lib/agentDialect.ts",
       "to": "module:lib/loadSyndicate.ts",
       "rel": "imports",
@@ -28946,6 +29632,20 @@
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/agentDialect.ts"
+    },
+    {
+      "from": "module:lib/authoring.ts",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/authoring.ts"
+    },
+    {
+      "from": "module:lib/authoring.ts",
+      "to": "module:lib/decisions/references.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/authoring.ts"
     },
     {
       "from": "module:lib/authoring.ts",
@@ -29103,6 +29803,20 @@
     },
     {
       "from": "module:lib/compile.ts",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/compile.ts"
+    },
+    {
+      "from": "module:lib/compile.ts",
+      "to": "module:lib/decisions/references.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/compile.ts"
+    },
+    {
+      "from": "module:lib/compile.ts",
       "to": "module:lib/dispatch.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -29208,6 +29922,13 @@
     },
     {
       "from": "module:lib/compile.ts",
+      "to": "module:lib/workflow/graph.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/compile.ts"
+    },
+    {
+      "from": "module:lib/compile.ts",
       "to": "module:lib/workflowConfig.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -29305,6 +30026,195 @@
       "evidence": "lib/connect.ts"
     },
     {
+      "from": "module:lib/decisions/config.ts",
+      "to": "module:lib/decisions/errors.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/config.ts"
+    },
+    {
+      "from": "module:lib/decisions/config.ts",
+      "to": "module:lib/decisions/providers.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/config.ts"
+    },
+    {
+      "from": "module:lib/decisions/config.ts",
+      "to": "module:lib/loadSyndicate.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/config.ts"
+    },
+    {
+      "from": "module:lib/decisions/config.ts",
+      "to": "module:lib/project.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/config.ts"
+    },
+    {
+      "from": "module:lib/decisions/index.ts",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/index.ts"
+    },
+    {
+      "from": "module:lib/decisions/index.ts",
+      "to": "module:lib/decisions/errors.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/index.ts"
+    },
+    {
+      "from": "module:lib/decisions/index.ts",
+      "to": "module:lib/decisions/providers.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/index.ts"
+    },
+    {
+      "from": "module:lib/decisions/index.ts",
+      "to": "module:lib/decisions/references.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/index.ts"
+    },
+    {
+      "from": "module:lib/decisions/index.ts",
+      "to": "module:lib/decisions/run.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/index.ts"
+    },
+    {
+      "from": "module:lib/decisions/providers.ts",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/providers.ts"
+    },
+    {
+      "from": "module:lib/decisions/providers.ts",
+      "to": "module:lib/decisions/errors.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/providers.ts"
+    },
+    {
+      "from": "module:lib/decisions/providers.ts",
+      "to": "module:lib/models/credentialSource.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/providers.ts"
+    },
+    {
+      "from": "module:lib/decisions/providers.ts",
+      "to": "module:lib/models/endpoints.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/providers.ts"
+    },
+    {
+      "from": "module:lib/decisions/providers.ts",
+      "to": "module:lib/models/gateway.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/providers.ts"
+    },
+    {
+      "from": "module:lib/decisions/providers.ts",
+      "to": "module:lib/models/jev.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/providers.ts"
+    },
+    {
+      "from": "module:lib/decisions/providers.ts",
+      "to": "module:lib/models/retry.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/providers.ts"
+    },
+    {
+      "from": "module:lib/decisions/references.ts",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/references.ts"
+    },
+    {
+      "from": "module:lib/decisions/references.ts",
+      "to": "module:lib/decisions/errors.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/references.ts"
+    },
+    {
+      "from": "module:lib/decisions/references.ts",
+      "to": "module:lib/loadSyndicate.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/references.ts"
+    },
+    {
+      "from": "module:lib/decisions/references.ts",
+      "to": "module:lib/workflowConfig.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/references.ts"
+    },
+    {
+      "from": "module:lib/decisions/run.ts",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/run.ts"
+    },
+    {
+      "from": "module:lib/decisions/run.ts",
+      "to": "module:lib/decisions/errors.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/run.ts"
+    },
+    {
+      "from": "module:lib/decisions/run.ts",
+      "to": "module:lib/decisions/providers.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/run.ts"
+    },
+    {
+      "from": "module:lib/decisions/run.ts",
+      "to": "module:lib/observability/lineage.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/run.ts"
+    },
+    {
+      "from": "module:lib/decisions/run.ts",
+      "to": "module:lib/observability/run.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/run.ts"
+    },
+    {
+      "from": "module:lib/decisions/run.ts",
+      "to": "module:lib/observability/tracer.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/run.ts"
+    },
+    {
+      "from": "module:lib/decisions/run.ts",
+      "to": "module:lib/runtime/turnControl.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/decisions/run.ts"
+    },
+    {
       "from": "module:lib/dispatch.ts",
       "to": "module:lib/loadSyndicate.ts",
       "rel": "imports",
@@ -29321,6 +30231,27 @@
     {
       "from": "module:lib/doctor.ts",
       "to": "module:lib/chatgpt/state.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/doctor.ts"
+    },
+    {
+      "from": "module:lib/doctor.ts",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/doctor.ts"
+    },
+    {
+      "from": "module:lib/doctor.ts",
+      "to": "module:lib/decisions/providers.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/doctor.ts"
+    },
+    {
+      "from": "module:lib/doctor.ts",
+      "to": "module:lib/decisions/references.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/doctor.ts"
@@ -29460,6 +30391,13 @@
     },
     {
       "from": "module:lib/envSyndicate.ts",
+      "to": "module:lib/decisions/references.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/envSyndicate.ts"
+    },
+    {
+      "from": "module:lib/envSyndicate.ts",
       "to": "module:lib/loadSyndicate.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -29544,7 +30482,21 @@
     },
     {
       "from": "module:lib/index.ts",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/index.ts"
+    },
+    {
+      "from": "module:lib/index.ts",
       "to": "module:lib/compile.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/index.ts"
+    },
+    {
+      "from": "module:lib/index.ts",
+      "to": "module:lib/decisions/index.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/index.ts"
@@ -29734,6 +30686,13 @@
     {
       "from": "module:lib/index.ts",
       "to": "module:lib/toolRegistry.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/index.ts"
+    },
+    {
+      "from": "module:lib/index.ts",
+      "to": "module:lib/tools/emitVisualTool.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/index.ts"
@@ -31490,6 +32449,13 @@
     },
     {
       "from": "module:lib/observability/lineage.ts",
+      "to": "module:lib/decisions/references.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/observability/lineage.ts"
+    },
+    {
+      "from": "module:lib/observability/lineage.ts",
       "to": "module:lib/loadSyndicate.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -31522,6 +32488,13 @@
       "rel": "requires_env",
       "tier": "extracted",
       "evidence": "lib/observability/lineage.ts"
+    },
+    {
+      "from": "module:lib/observability/metadata.ts",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/observability/metadata.ts"
     },
     {
       "from": "module:lib/observability/metadata.ts",
@@ -31697,6 +32670,13 @@
       "rel": "requires_env",
       "tier": "extracted",
       "evidence": "lib/observability/supabaseSpanExporter.ts"
+    },
+    {
+      "from": "module:lib/observability/tracer.ts",
+      "to": "module:lib/grounding.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/observability/tracer.ts"
     },
     {
       "from": "module:lib/observability/tracer.ts",
@@ -31921,6 +32901,20 @@
       "rel": "requires_env",
       "tier": "extracted",
       "evidence": "lib/project.ts"
+    },
+    {
+      "from": "module:lib/registry.ts",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/registry.ts"
+    },
+    {
+      "from": "module:lib/registry.ts",
+      "to": "module:lib/decisions/references.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/registry.ts"
     },
     {
       "from": "module:lib/registry.ts",
@@ -32939,6 +33933,13 @@
     },
     {
       "from": "module:lib/runtime/syndicateTurn.ts",
+      "to": "module:lib/a2ui/messages.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/runtime/syndicateTurn.ts"
+    },
+    {
+      "from": "module:lib/runtime/syndicateTurn.ts",
       "to": "module:lib/agentDialect.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -32961,6 +33962,27 @@
     {
       "from": "module:lib/runtime/syndicateTurn.ts",
       "to": "module:lib/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/runtime/syndicateTurn.ts"
+    },
+    {
+      "from": "module:lib/runtime/syndicateTurn.ts",
+      "to": "module:lib/decisions/errors.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/runtime/syndicateTurn.ts"
+    },
+    {
+      "from": "module:lib/runtime/syndicateTurn.ts",
+      "to": "module:lib/decisions/references.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/runtime/syndicateTurn.ts"
+    },
+    {
+      "from": "module:lib/runtime/syndicateTurn.ts",
+      "to": "module:lib/decisions/run.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/runtime/syndicateTurn.ts"
@@ -33149,6 +34171,13 @@
     },
     {
       "from": "module:lib/runtime/syndicateTurn.ts",
+      "to": "module:lib/tools/emitVisualTool.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/runtime/syndicateTurn.ts"
+    },
+    {
+      "from": "module:lib/runtime/syndicateTurn.ts",
       "to": "module:lib/tools/oauthConsent.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -33171,6 +34200,13 @@
     {
       "from": "module:lib/runtime/syndicateTurn.ts",
       "to": "module:lib/workflow.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/runtime/syndicateTurn.ts"
+    },
+    {
+      "from": "module:lib/runtime/syndicateTurn.ts",
+      "to": "module:lib/workflow/decisionNode.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/runtime/syndicateTurn.ts"
@@ -33611,6 +34647,13 @@
     },
     {
       "from": "module:lib/syndicateSchema.ts",
+      "to": "module:lib/models/providerMap.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/syndicateSchema.ts"
+    },
+    {
+      "from": "module:lib/syndicateSchema.ts",
       "to": "module:lib/observability/metadata.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -33661,6 +34704,13 @@
     {
       "from": "module:lib/toolRegistry.ts",
       "to": "module:lib/sandbox/sandbox.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/toolRegistry.ts"
+    },
+    {
+      "from": "module:lib/toolRegistry.ts",
+      "to": "module:lib/tools/emitVisualTool.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/toolRegistry.ts"
@@ -33811,6 +34861,13 @@
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/tools/credentialUses.ts"
+    },
+    {
+      "from": "module:lib/tools/emitVisualTool.ts",
+      "to": "module:lib/tools/toolContract.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/tools/emitVisualTool.ts"
     },
     {
       "from": "module:lib/tools/examples.ts",
@@ -34675,6 +35732,13 @@
     },
     {
       "from": "module:lib/tools/xApiSearchTool.ts",
+      "to": "env:X_API_EXPAND_QUOTED",
+      "rel": "requires_env",
+      "tier": "extracted",
+      "evidence": "lib/tools/xApiSearchTool.ts"
+    },
+    {
+      "from": "module:lib/tools/xApiSearchTool.ts",
       "to": "env:X_API_VISION_MODEL",
       "rel": "requires_env",
       "tier": "extracted",
@@ -35003,6 +36067,55 @@
       "evidence": "lib/workflow/agentNode.ts"
     },
     {
+      "from": "module:lib/workflow/decisionNode.ts",
+      "to": "module:lib/decisions/run.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/workflow/decisionNode.ts"
+    },
+    {
+      "from": "module:lib/workflow/decisionNode.ts",
+      "to": "module:lib/runtime/events.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/workflow/decisionNode.ts"
+    },
+    {
+      "from": "module:lib/workflow/decisionNode.ts",
+      "to": "module:lib/workflow/graph.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/workflow/decisionNode.ts"
+    },
+    {
+      "from": "module:lib/workflow/decisionNode.ts",
+      "to": "module:lib/workflow/scheduler.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/workflow/decisionNode.ts"
+    },
+    {
+      "from": "module:lib/workflow/decisionNode.ts",
+      "to": "module:lib/workflow/toolNode.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/workflow/decisionNode.ts"
+    },
+    {
+      "from": "module:lib/workflow/decisionNode.ts",
+      "to": "module:lib/workflowConfig.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/workflow/decisionNode.ts"
+    },
+    {
+      "from": "module:lib/workflow/graph.ts",
+      "to": "module:lib/decisions/config.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/workflow/graph.ts"
+    },
+    {
       "from": "module:lib/workflow/graph.ts",
       "to": "module:lib/loadSyndicate.ts",
       "rel": "imports",
@@ -35292,6 +36405,13 @@
     {
       "from": "module:lib/workflow/turn.ts",
       "to": "module:lib/workflow/agentNode.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/workflow/turn.ts"
+    },
+    {
+      "from": "module:lib/workflow/turn.ts",
+      "to": "module:lib/workflow/decisionNode.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/workflow/turn.ts"
@@ -36268,6 +37388,13 @@
       "rel": "imports",
       "tier": "extracted",
       "evidence": "scripts/gen_syndicate_schema.ts"
+    },
+    {
+      "from": "module:scripts/init.ts",
+      "to": "module:lib/decisions/references.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/init.ts"
     },
     {
       "from": "module:scripts/init.ts",
@@ -38802,6 +39929,34 @@
       "rel": "defined_in",
       "tier": "extracted",
       "evidence": "config/agents/examples/style_council.yaml"
+    },
+    {
+      "from": "syndicate:support_desk",
+      "to": "agent:support_desk/Billing",
+      "rel": "contains",
+      "tier": "extracted",
+      "evidence": "config/agents/examples/support_desk.yaml"
+    },
+    {
+      "from": "syndicate:support_desk",
+      "to": "agent:support_desk/FrontDesk",
+      "rel": "contains",
+      "tier": "extracted",
+      "evidence": "config/agents/examples/support_desk.yaml"
+    },
+    {
+      "from": "syndicate:support_desk",
+      "to": "agent:support_desk/Technical",
+      "rel": "contains",
+      "tier": "extracted",
+      "evidence": "config/agents/examples/support_desk.yaml"
+    },
+    {
+      "from": "syndicate:support_desk",
+      "to": "file:config/agents/examples/support_desk.yaml",
+      "rel": "defined_in",
+      "tier": "extracted",
+      "evidence": "config/agents/examples/support_desk.yaml"
     },
     {
       "from": "syndicate:support_triage",

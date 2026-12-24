@@ -3,7 +3,7 @@
  *
  * The YAML (lib/workflowConfig.ts) says what runs after what in chains of
  * names; this module turns those chains into the graph a scheduler runs:
- * typed nodes (`start`, `agent`, `join`, `map`, `tool`, `ask_user`, and the
+ * typed nodes (`start`, `agent`, `join`, `map`, `tool`, `decision`, `ask_user`, and the
  * hidden `route` step after a node a routing map follows), directed edges
  * that are unconditional, keyed to a route, or the `default` route, and the
  * workflow's `max_concurrency`. It imports nothing from ADK.
@@ -37,7 +37,8 @@
 
 import type { SyndicateYamlConfig } from '../loadSyndicate.ts';
 import { suggest } from '../syndicateSchema.ts';
-import { DEFAULT_ROUTE_KEY, NODE_KINDS, ROUTE_STEP_SUFFIX, START_NAME, elementNames, isWorkflowSyndicate, nodeKind } from '../workflowConfig.ts';
+import { DEFAULT_ROUTE_KEY, NODE_KINDS, ROUTE_STEP_SUFFIX, START_NAME, elementNames, isWorkflowSyndicate, nodeKind, routingMapProblem } from '../workflowConfig.ts';
+import type { DecisionConfig } from '../decisions/config.ts';
 import type { EdgeElement, RetryYaml, WorkflowConfig, WorkflowNodeYaml } from '../workflowConfig.ts';
 
 // ── The model ────────────────────────────────────────────────────────────────
@@ -50,7 +51,7 @@ import type { EdgeElement, RetryYaml, WorkflowConfig, WorkflowNodeYaml } from '.
 export const START_NODE = '__START__';
 
 /** What a node is. `route` is the hidden step after a node a routing map follows. */
-export type GraphNodeKind = 'start' | 'agent' | 'join' | 'map' | 'tool' | 'ask_user' | 'route';
+export type GraphNodeKind = 'start' | 'agent' | 'join' | 'map' | 'tool' | 'decision' | 'ask_user' | 'route';
 
 /** The modifiers a node entry carries (`retry`, `timeout`), in the YAML spelling. */
 export interface GraphNodeSettings {
@@ -102,6 +103,20 @@ export interface ToolNode {
   settings: GraphNodeSettings;
 }
 
+export interface DecisionNode {
+  kind: 'decision';
+  name: string;
+  /** The decision file, as the YAML names it. */
+  file: string;
+  /** The question a routing map after this node reads (`route_key`). */
+  question?: string;
+  /** The loaded file, set when the workflow is compiled (lib/compileNative.ts). */
+  config?: DecisionConfig;
+  /** The caller's own key for the file's model, if the request brought one (CompileOptions.decisionKey). */
+  apiKey?: () => string | undefined;
+  settings: GraphNodeSettings;
+}
+
 export interface AskUserNode {
   kind: 'ask_user';
   name: string;
@@ -122,7 +137,7 @@ export interface RouteNode {
   routeKey: string;
 }
 
-export type GraphNode = StartNode | AgentNode | JoinNode | MapNode | ToolNode | AskUserNode | RouteNode;
+export type GraphNode = StartNode | AgentNode | JoinNode | MapNode | ToolNode | DecisionNode | AskUserNode | RouteNode;
 
 /**
  * When an edge fires: always (`always`), when the source's route is `key`
@@ -203,7 +218,7 @@ export function buildWorkflowGraph(config: SyndicateYamlConfig): WorkflowGraph {
     const stepName = `${name}${ROUTE_STEP_SUFFIX}`;
     const existing = nodes.get(stepName);
     if (existing?.kind === 'route') return existing;
-    const step: RouteNode = { kind: 'route', name: stepName, source: name, routeKey: nodeYaml[name]?.route_key ?? 'route' };
+    const step: RouteNode = { kind: 'route', name: stepName, source: name, routeKey: (nodeKind(nodeYaml[name]) === 'decision' ? undefined : nodeYaml[name]?.route_key) ?? 'route' };
     nodes.set(stepName, step);
     return step;
   };
@@ -284,6 +299,8 @@ function declaredNodes(agents: string[], nodeYaml: Record<string, WorkflowNodeYa
       nodes.set(name, { kind, name, agent: entry.map!, ...(entry.max_parallel !== undefined ? { maxParallel: entry.max_parallel } : {}), settings, agentSettings: settingsOf(nodeYaml[entry.map!]) });
     } else if (kind === 'tool') {
       nodes.set(name, { kind, name, tool: entry.tool!, settings });
+    } else if (kind === 'decision') {
+      nodes.set(name, { kind, name, file: entry.decision!, ...(entry.route_key !== undefined ? { question: entry.route_key } : {}), settings });
     }
   }
   return nodes;
@@ -399,8 +416,9 @@ export function workflowConfigProblems(raw: Record<string, unknown>, subs: unkno
         const previous = chain[j - 1];
         if (typeof previous !== 'string' || previous === START_NAME) {
           out.push({ path, message: 'a routing map follows the name of the node whose output it routes' });
-        } else if (!agentNames.includes(previous) && nodeKind(nodes[previous]) !== 'tool') {
-          out.push({ path, message: `'${previous}' is a ${nodeKind(nodes[previous]) ?? 'node'}; only an agent or a tool node emits a route` });
+        } else {
+          const problem = routingMapProblem(previous, agentNames.includes(previous), nodes[previous], element);
+          if (problem) out.push({ path, message: problem });
         }
         if (j !== chain.length - 1) out.push({ path, message: 'a routing map ends its chain; start another chain from each target' });
         for (const [key, target] of Object.entries(element)) {

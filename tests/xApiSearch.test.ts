@@ -12,6 +12,10 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 
 import {
+  ageLine,
+  defaultMinLikes,
+  fieldsFor,
+  withMinLikes,
   EVIDENCE_RULES,
   imageMax,
   parsePostId,
@@ -22,6 +26,7 @@ import {
   runXApiSearch,
   sanitizeQuery,
   xApiSearchContract,
+  type SearchOutcome,
   type XApiDeps,
 } from '../lib/tools/xApiSearchTool.ts';
 import { executeContract } from '../lib/tools/toolContract.ts';
@@ -289,6 +294,51 @@ test('renderBlock reports a failure without a page', () => {
   assert.match(out, /newest first, for: q -is:retweet\nTHE SEARCH FAILED \(HTTP 503\)/);
 });
 
+// ── The age line ─────────────────────────────────────────────────────────────
+
+const END = '2026-12-04T12:00:00Z';
+/** A page whose posts are `hours` old, counted back from END. */
+const agedPage = (hours: number[], over: Partial<SearchOutcome> = {}): SearchOutcome => ({
+  query: 'fed rate -is:retweet', days: 7, sort: 'relevancy', window: { start: '2026-11-27T12:00:00Z', end: END }, max: 20, ok: true,
+  posts: hours.map((h, i) => ({ id: String(i), text: 't', createdAt: new Date(Date.parse(END) - h * 3_600_000).toISOString() })),
+  ...over,
+});
+
+test('the age line gives newest, median, oldest and the count past two days', () => {
+  assert.strictEqual(
+    ageLine(agedPage([0.5, 10, 30, 60, 100])),
+    'AGE: newest 30 min old, median 30 h, oldest 4.2 d; 2 of 5 older than 48 h.',
+  );
+});
+
+test('a relevance page whose median is past two days is called old', () => {
+  const line = ageLine(agedPage([7, 50, 86, 90, 158]));
+  assert.match(line, /median 3\.6 d, .*4 of 5 older than 48 h\. OLD PAGE: /);
+  assert.match(line, /sort "recency" or a smaller days/);
+  assert.doesNotMatch(ageLine(agedPage([1, 20, 37, 44, 60])), /OLD PAGE|SHALLOW PAGE/);
+});
+
+test('a full recency page spanning under three hours is called shallow; a short page is not', () => {
+  const hours = [0.1, 0.3, 0.6, 1.0, 1.4];
+  assert.match(ageLine(agedPage(hours, { sort: 'recency', max: 5 })), /SHALLOW PAGE: a full page covering only the last 1 h\./);
+  assert.doesNotMatch(ageLine(agedPage(hours, { sort: 'recency', max: 20 })), /SHALLOW PAGE/);
+  assert.doesNotMatch(ageLine(agedPage([0.1, 2, 5, 9, 14], { sort: 'recency', max: 5 })), /SHALLOW PAGE/);
+});
+
+test('a thread page is as old as its post and carries no warning; an undated page has no line', () => {
+  const line = ageLine(agedPage([80, 90, 95], { query: 'conversation_id:2127395811915145423 -is:retweet' }));
+  assert.match(line, /^AGE: newest 3\.3 d old/);
+  assert.doesNotMatch(line, /OLD PAGE/);
+  assert.strictEqual(ageLine(agedPage([])), '');
+  assert.strictEqual(ageLine({ ...agedPage([]), posts: [{ id: '1', text: 't', createdAt: '' }] }), '');
+});
+
+test('renderBlock puts the age line above the evidence rules', () => {
+  const lines = renderBlock(agedPage([60, 70, 80]), new Map(), new Set(), 0).split('\n');
+  assert.match(lines[2], /^AGE: .*OLD PAGE/);
+  assert.strictEqual(lines[3], EVIDENCE_RULES);
+});
+
 // ── The pasted link ─────────────────────────────────────────────────────────
 
 test('parsePostId reads a bare id or any status link, and nothing else', () => {
@@ -368,4 +418,93 @@ test('the console line names the search and the lookup, never the query or the p
   assert.match(lines[0]!, /^\[x_api_search\] search \(\d+ chars\) → 3 post\(s\)/);
   assert.match(lines[1]!, /^\[x_api_search\] lookup → 1 post/);
   for (const l of lines) assert.ok(!l.includes('airport') && !l.includes('2101559363584381365'), l);
+});
+
+// ── The likes floor (2026-12-07: X bills every post a page returns) ─────────
+
+/** A search fake that answers `pages[i]` to the i-th search and records each query. */
+function floorDeps(env: Record<string, string>, pages: unknown[]): XApiDeps & { queries: string[] } {
+  const queries: string[] = [];
+  const base = fakeDeps({ env, transcribe: async () => 'KIND: other\nTEXT: none\nSHOWS: nothing.\nATTRIBUTION: none visible' });
+  return {
+    ...base,
+    queries,
+    fetch: async (input, init) => {
+      const url = new URL(String(input instanceof Request ? input.url : input));
+      if (url.href.startsWith('https://api.x.com/2/tweets/search/recent')) {
+        queries.push(url.searchParams.get('query') ?? '');
+        return new Response(JSON.stringify(pages[queries.length - 1] ?? pages.at(-1)), { status: 200 });
+      }
+      return base.fetch(input, init);
+    },
+  };
+}
+
+const page = (n: number) => ({
+  data: Array.from({ length: n }, (_, i) => ({ id: String(5000 + i), author_id: 'u1', created_at: '2026-09-20T10:00:00.000Z', text: `post ${i}`, public_metrics: { like_count: 40 } })),
+  includes: { users: [{ id: 'u1', username: 'wire_desk', name: 'Wire Desk' }] },
+  meta: { result_count: n },
+});
+
+test('min_likes is an allowed operator, and withMinLikes puts the floor before the retweet exclusion', () => {
+  assert.equal(sanitizeQuery('fed min_likes:50 min_reposts:5'), 'fed min_likes:50 min_reposts:5 -is:retweet');
+  assert.equal(withMinLikes('fed cut -is:retweet', 20), 'fed cut min_likes:20 -is:retweet');
+  assert.equal(withMinLikes(`${'a'.repeat(505)} -is:retweet`, 20), undefined, 'past the 512-character limit: no floor');
+  assert.equal(defaultMinLikes({}), 0);
+  assert.equal(defaultMinLikes({ X_API_DEFAULT_MIN_LIKES: '15' }), 15);
+});
+
+test('the server default floor is applied to a relevancy search and said on the page', async () => {
+  const deps = floorDeps({ X_API_DEFAULT_MIN_LIKES: '20', X_API_MAX_RESULTS: '10' }, [page(8)]);
+  const out = await runXApiSearch({ query: 'fed cut' }, deps);
+  assert.deepEqual(deps.queries, ['fed cut min_likes:20 -is:retweet']);
+  assert.match(out, /8 posts on one page \(10 slots/);
+  assert.match(out, /Only posts with at least 20 likes\./);
+});
+
+test('a default floor that leaves under half the slots is dropped, once; the page says so', async () => {
+  const deps = floorDeps({ X_API_DEFAULT_MIN_LIKES: '20', X_API_MAX_RESULTS: '10' }, [page(2), page(9)]);
+  const out = await runXApiSearch({ query: 'quiet story' }, deps);
+  assert.deepEqual(deps.queries, ['quiet story min_likes:20 -is:retweet', 'quiet story -is:retweet']);
+  assert.match(out, /9 posts on one page/);
+  assert.match(out, /Too few posts had 20 likes, so this page has no likes floor\./);
+});
+
+test('recency, from:, conversation_id:, an explicit 0 and a query with its own floor get no default', async () => {
+  const env = { X_API_DEFAULT_MIN_LIKES: '20' };
+  for (const input of [
+    { query: 'breaking claim', sort: 'recency' as const },
+    { query: '(from:AP OR from:Reuters) strike' },
+    { query: 'conversation_id:1234567' },
+    { query: 'fed cut', min_likes: 0 },
+    { query: 'fed cut min_likes:500' },
+  ]) {
+    const deps = floorDeps(env, [page(10)]);
+    await runXApiSearch(input, deps);
+    assert.equal(deps.queries.length, 1, JSON.stringify(input));
+    assert.ok(!/min_likes:20/.test(deps.queries[0]!), `${JSON.stringify(input)} → ${deps.queries[0]}`);
+  }
+});
+
+test('an explicit floor is kept even when the page comes back thin', async () => {
+  const deps = floorDeps({}, [page(1)]);
+  const out = await runXApiSearch({ query: 'fed cut', min_likes: 100 }, deps);
+  assert.deepEqual(deps.queries, ['fed cut min_likes:100 -is:retweet']);
+  assert.match(out, /Only posts with at least 100 likes\./);
+});
+
+test('X_API_EXPAND_QUOTED=false drops the quoted post and its author from the expansions, and nothing else', async () => {
+  assert.match(fieldsFor({}).expansions!, /referenced_tweets\.id/);
+  assert.equal(fieldsFor({ X_API_EXPAND_QUOTED: 'false' }).expansions, 'author_id,attachments.media_keys');
+  assert.equal(fieldsFor({ X_API_EXPAND_QUOTED: 'false' })['tweet.fields'], fieldsFor({})['tweet.fields']);
+  const seen: string[] = [];
+  const deps = fakeDeps({ env: { X_API_EXPAND_QUOTED: 'off' } });
+  const inner = deps.fetch;
+  deps.fetch = async (input, init) => {
+    const url = new URL(String(input instanceof Request ? input.url : input));
+    if (url.pathname.endsWith('/search/recent')) seen.push(url.searchParams.get('expansions') ?? '');
+    return inner(input, init);
+  };
+  await runXApiSearch({ query: 'airport' }, deps);
+  assert.deepEqual(seen, ['author_id,attachments.media_keys']);
 });

@@ -21,7 +21,7 @@ fields with the key path and a did-you-mean.
 ## Tools are declared in the YAML
 
 A tool an agent may call is named in its `tools:` list, and an MCP surface it
-may reach is named in `mcp_server_url`. Declaring a tool contract in
+may reach is named in `mcp_server_url` or `mcp_servers`. Declaring a tool contract in
 `lib/tools/` publishes nothing — an agent sees a tool only when the name is
 registered (`TOOL_MAP` in `lib/toolRegistry.ts`, or `registerTool` from an
 adopter) **and** in that agent's YAML. Two deliberate acts, so exposure is
@@ -32,6 +32,8 @@ a finding.
 
 - `config/agents/examples/` — the **starter pack**: small, teachable files.
 - `config/agents/templates/` — **production starting points**.
+- `decisions/` under any of them — **decision files** (`decision_name:` at the
+  top), not syndicates: typed questions for a decision model (ADR 0174).
 
 `melchizedek-init --template <name>` copies one into a project, gives a
 long-term-memory syndicate its own `memory_namespace`, and points it at the
@@ -47,14 +49,15 @@ The registry answers only `registry:<id>`, or bare ids the operator lists in
 
 **Editing a YAML is not deploying it.** A loaded config is cached for the life
 of the server process, so a change needs a restart; a registry-backed id
-changes only when the new row is published and the server restarts. Nested
-`yaml_reference:` agents are always read from the **file** beside their
-parent, so one syndicate can be half-live — the parent from the registry, a
-child from disk.
+changes only when the new row is published and the server restarts. A
+published version carries its nested `yaml_reference:` agents and decision
+files with it (`bundled_references`, `bundled_decisions`); published with
+`--no-bundle`, they are read from the **file** beside the parent, so one
+syndicate can be half-live — the parent from the registry, a child from disk.
 
 ## Before you finish
 
-- Does the file validate (`npm run doctor`, or load it once)?
+- Does the file validate (`npx melchizedek-agents validate <file>`, or `npm run doctor`)?
 - Is every tool name registered?
 - Does `lib/models/providerMap.ts` route the model id where you think?
   (`model-routing`)

@@ -75,7 +75,7 @@ npx melchizedek-agents registry rollback desk 3 --note "v4 misroutes refunds"
 npx melchizedek-agents registry retire desk --yes    # stop serving; history stays
 ```
 
-`versions` marks the active version with `*`, `diff` compares a version against the active one, `list` prints all ids, and `show` (`<id>[@<version>]`) prints one definition. `publish` and `rollback` validate against the loader schema before writing; check a file first with `npx melchizedek-agents validate` (the `melchizedek-author` skill). `publish` bundles every nested `yaml_reference` with the version unless you pass `--no-bundle`, and writes `MELCHIZEDEK_REGISTRY_AUTHOR` or the local user name as the author. Writing an existing definition re-activates that version, which implements `rollback`.
+`versions` marks the active version with `*`, `diff` compares a version against the active one, `list` prints all ids, and `show` (`<id>[@<version>]`) prints one definition. `publish` and `rollback` validate against the loader schema before writing; check a file first with `npx melchizedek-agents validate` (the `melchizedek-author` skill). `publish` bundles every nested `yaml_reference` and decision file with the version unless you pass `--no-bundle`, and writes `MELCHIZEDEK_REGISTRY_AUTHOR` or the local user name as the author. Writing an existing definition re-activates that version, which implements `rollback`.
 
 The CLI connects via `DATABASE_URL` or via `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, while the server reads the registry from its configured database. Serve an active or specific version directly, or list bare ids in `A2A_REGISTRY_AGENTS` so `/<id>/` answers from the registry:
 

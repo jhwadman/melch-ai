@@ -55,7 +55,14 @@ export function moduleUrl(base: string, file: string, ext: '.ts' | '.js'): strin
 export function everyExampleTurnScript(base: string, ext: '.ts' | '.js', files: readonly string[]): string {
   const m = (file: string) => JSON.stringify(moduleUrl(base, file, ext));
   return `
-    globalThis.fetch = async (url) => { throw new Error('no network in this test: ' + String(url)); };
+    // The one shipped call that is no agent's: a decision node's, answered as the provider would.
+    process.env.GOOGLE_GENAI_API_KEY = 'fixture';
+    const decided = { answers: {
+      department: { type: 'choice', choice: 'other', confidence: 0.9, probabilities: { billing: 0.03, technical: 0.03, sales: 0.04, other: 0.9 } },
+      urgency: { type: 'score', score: 0.1, confidence: 0.9, probabilities: { 0: 0.9, 1: 0.1, 2: 0 } },
+      needs_human: { type: 'noul', noul: 0.1 },
+    }, usage: { total_input_tokens: 1, total_output_tokens: 0 } };
+    globalThis.fetch = async (url) => { if (String(url).endsWith('/v1beta/decisions')) return Response.json(decided); throw new Error('no network in this test: ' + String(url)); };
     const { runSyndicateTurn, RuntimeRemovedError, DEFAULT_RUNTIME } = await import(${m('lib/runtime/syndicateTurn')});
     const { loadSyndicate } = await import(${m('lib/loadSyndicate')});
     const { InProcessSessionService } = await import(${m('lib/runtime/sessions')});

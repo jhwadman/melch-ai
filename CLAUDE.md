@@ -32,7 +32,9 @@ reading for a change that opens a new surface.
 ## Rules of thumb
 
 - `npm test` (offline: scripted models, no provider calls) and
-  `npx tsc --noEmit` must both be clean.
+  `npx tsc --noEmit` must both be clean; `npm run wiki:check` lints the wiki.
+- `config/agents/syndicate.schema.json` is generated from
+  `lib/syndicateSchema.ts` by `npm run schema:gen`; never edit it by hand.
 - The SQL schema lives in ONE place: the numbered, idempotent migrations in
   `db/migrations/` (each records itself in `melchizedek_schema_version`),
   applied in order by `melchizedek-db apply`, followed by `db/hardening.sql`.

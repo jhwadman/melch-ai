@@ -4,6 +4,8 @@ Thank you for helping. This page is the short version; the repository's own
 working rules are in [CLAUDE.md](./CLAUDE.md) and `.claude/skills/`, and they
 apply to human contributors too.
 
+Everyone taking part follows the [Code of Conduct](./CODE_OF_CONDUCT.md).
+
 ## Before you start
 
 - **A security issue?** Do not open an issue or a PR. Report it privately per

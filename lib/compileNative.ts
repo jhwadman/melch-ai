@@ -144,6 +144,7 @@ export function compileNative(spec: AgentSpec): NativeAgent {
   if (spec.disallowTransferToParent !== undefined) agent.disallowTransferToParent = spec.disallowTransferToParent;
   if (spec.disallowTransferToPeers !== undefined) agent.disallowTransferToPeers = spec.disallowTransferToPeers;
   if (spec.codeExecution) agent.codeExecution = spec.codeExecution;
+  if (spec.thinkingConfig !== undefined) agent.thinkingConfig = spec.thinkingConfig;
   if (spec.mode) agent.mode = spec.mode;
   if (spec.outputKey !== undefined) agent.outputKey = spec.outputKey;
   if (spec.fallbackModel) agent.fallbackModel = spec.fallbackModel;
@@ -199,6 +200,13 @@ export function compileNativeWorkflow(spec: WorkflowSpec): NativeWorkflow {
   for (const { yaml, workflow } of spec.workflows) workflows.set(yaml.name, compileNativeWorkflow(workflow));
   for (const { yaml, dispatch } of spec.dispatches ?? []) workflows.set(yaml.name, dispatchSubagentOf(dispatch));
   refuseUnrunnableNodes(graph, spec.resolveTool);
+  for (const node of graph.nodes.values()) {
+    if (node.kind !== 'decision') continue;
+    const decision = spec.decisions?.get(node.file);
+    if (!decision) throw new Error(`workflow node '${node.name}': ${node.file} was not loaded; compile with compileWorkflowSpec`);
+    node.config = decision;
+    if (spec.decisionKey) node.apiKey = () => spec.decisionKey!(decision.model);
+  }
   return { name: spec.name, description: spec.description, graph, agents, resolveTool: spec.resolveTool, workflows };
 }
 

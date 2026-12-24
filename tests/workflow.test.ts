@@ -291,7 +291,7 @@ test('schema: the rules a graph must keep', () => {
   assert.match(problems(base({ edges: [['Lead', 'Sub']] })), /no chain begins with START/);
   assert.match(problems(base({ edges: [['START', { a: 'Sub' }]] })), /routing map follows the name/);
   assert.match(problems(base({ edges: [['START', 'Lead', { a: 'Sub' }, 'Sub']] })), /ends its chain/);
-  assert.match(problems(base({ edges: [['START', 'Lead', 'Ask', { a: 'Sub' }]], nodes: { Ask: { ask_user: 'q' } } })), /only an agent or a tool node emits a route/);
+  assert.match(problems(base({ edges: [['START', 'Lead', 'Ask', { a: 'Sub' }]], nodes: { Ask: { ask_user: 'q' } } })), /only an agent, a tool or a decision node emits a route/);
   assert.match(problems(base({ edges: [['START', 'Lead', 'X']], nodes: { X: { join: true, ask_user: 'q' } } })), /exactly one of/);
   assert.match(problems(base({ edges: [['START', 'Lead', 'X']], nodes: { X: {} } })), /exactly one of/);
   assert.match(problems(base({ edges: [['START', 'Lead']], nodes: { Lead: { join: true } } })), /is an agent; its node entry/);

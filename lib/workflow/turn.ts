@@ -11,7 +11,7 @@
  *   calls, node errors, the paused input and the ledger rows come out of
  *   the one reader every turn uses. Everything a node does is
  *   the WS4 modules': the scheduler (scheduler.ts), agent nodes on the
- *   native loop (agentNode.ts), tool nodes (toolNode.ts), ask_user nodes and
+ *   native loop (agentNode.ts), tool nodes (toolNode.ts), decision nodes (decisionNode.ts), ask_user nodes and
  *   the workflow's pause record (pause.ts), and the resume rebuilt from the
  *   session (resume.ts). This file wires them for one turn, as ADK's Runner
  *   and Workflow wired theirs:
@@ -88,6 +88,7 @@ import { askUserNodeRunner, workflowPauseEvent } from './pause.ts';
 import { workflowResume } from './resume.ts';
 import { InvocationAbortedError, nodeErrorEvent, runWorkflowGraph } from './scheduler.ts';
 import type { NodeResult, NodeRun, SchedulerEvent, WorkflowRun } from './scheduler.ts';
+import { decisionNodeRunner } from './decisionNode.ts';
 import { enrichNodeEvent, resolveToolNode, toolNodeRunner } from './toolNode.ts';
 
 export interface NativeWorkflowParams {
@@ -459,7 +460,7 @@ export async function* runNativeWorkflow(params: NativeWorkflowParams): AsyncGen
         onEvent: store,
         traceCall: traceToolNodeCall,
       },
-      runtime.runNode,
+      decisionNodeRunner({ invocationId, onEvent: store }, runtime.runNode),
     ),
   );
   const onEvent = (event: SchedulerEvent): void => {

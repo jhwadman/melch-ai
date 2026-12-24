@@ -45,8 +45,9 @@ Read beyond the changed lines only for these:
   `toMcpToolDefinition()` for MCP) and every agent YAML that names the tool.
   Exposure changes only in `lib/toolRegistry.ts` plus the YAML (`tool-contract`).
 - **An agent YAML** in `config/agents/` → `agent-contract`; a change to
-  `config/agents/syndicateSchema.yaml` → `npm run schema:gen` regenerated
-  `syndicate.schema.json` in the same change.
+  `lib/syndicateSchema.ts` → `npm run schema:gen` regenerated
+  `syndicate.schema.json`, and the annotated `syndicateSchema.yaml` was updated,
+  in the same change.
 - **The wiki's derived layers.** `wiki/.graph/graph.json`, `wiki/index.md`
   and `wiki/log.md` change only through `npm run wiki:build`; a hand edit is a
   blocker. Asserted judgments go in `wiki/.graph/relations.json` via
@@ -103,7 +104,7 @@ the verdict.
 | 3 | **Saved records survive.** | a stored session event, a ledger row, a memory record or a table changes shape with no migration, or old sessions no longer read |
 | 4 | **A fix carries its test.** | a bug is fixed without a `tests/` case that failed before the fix |
 | 5 | **Nothing left behind.** | a `console.log`, a `debugger`, commented-out code, a `TODO` with no owner, a scratch file, a `.only`, a captured transcript |
-| 6 | **A new dependency earns its place.** | a package was added for what the platform or thirty lines would do, or `@google/adk` became anything but a peer, or no ADR says why |
+| 6 | **A new dependency earns its place.** | a package was added for what the platform or thirty lines would do, or any `@google/adk` dependency came back (ADR 0107), or no ADR says why |
 | 7 | **The description matches the diff.** | the summary claims something the diff does not do, or omits something it does |
 | 8 | **Stale documents are updated in the same change.** | a wiki doc, a skill, `README.md`, `DOCUMENTATION.md` or `CLAUDE.md` now says something false; a real choice has no ADR in `wiki/decisions/` |
 | 9 | **No bar was lowered.** | a gate now passes because a threshold, test or check got weaker (list below), not because the code got right |

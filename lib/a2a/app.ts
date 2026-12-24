@@ -62,6 +62,7 @@ import { geminiAdapterSetting } from '../models/adapterResolver.ts';
 import { loadSyndicate, loadSyndicateFromRegistry, nestedLoader } from '../loadSyndicate.ts';
 import type { RegistryReader } from '../loadSyndicate.ts';
 import type { SyndicateYamlConfig } from '../loadSyndicate.ts';
+import { normalizeProvider } from '../models/adapterResolver.ts';
 import { providerForModel, resolveModel } from '../models/registry.ts';
 import type { ProviderEndpoint, ProviderId } from '../models/registry.ts';
 import { createSupabaseServices, hasSupabaseCredentials } from '../persistence/supabaseProvider.ts';
@@ -104,6 +105,7 @@ import { syndicateCredentialHostProblems } from '../tools/credentialUses.ts';
 import { syndicateOAuthHostProblems } from '../tools/oauthTools.ts';
 import { credentialValue } from '../models/credentialSource.ts';
 import { attachmentSupport } from '../models/attachments.ts';
+import { a2uiCardExtension, a2uiVisualsEnabled } from '../a2ui/messages.ts';
 const SURFACE_HEADERS = [
   ['x-surface', 'name'],
   ['x-surface-guild', 'guild'],
@@ -440,7 +442,8 @@ export interface A2AAppOptions {
    * caller's X-API-Key scoped to its X-Provider. Override to route through
    * your own gateway or credential store. Returns what
    * CompileOptions.resolveModel returns: a model id, or a ModelAdapter
-   * (lib/models/contract.ts).
+   * (lib/models/contract.ts). A decision file's model takes a key instead of
+   * an adapter: its key is `credentials`', else the caller's, else the server's.
    */
   resolveModel?: (modelName: string | undefined, ctx: A2AContext) => ResolvedModel;
   /** Bindings applied at every config load (e.g. current_date). */
@@ -593,7 +596,8 @@ export function compileAgentCard(
       // working updates and the answer as the final status message.
       streaming: true,
       pushNotifications: false,
-      extensions: [],
+      // A2UI (ADR 0172): listed while the operator has visuals on.
+      extensions: a2uiVisualsEnabled() ? [a2uiCardExtension()] : [],
     },
     securitySchemes,
     securityRequirements: Object.keys(requirement).length ? [{ schemes: requirement }] : [],
@@ -861,8 +865,23 @@ export async function createA2AApp(options: A2AAppOptions): Promise<A2AApp> {
     if (ctx.apiKey) return resolveModel(modelName, { apiKey: ctx.apiKey, defaultProvider: ctx.provider });
     return resolveModel(modelName);
   };
+  // The same rule for a decision, which takes a key and not an adapter. So
+  // resolveModel has no say here: `credentials` and the caller's key do.
+  const decisionKeyFor = (ctx: A2AContext) => (model: string): string | undefined => {
+    const provider = providerForModel(model);
+    if (options.credentials) {
+      const given = options.credentials(provider, ctx);
+      if (typeof given === 'string') return given || undefined;
+      if (given && ((given.platform && given.platform !== 'direct') || given.baseURL)) {
+        throw new Error(`${model} runs on its provider's own API; the credentials given for ${provider} name another endpoint.`);
+      }
+      return given?.apiKey;
+    }
+    return ctx.apiKey && normalizeProvider(ctx.provider) === provider ? ctx.apiKey : undefined;
+  };
   const compileFor = (ctx: A2AContext) => ({
     resolveModel: modelResolverFor(ctx),
+    decisionKey: decisionKeyFor(ctx),
     onUnknownTool: (name: string) => warn(`Unknown tool '${name}' — skipping.`),
     log,
   });

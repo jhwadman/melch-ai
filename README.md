@@ -4,6 +4,16 @@ A multi-model, multi-agent orchestration framework with its own agent loop, mode
 
 Gemini, Claude, GPT, Grok, Kimi, and DeepSeek each run on the engine's own adapter for their provider's API, TypeSafe's Jev answers a classifier's schema as calibrated decisions, and open-weight models run locally through Ollama with no API key. One Vercel AI Gateway or OpenRouter key serves every cloud model you have no direct key for. A subagent can also pick up tools at runtime from a Model Context Protocol (MCP) server.
 
+## Ask your coding agent
+
+Not sure what to build? Paste this into Codex, Claude Code, or any coding agent that has your project open:
+
+```text
+Read https://melch.ai/ask.md and, based on my current project, suggest three useful agent workflows I could build with Melch AI. Explain how they would work and which one would be simplest to build first.
+```
+
+The agent reads a short page about what Melch is for, looks at your project, and answers with workflows that fit it. It works with nothing installed. [melch.ai](https://melch.ai/#ask) has Ask Codex and Ask Claude buttons that open the desktop app with this prompt filled in.
+
 ## Install in your coding agent
 
 One command per agent installs the agent skills and the `melchizedek` MCP server. They need melchizedek-agents 1.19.0 or newer.
@@ -24,6 +34,7 @@ One command per agent installs the agent skills and the `melchizedek` MCP server
 
 - **Declarative YAML configuration** — Orchestrators, subagents, routing, output schemas, and tool assignments in one readable document. Tools and guards are registered in code; YAML names them.
 - **Multi-model routing** — Mix providers within the same agent graph (`gemini-*`, `claude-*`, `gpt-*`, `grok-*`, `kimi-*`, `deepseek-*`, `jev-*`, and local `ollama/*`). Switching an agent's model is a one-line change, and one gateway key (`MODEL_GATEWAY`) stands in for every direct key you have not set.
+- **Decision files** — Typed questions a decision model answers with probabilities, in their own YAML (`decisions/<name>.yaml`), run from code (`melchizedek-agents/decisions`), a workflow node or a script.
 - **MCP integration** — Give an agent an `mcp_server_url:`, or several servers under `mcp_servers:`, and their tools are discovered over Streamable HTTP (or legacy SSE) and wrapped as agent tools at runtime. URLs are SSRF-guarded; an OAuth server with no pre-issued client is discovered and registered at, within the operator's host allowlist. In the other direction, `melchizedek-mcp` serves your syndicates as MCP tools to Claude Code, Codex and other MCP clients.
 - **Persistent sessions & long-term memory** — Optional Supabase backend for session persistence and pgvector memory: transcripts are distilled into structured records and recalled by similarity in later sessions. Without it, sessions run in memory.
 - **Native tools** — Web search, image generation, and a blind image-inventory tool that accepts only a file path, so the expected result can never reach the observer.
@@ -35,7 +46,7 @@ One command per agent installs the agent skills and the `melchizedek` MCP server
 
 ## Quick Start
 
-Start with `npx melchizedek-agents setup` (in a clone, `npm run setup`). Tell it what you have (no key, one or several provider keys, a gateway key, Vertex AI / Bedrock / Azure access, a server to put in front of other people, a ChatGPT plan to use on your own machine, or a Claude or Gemini sign-in) and it prints the startup guide for that level: which variables to set, the doctor check, which shipped syndicates run, and the first command. `npx melchizedek-setup --auto` detects the level from your environment without printing any value. The guides are also in [ONBOARDING.md](./ONBOARDING.md).
+Start with `npx melchizedek-agents setup` (in a clone, `npm run setup`). Tell it what you have (no key, one or several provider keys, a gateway key, Vertex AI / Bedrock / Azure access, a server to put in front of other people, a ChatGPT plan to use on your own machine, or a Claude or Gemini sign-in) and it prints the startup guide for that level: which variables to set, the doctor check, which shipped syndicates run, and the first command. `npx melchizedek-agents setup --auto` detects the level from your environment without printing any value. The guides are also in [ONBOARDING.md](./ONBOARDING.md).
 
 ### 1. Local-only (no API keys)
 
@@ -234,11 +245,13 @@ Configurations live in `config/agents/examples/` and each demonstrates a differe
 | `harness.yaml` | Works from installed Agent Skills the way a coding harness does: an index in the prompt, a skill read on demand, `/name` to force one | — |
 | `weather.yaml` | An HTTP API as tools from its OpenAPI spec (`openapi:`), no tool code, on Open-Meteo's keyless APIs | — |
 | `pipeline.yaml` | A syndicate as a graph (`workflow:`): route on a field, fan out, join, retry, ask the person, publish | — |
+| `support_desk.yaml` | A decision routes the message (`decision:` in a `workflow:`), a specialist answers it, and an unsure answer asks the person | — |
 | `tutor.yaml` | Single local agent (Ollama); the anatomy of an instruction block | [1.03 · Agent Design](https://lyceumagents.com/curriculum/agent-design/) |
 | `council.yaml` | Advocate/skeptic council weighed by an orchestrator (local) | [1.05 · Workflows & Voice](https://lyceumagents.com/curriculum/workflows-and-voice/) |
 | `critic.yaml` | Drafter → Critic loop that re-drafts until a parsed confidence score clears the bar | [1.04 · Testing & Refinement](https://lyceumagents.com/curriculum/testing-and-refinement/) |
 | `structured_critic.yaml` | The critic as one agent: it delegates to a Drafter, then answers in its own JSON schema (Claude) | — |
 | `classifier.yaml` | A support-triage classifier on TypeSafe's Jev: the output schema is the questions, the answer is typed decisions with calibrated probabilities | — |
+| `decisions/support_triage.yaml` | The same triage as a decision file: typed questions with confidence thresholds, on Gemini Decision or Jev | — |
 | `delegation.yaml` | Intent routing to specialists via agent descriptions | [1.05 · Workflows & Voice](https://lyceumagents.com/curriculum/workflows-and-voice/) |
 | `hierarchical.yaml` | Goal decomposition into sequential research and writing stages, then a checked merge | [1.05 · Workflows & Voice](https://lyceumagents.com/curriculum/workflows-and-voice/) |
 | `style_council.yaml` | Three stylists with identical knowledge and different voices, behind one router | [1.05 · Workflows & Voice](https://lyceumagents.com/curriculum/workflows-and-voice/) |
@@ -246,6 +259,7 @@ Configurations live in `config/agents/examples/` and each demonstrates a differe
 | `ares.yaml` | Long-term memory pipeline: preload, explicit recall, write at session end | [2.02 · Memory Systems](https://lyceumagents.com/curriculum/memory-systems/) |
 | `patient_advocate.yaml` | Memory across sessions: diagnoses, medications, lab trends | [2.02 · Memory Systems](https://lyceumagents.com/curriculum/memory-systems/) |
 | `librarian.yaml` | Tools discovered at runtime from an MCP server, including writes | [2.03 · MCP](https://lyceumagents.com/curriculum/mcp-extending-reach/) |
+| `connectors.yaml` | One agent reaching two MCP servers at once (`mcp_servers:`) | — |
 | `image_production.yaml` | Spec-first image generation, a blind inventory, and a separate spec auditor | [2.04 · Multimodal Agents](https://lyceumagents.com/curriculum/multimodal-agents/) |
 | `current_events.yaml` | Current-event aggregation and fact-checking: an X researcher and a web researcher report to a tool-free arbiter | [2.05 · Fact-Checking Arbiter](https://lyceumagents.com/curriculum/fact-checking-agent/) |
 | `claude.yaml` | Minimal configuration using the Anthropic adapter | — |
@@ -268,7 +282,7 @@ See `config/agents/syndicateSchema.yaml` for the annotated schema reference.
 - [`skills/README.md`](./skills/README.md) — The bundled `SKILL.md` suite.
 - [`VERSIONING.md`](./VERSIONING.md) — What an upgrade may break, deprecation, and which versions get fixes.
 - [`SUPPORT.md`](./SUPPORT.md) — Where to ask, and what to expect: a single-maintainer project with no SLA.
-- [`SECURITY.md`](./SECURITY.md) and [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+- [`SECURITY.md`](./SECURITY.md), [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md).
 
 ## License
 

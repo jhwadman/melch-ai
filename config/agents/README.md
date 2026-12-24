@@ -21,11 +21,15 @@ critic loops, an orchestrator answering in its own JSON schema,
 hierarchies, MCP tools, local open-weight models, the wiki gardeners). They are teaching material, not product — copy them, gut them,
 delete the whole directory; the engine runs fine without them.
 
+`examples/decisions/` holds decision files, not syndicates: typed questions a
+decision model answers with probabilities (`lib/decisions/config.ts`). Yours
+go in `decisions/` here, never at this folder's root.
+
 ## `templates/` — the production templates
 
-Ten job-shaped files built to be adapted and shipped: a conversational
+Job-shaped files built to be adapted and shipped: a conversational
 agent, support triage, a three-layer research brief, a review panel, a
-policy-checked drafting loop, and one template for each memory tier
+policy-checked drafting loop, a prompt writer, and one template for each memory tier
 (short-term intake, a session case desk, long-term account memory), plus
 the research desk and a systems operator that reaches your own systems
 over MCP. `templates/README.md` maps them; each header says what to change

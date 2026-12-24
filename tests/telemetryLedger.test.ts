@@ -187,6 +187,40 @@ test('server-side tool calls on a final event become ToolCall events the turn ro
   assert.deepStrictEqual(serverToolEvents({ content: { parts: [{ text: 'hi' }] } }), []);
 });
 
+test('Gemini search grounding on a final event becomes one ToolCall per query the turn row counts', () => {
+  const final = {
+    author: 'Finder',
+    content: { parts: [{ text: 'answer' }] },
+    groundingMetadata: {
+      webSearchQueries: ['fed december 2026 meeting', ' cme fedwatch odds ', ''],
+      groundingChunks: [
+        { web: { uri: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc', title: 'cfodive.com' } },
+        { web: { uri: 'https://www.bls.gov/news.release/empsit.htm' } },
+        { web: { uri: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/def', title: 'cfodive.com' } },
+      ],
+    },
+  };
+  const events = serverToolEvents(final);
+  assert.deepStrictEqual(events.map((e) => e.name), ['ToolCall', 'ToolCall', 'ToolResponse']);
+  assert.ok(events.every((e) => e.attributes['tool.server_side'] === true && e.attributes['tool.name'] === 'web_search'));
+
+  const row = toTurnRow(rootSpan({}, { events }));
+  assert.strictEqual(row.tool_calls, 2);
+  assert.deepStrictEqual(row.tool_events[0], { name: 'ToolCall', tool: 'web_search', args: { query: 'fed december 2026 meeting' } });
+  assert.deepStrictEqual(row.tool_events[1], { name: 'ToolCall', tool: 'web_search', args: { query: 'cme fedwatch odds' } });
+  assert.deepStrictEqual(row.tool_events[2], { name: 'ToolResponse', tool: 'web_search', data: { sources: ['cfodive.com', 'bls.gov'] } });
+
+  // A streamed partial repeats nothing; sources with no query still count as nothing called.
+  assert.deepStrictEqual(serverToolEvents({ ...final, partial: true }), []);
+  assert.deepStrictEqual(
+    serverToolEvents({ groundingMetadata: { groundingChunks: [{ web: { uri: 'https://a.example/x' } }] } }).map((e) => e.name),
+    [],
+  );
+  // An adapter that already listed its server-side calls is not counted twice.
+  const both = { ...final, customMetadata: { 'responses.server_tool_calls': [{ name: 'web_search', args: { query: 'q' } }] } };
+  assert.deepStrictEqual(serverToolEvents(both).map((e) => e.name), ['ToolCall']);
+});
+
 test('eval tags and errors land in their columns', () => {
   const row = toTurnRow(rootSpan({ 'eval.run': 'r1', 'eval.suite': 's', 'eval.case': 'c', 'eval.variant': 'v', 'eval.trial': 2, 'syndicate.error.code': 'QUOTA', 'syndicate.error.message': 'boom' }));
   assert.strictEqual(row.eval_run, 'r1');

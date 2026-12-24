@@ -44,6 +44,8 @@ import type { AuditSink } from '../observability/audit.ts';
 import type { Policy } from './policy.ts';
 import { MAX_META_KEYS, metaAttributes, requestMetadata } from '../observability/metadata.ts';
 import type { Metadata } from '../observability/metadata.ts';
+import { A2UI_ARTIFACT_ID, A2UI_MIME_TYPE, A2UI_VERSION, a2uiVisualsEnabled, rendersVisuals, visualMessages } from '../a2ui/messages.ts';
+import type { Visual } from '../a2ui/messages.ts';
 import { attachmentSupport, takesBlob } from '../models/attachments.ts';
 import type { AttachmentSupport } from '../models/attachments.ts';
 
@@ -651,6 +653,37 @@ function publishCodeRuns(eventBus: ExecutionEventBus, taskId: string, contextId:
   );
 }
 
+/**
+ * The `a2ui` artifact: one data part per chart an agent attached with
+ * emit_visual, each an array of A2UI v1.0 messages (ADR 0172). The media type
+ * is on the artifact as well as on each part, since the 0.3 REST and JSON-RPC
+ * wire keeps an artifact's metadata and drops a part's.
+ */
+function publishVisuals(eventBus: ExecutionEventBus, taskId: string, contextId: string, visuals: ReadonlyArray<Visual>): void {
+  eventBus.publish(
+    AgentEvent.artifactUpdate({
+      taskId,
+      contextId,
+      artifact: {
+        artifactId: A2UI_ARTIFACT_ID,
+        name: A2UI_ARTIFACT_ID,
+        description: 'Visuals attached to the answer',
+        parts: visuals.map((visual, i): Part => ({
+          content: { $case: 'data', value: visualMessages(i + 1, visual.spec, visual.caption) },
+          metadata: { mimeType: A2UI_MIME_TYPE },
+          filename: '',
+          mediaType: A2UI_MIME_TYPE,
+        })),
+        metadata: { mimeType: A2UI_MIME_TYPE, a2uiVersion: A2UI_VERSION },
+        extensions: [],
+      },
+      append: false,
+      lastChunk: true,
+      metadata: undefined,
+    }),
+  );
+}
+
 function publishFinal(eventBus: ExecutionEventBus, taskId: string, contextId: string, state: FinalState, text?: string): void {
   eventBus.publish(
     AgentEvent.statusUpdate({
@@ -995,6 +1028,8 @@ export class SyndicateExecutor implements AgentExecutor {
       log(`✓ Task ${short} complete — ${result.text.length.toLocaleString()} chars, ${spent}`);
       // run_code's attach (ADR 0137): the code an answer rests on, and its result, as data parts beside it.
       if (result.codeRuns?.length) publishCodeRuns(eventBus, taskId, contextId, result.codeRuns);
+      // emit_visual (ADR 0172): the charts, only for a client whose message declared a renderer for them.
+      if (result.visuals?.length && a2uiVisualsEnabled() && rendersVisuals(message?.metadata)) publishVisuals(eventBus, taskId, contextId, result.visuals);
       publishFinal(eventBus, taskId, contextId, 'completed', result.text || undefined);
       await report(ctx, 'completed', undefined, u);
 

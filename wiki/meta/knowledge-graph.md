@@ -7,7 +7,7 @@ tags:
   - graph
 generated:
   by: process:wiki-build
-  at: 2026-12-01
+  at: 2026-12-21
 sources:
   - resource: lib/wiki/entities.ts
   - resource: lib/wiki/extract.ts
@@ -28,14 +28,14 @@ Two tiers, never mixed ([ADR 0005](/decisions/0005-entity-graph-layer.md)):
 
 | Kind | Id form | Now | What it is |
 |---|---|---|---|
-| `file` | `file:<name>` | 280 | a repo file that is not a source module (DDL, config, prose) |
-| `doc` | `/dir/doc.md` | 247 | a concept document in the bundle — identity is its bundle path |
-| `module` | `module:<name>` | 228 | one source module |
-| `env` | `env:<name>` | 120 | an environment variable the code reads |
-| `agent` | `agent:<name>` | 99 | one orchestrator or subagent inside a syndicate |
+| `file` | `file:<name>` | 286 | a repo file that is not a source module (DDL, config, prose) |
+| `doc` | `/dir/doc.md` | 253 | a concept document in the bundle — identity is its bundle path |
+| `module` | `module:<name>` | 237 | one source module |
+| `env` | `env:<name>` | 122 | an environment variable the code reads |
+| `agent` | `agent:<name>` | 102 | one orchestrator or subagent inside a syndicate |
 | `script` | `script:<name>` | 53 | an npm script entrypoint |
-| `syndicate` | `syndicate:<name>` | 37 | one agent-team definition (a YAML) |
-| `tool` | `tool:<name>` | 35 | a tool an agent may declare by name |
+| `syndicate` | `syndicate:<name>` | 38 | one agent-team definition (a YAML) |
+| `tool` | `tool:<name>` | 36 | a tool an agent may declare by name |
 | `table` | `table:<name>` | 20 | a database table |
 | `model` | `model:<name>` | 13 | a model id exactly as written in configuration |
 | `external` | `external:<name>` | 13 | a resource outside the repo, named by URL |
@@ -50,15 +50,15 @@ A document keeps its OKF identity — the bundle path — so the two namespaces 
 
 | Relation | Tier | Reads as | Now | Meaning |
 |---|---|---|---|---|
-| `derives_from` | extracted | A derives from B | 1416 | declared in the document’s `sources:` frontmatter |
-| `imports` | extracted | A imports B | 1062 | a static import edge between source files |
-| `links_to` | extracted | A links to B | 935 | a resolved markdown link between documents |
-| `requires_env` | extracted | A requires B | 187 | this environment variable must be set for the node to work |
-| `contains` | extracted | A contains B | 99 | the first is composed of the second |
-| `uses_model` | extracted | A runs on B | 99 | the agent is configured with this model id |
-| `defined_in` | extracted | A is defined in B | 84 | where the thing is declared in source |
+| `derives_from` | extracted | A derives from B | 1446 | declared in the document’s `sources:` frontmatter |
+| `imports` | extracted | A imports B | 1126 | a static import edge between source files |
+| `links_to` | extracted | A links to B | 960 | a resolved markdown link between documents |
+| `requires_env` | extracted | A requires B | 189 | this environment variable must be set for the node to work |
+| `contains` | extracted | A contains B | 102 | the first is composed of the second |
+| `uses_model` | extracted | A runs on B | 102 | the agent is configured with this model id |
+| `defined_in` | extracted | A is defined in B | 85 | where the thing is declared in source |
 | `runs` | extracted | A runs B | 77 | an entrypoint — a script, a process, a worker — executes this |
-| `documents` | extracted | A documents B | 61 | the document derives from, and describes, this entity |
+| `documents` | extracted | A documents B | 62 | the document derives from, and describes, this entity |
 | `uses_tool` | extracted | A calls B | 59 | the agent declares this tool by name |
 | `reads_table` | extracted | A reads or writes B | 33 | the module names this table |
 | `routes_to` | extracted | A routes to B | 13 | the model id resolves to this provider adapter |
