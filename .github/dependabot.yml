@@ -11,6 +11,9 @@ updates:
     groups:
       opentelemetry:
         patterns: ['@opentelemetry/*']
+      # Each PGlite package pins the others' exact version: bump them together.
+      pglite:
+        patterns: ['@electric-sql/*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
