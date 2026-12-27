@@ -189,15 +189,20 @@ test('cost: the pricing functions, the prefix row, the shipped seed, and a value
   const seeded = (await storage.pool.query(`SELECT model, verified_at FROM model_pricing WHERE source = 'melch-obs/pricing.toml' ORDER BY model`)).rows;
   assert.equal(seeded.length, 4, 'the pricing.toml rows no later migration re-checked');
   assert.equal(seeded.filter((r) => r.verified_at === null).map((r) => r.model).join(','), 'gemini-3.1-flash-lite,gemini-3.7-flash,grok-4.5');
-  // 0021: the two corrected rows, at the vendors' lists with their cache rates.
-  assert.equal(Number(await one(`SELECT melchizedek_cost_usd('gemini-3.8-flash', 1000000, 1000000, 0) AS v`)), 4.5);
-  assert.equal(Number(await one(`SELECT melchizedek_cost_usd('gemini-3.8-flash', 1000000, 0, 0, 1000000, 0) AS v`)), 0.075, 'every input token a cache hit');
+  // 0021: grok-4.7 at xAI's list. 0030: gemini-3.8-flash at Google's rate from 2027-01-01.
+  assert.equal(Number(await one(`SELECT melchizedek_cost_usd('gemini-3.8-flash', 1000000, 1000000, 0) AS v`)), 9);
+  assert.equal(Number(await one(`SELECT melchizedek_cost_usd('gemini-3.8-flash', 1000000, 0, 0, 1000000, 0) AS v`)), 0.15, 'every input token a cache hit');
   assert.equal(Number(await one(`SELECT melchizedek_cost_usd('grok-4.7', 1000000, 1000000, 0) AS v`)), 8);
-  // 0021 changes a row only while it is the seed: a rate an operator set survives a re-run.
+  // 0021 and 0030 change a row only while it holds the rates they replace: a rate an operator set survives a re-run.
+  const flash2027 = readFileSync(new URL('../db/migrations/0030_gemini_flash_2027_pricing.sql', import.meta.url), 'utf-8');
   await storage.pool.query(`UPDATE model_pricing SET input_per_mtok = 0.30, output_per_mtok = 2.50, cache_read_per_mtok = NULL, verified_at = NULL, source = 'operator' WHERE model = 'gemini-3.8-flash'`);
   await storage.pool.query(readFileSync(new URL('../db/migrations/0021_correct_gemini_flash_grok_rates.sql', import.meta.url), 'utf-8'));
+  await storage.pool.query(flash2027);
   assert.equal(Number(await one(`SELECT melchizedek_cost_usd('gemini-3.8-flash', 1000000, 1000000, 0) AS v`)), 2.8, 'the operator row is kept');
   await storage.pool.query(`UPDATE model_pricing SET input_per_mtok = 0.75, output_per_mtok = 3.75, cache_read_per_mtok = 0.075, verified_at = '2026-10-22', source = 'ai.google.dev/gemini-api/docs/pricing' WHERE model = 'gemini-3.8-flash'`);
+  await storage.pool.query(flash2027);
+  await storage.pool.query(flash2027);
+  assert.equal(Number(await one(`SELECT melchizedek_cost_usd('gemini-3.8-flash', 1000000, 1000000, 0) AS v`)), 9, 'the 2026 row takes the 2027 rate, once');
   // 0027: gemini-4-hydrogen at Google's list, cache reads at a twentieth; the 3.8 Flash row stays.
   assert.equal(Number(await one(`SELECT melchizedek_cost_usd('gemini-4-hydrogen', 1000000, 1000000, 0) AS v`)), 9);
   assert.equal(Number(await one(`SELECT melchizedek_cost_usd('gemini-4-hydrogen', 1000000, 0, 1000000) AS v`)), 9, 'thinking at the output rate');
