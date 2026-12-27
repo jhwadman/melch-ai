@@ -11,8 +11,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
-import { PGlite } from '@electric-sql/pglite';
-import { vector } from '@electric-sql/pglite-pgvector';
+import type { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 
 import { inProcessTurnLock, postgresStorage } from '../lib/storage/postgres/index.ts';
@@ -22,6 +21,7 @@ import { patternRedactor } from '../lib/observability/redact.ts';
 import { MAX_ATTEMPTS } from '../lib/tools/taskTools.ts';
 import type { TaskRecord } from '../lib/tools/taskTools.ts';
 import { setLogLevel } from '../lib/runtime/logging.ts';
+import { createPGlite } from './helpers/pglite.ts';
 
 setLogLevel('error');
 
@@ -37,7 +37,7 @@ let server: PGLiteSocketServer;
 let storage: PostgresStorage;
 
 before(async () => {
-  db = await PGlite.create({ extensions: { vector } });
+  db = await createPGlite();
   for (const f of INSTALL) await db.exec(readFileSync(f, 'utf-8'));
   server = new PGLiteSocketServer({ db, port: 0, host: '127.0.0.1', maxConnections: 16 });
   await server.start();

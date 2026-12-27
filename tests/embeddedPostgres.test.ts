@@ -11,8 +11,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert';
 import { readdirSync, readFileSync } from 'node:fs';
 
-import { PGlite } from '@electric-sql/pglite';
-import { vector } from '@electric-sql/pglite-pgvector';
+import type { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 
 import { inProcessTurnLock, postgresStorage } from '../lib/storage/postgres/index.ts';
@@ -21,6 +20,7 @@ import { setLogLevel } from '../lib/runtime/logging.ts';
 import type { SyndicateYamlConfig } from '../lib/loadSyndicate.ts';
 import { runSyndicateTurn } from '../lib/runtime/syndicateTurn.ts';
 import { ScriptedModel, answer, requestTexts, shimResolver } from './helpers/scriptedModel.ts';
+import { createPGlite } from './helpers/pglite.ts';
 
 setLogLevel('error');
 process.env.OTEL_CONSOLE_SPANS = 'false';
@@ -47,7 +47,7 @@ let server: PGLiteSocketServer;
 let url: string;
 
 before(async () => {
-  plain = await PGlite.create({ extensions: { vector } });
+  plain = await createPGlite();
   await install(plain);
   server = new PGLiteSocketServer({ db: plain, port: 0, host: '127.0.0.1', maxConnections: 16 });
   await server.start();
@@ -78,7 +78,7 @@ test('the whole install applies twice on a database with no Supabase API roles, 
 });
 
 test('where the API roles exist, hardening revokes their table and function privileges', async () => {
-  const db = await PGlite.create({ extensions: { vector } });
+  const db = await createPGlite();
   try {
     for (const r of ['anon', 'authenticated', 'service_role']) await db.exec(`CREATE ROLE ${r} NOLOGIN`);
     // Supabase grants the API roles everything on public by default; do the same.

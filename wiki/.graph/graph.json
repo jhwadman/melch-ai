@@ -2,11 +2,11 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-22"
+    "at": "2026-12-27"
   },
   "stats": {
     "nodes": 1186,
-    "edges": 4745,
+    "edges": 4746,
     "byKind": {
       "doc": 253,
       "provider": 8,
@@ -23,7 +23,7 @@
       "external": 13
     },
     "byRelation": {
-      "links_to": 960,
+      "links_to": 961,
       "requires_env": 189,
       "routes_to": 13,
       "defined_in": 85,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4261,
+      "extracted": 4262,
       "inferred": 484
     },
     "isolated": 6
@@ -2832,7 +2832,7 @@
         "type": "runbook",
         "status": "stable",
         "trust": "unverified",
-        "words": 3291
+        "words": 3338
       }
     },
     {
@@ -2928,7 +2928,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 5979
+        "words": 5982
       }
     },
     {
@@ -2940,7 +2940,7 @@
         "type": "protocol",
         "status": "stable",
         "trust": "unverified",
-        "words": 4011
+        "words": 4016
       }
     },
     {
@@ -26174,6 +26174,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/protocols/a2a.md:29"
+    },
+    {
+      "from": "/protocols/a2a.md",
+      "to": "/models/decisions.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/protocols/a2a.md:86"
     },
     {
       "from": "/protocols/a2a.md",

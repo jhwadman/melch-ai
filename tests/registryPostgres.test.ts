@@ -17,8 +17,7 @@ import assert from 'node:assert';
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Server } from 'node:http';
 
-import { PGlite } from '@electric-sql/pglite';
-import { vector } from '@electric-sql/pglite-pgvector';
+import type { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 
 import { activateVersion, getVersion, listAgents, listVersions, postgresRegistryReader, publishAgent, retireAgent } from '../lib/registry.ts';
@@ -26,6 +25,7 @@ import { loadSyndicateFromRegistry } from '../lib/loadSyndicate.ts';
 import { createA2AApp } from '../lib/a2a/app.ts';
 import { inProcessTurnLock, postgresStorage } from '../lib/storage/postgres/index.ts';
 import { setLogLevel } from '../lib/runtime/logging.ts';
+import { createPGlite } from './helpers/pglite.ts';
 
 setLogLevel('error');
 
@@ -44,7 +44,7 @@ let socket: PGLiteSocketServer;
 let url: string;
 
 before(async () => {
-  db = await PGlite.create({ extensions: { vector } });
+  db = await createPGlite();
   for (const f of INSTALL) await db.exec(readFileSync(f, 'utf-8'));
   socket = new PGLiteSocketServer({ db, port: 0, host: '127.0.0.1', maxConnections: 8 });
   await socket.start();
