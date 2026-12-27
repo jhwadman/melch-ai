@@ -686,7 +686,8 @@ test('abort during a retry\'s backoff: no further attempt, nothing reported, the
   const ran: string[] = [];
   const events: SchedulerEvent[] = [];
   await assert.rejects(
-    runWorkflowGraph(buildWorkflowGraph(retrying({ max_attempts: 5, initial_delay: 10 })), {
+    // jitter 0: the default jitter can draw a delay near zero, which beats the abort.
+    runWorkflowGraph(buildWorkflowGraph(retrying({ max_attempts: 5, initial_delay: 10, jitter: 0 })), {
       input: 'go',
       signal: controller.signal,
       onEvent: (e) => events.push(e),
