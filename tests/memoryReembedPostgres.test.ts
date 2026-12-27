@@ -10,8 +10,7 @@ process.env.OTEL_CONSOLE_SPANS = 'false';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
-import { vector } from '@electric-sql/pglite-pgvector';
+import type { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 
 import { inProcessTurnLock, postgresMemoryStore, postgresStorage } from '../lib/storage/postgres/index.ts';
@@ -21,6 +20,7 @@ import { SupabaseVectorMemoryService } from '../lib/memory/supabaseMemoryService
 import type { Embedder } from '../lib/memory/providers.ts';
 import type { MemoryStore } from '../lib/memory/store.ts';
 import { setLogLevel } from '../lib/runtime/logging.ts';
+import { createPGlite } from './helpers/pglite.ts';
 
 setLogLevel('error');
 
@@ -32,7 +32,7 @@ let storage: PostgresStorage;
 let store: MemoryStore;
 
 before(async () => {
-  db = await PGlite.create({ extensions: { vector } });
+  db = await createPGlite();
   for (const f of INSTALL) await db.exec(readFileSync(f, 'utf-8'));
   server = new PGLiteSocketServer({ db, port: 0, host: '127.0.0.1', maxConnections: 8 });
   await server.start();

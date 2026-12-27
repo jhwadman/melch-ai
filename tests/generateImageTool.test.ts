@@ -9,11 +9,10 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ReadableSpan } from '@opentelemetry/sdk-trace-base';
-import { PGlite } from '@electric-sql/pglite';
-import { vector } from '@electric-sql/pglite-pgvector';
 
 import { onSpanEnd } from '../lib/observability/tracer.ts';
 import { IMAGE_MODEL, generateImageContract, imageClient } from '../lib/tools/generateImageTool.ts';
+import { createPGlite } from './helpers/pglite.ts';
 
 process.env.OTEL_CONSOLE_SPANS = 'false';
 
@@ -86,7 +85,7 @@ test('generate_image: a failed call still ends its llm.request, and the tool rep
 });
 
 test('migration 0024 prices the image model: image output at $60/M, thinking at $3/M', async () => {
-  const db = new PGlite({ extensions: { vector } });
+  const db = await createPGlite();
   try {
     for (const f of readdirSync('db/migrations').filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort()) {
       await db.exec(readFileSync(join('db/migrations', f), 'utf-8'));

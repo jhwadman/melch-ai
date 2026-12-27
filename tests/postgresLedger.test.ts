@@ -12,8 +12,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
-import { PGlite } from '@electric-sql/pglite';
-import { vector } from '@electric-sql/pglite-pgvector';
+import type { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 
 import { inProcessTurnLock, postgresStorage } from '../lib/storage/postgres/index.ts';
@@ -24,6 +23,7 @@ import { setLogLevel } from '../lib/runtime/logging.ts';
 import type { SyndicateYamlConfig } from '../lib/loadSyndicate.ts';
 import { runSyndicateTurn } from '../lib/runtime/syndicateTurn.ts';
 import { ScriptedModel, answer, shimResolver } from './helpers/scriptedModel.ts';
+import { createPGlite } from './helpers/pglite.ts';
 
 setLogLevel('error');
 
@@ -39,7 +39,7 @@ let server: PGLiteSocketServer;
 let storage: PostgresStorage;
 
 before(async () => {
-  db = await PGlite.create({ extensions: { vector } });
+  db = await createPGlite();
   for (const f of INSTALL) await db.exec(readFileSync(f, 'utf-8'));
   server = new PGLiteSocketServer({ db, port: 0, host: '127.0.0.1', maxConnections: 16 });
   await server.start();
@@ -298,7 +298,7 @@ test('a turn whose provider reports cache tokens: summed on adk_turns, per call 
 });
 
 test('a 1.8 ledger upgrades in place: 0016 and 0017 add the columns, old rows keep NULL, and re-running is a no-op', async () => {
-  const db = await PGlite.create({ extensions: { vector } });
+  const db = await createPGlite();
   try {
     const migrations = INSTALL.filter((f) => f.startsWith('db/migrations/'));
     const before16 = migrations.filter((f) => Number(f.match(/(\d{4})_/)![1]) < 16);
@@ -334,7 +334,7 @@ test('a 1.8 ledger upgrades in place: 0016 and 0017 add the columns, old rows ke
 });
 
 test('a 1.15 ledger upgrades in place: 0026 adds the run key and its partial indexes, old rows keep NULL, re-running is a no-op, and it does nothing where there is no ledger', async () => {
-  const db = await PGlite.create({ extensions: { vector } });
+  const db = await createPGlite();
   try {
     const migrations = INSTALL.filter((f) => f.startsWith('db/migrations/'));
     const before26 = migrations.filter((f) => Number(f.match(/(\d{4})_/)![1]) < 26);

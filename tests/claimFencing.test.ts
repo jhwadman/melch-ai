@@ -16,8 +16,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-import { PGlite } from '@electric-sql/pglite';
-import { vector } from '@electric-sql/pglite-pgvector';
+import type { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import pg from 'pg';
 import { z } from 'zod';
@@ -36,6 +35,7 @@ import { defineTool, executeContract } from '../lib/tools/toolContract.ts';
 import { fileTaskBackendWith, requireFencedBackend, setTaskBackend, fileTaskBackend, taskGetContract, taskQueueContract } from '../lib/tools/taskTools.ts';
 import type { OwnedTask, TaskBackend, WorkerLease } from '../lib/tools/taskTools.ts';
 import { ScriptedModel, answer, lastToolResult, shimResolver, toolCall, untilAborted } from './helpers/scriptedModel.ts';
+import { createPGlite } from './helpers/pglite.ts';
 
 const INSTALL = [...readdirSync('db/migrations').filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort().map((f) => `db/migrations/${f}`), 'db/hardening.sql'];
 
@@ -49,7 +49,7 @@ let cappedPool: pg.Pool;
 let capped: ReturnType<typeof postgresTaskBackend>;
 
 before(async () => {
-  db = await PGlite.create({ extensions: { vector } });
+  db = await createPGlite();
   for (const f of INSTALL) await db.exec(readFileSync(f, 'utf-8'));
   server = new PGLiteSocketServer({ db, port: 0, host: '127.0.0.1', maxConnections: 16 });
   await server.start();
