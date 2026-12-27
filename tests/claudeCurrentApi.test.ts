@@ -91,7 +91,8 @@ test('adaptive era: a level is adaptive thinking at that effort, summarized, und
     // Thinking counts toward max_tokens: the floor the budget path would set.
     assert.equal(c.body.max_tokens, 8192 + 2048, model);
     assert.deepEqual(betas(c), [THINKING_BINDING_BETA], model);
-    assert.ok(c.url.includes('/v1/messages?beta=true'), model);
+    // SDK 1.x marks a beta request by the header alone; 0.x also added ?beta=true.
+    assert.ok(new URL(c.url).pathname.endsWith('/v1/messages'), model);
     assert.ok(!('betas' in c.body), `${model}: the SDK turns betas into the header`);
   }
   const high = await capture(request('claude-opus-5-5', { reasoning: 'high' }));
