@@ -34,8 +34,9 @@
  *     `adk-` (the engine's) or `genai-noid-` (the genai mapping's) never go
  *     on the wire.
  *   - `includeServerSideToolInvocations` goes with native tools beside
- *     function declarations, on the Gemini API only: the SDK refuses it for
- *     Vertex AI.
+ *     function declarations, on the Gemini API only. The SDK passes it on to
+ *     Vertex AI since 3.7, but Vertex AI is reported to answer it with a 400
+ *     (unknown field), so this adapter leaves it off there.
  *   - Grounding is the search queries, and the cited pages with the answer
  *     span each supports; urlContext's retrieved pages are cited too.
  *
@@ -226,6 +227,27 @@ export type GeminiClientFactory = (options: GoogleGenAIOptions) => GeminiClient;
 
 const defaultClientFactory: GeminiClientFactory = (options) => new GoogleGenAI(options);
 
+/**
+ * The Gemini API version every API-key client calls. `@google/genai` 3
+ * defaults to `v1`, which lacks some preview models and the `-latest`
+ * aliases, so the version is stated. An explicit version also wins over the
+ * SDK's `GOOGLE_GENAI_API_VERSION`: a variable set for another program does
+ * not move the engine to an API it was not checked against. Never given to a
+ * Vertex AI client, whose versions are named differently (`v1beta1`).
+ */
+export const GEMINI_API_VERSION = 'v1beta';
+
+/**
+ * The SDK client for a caller that holds only an API key (the image tools,
+ * memory embeddings), on GEMINI_API_VERSION. The SDK's own environment
+ * switches (`GOOGLE_GENAI_USE_VERTEXAI`, `GOOGLE_GENAI_USE_ENTERPRISE`) can
+ * make that client a Vertex AI one; it is then returned as the SDK built it.
+ */
+export function geminiKeyClient(apiKey: string | undefined): GoogleGenAI {
+  const client = new GoogleGenAI({ apiKey });
+  return client.vertexai ? client : new GoogleGenAI({ vertexai: false, apiKey, apiVersion: GEMINI_API_VERSION });
+}
+
 export interface GeminiAdapterOptions {
   /** The model id as the YAML names it. */
   model: string;
@@ -352,7 +374,7 @@ export class GeminiAdapter implements ModelAdapter {
       }
       // vertexai: false keeps the SDK from switching to Vertex AI on its own
       // environment variables once the endpoint has chosen the Gemini API.
-      options = { vertexai: false, apiKey: secret };
+      options = { vertexai: false, apiKey: secret, apiVersion: GEMINI_API_VERSION };
     } else {
       return setupError('ENDPOINT_MISCONFIGURED', `Gemini has no ${endpoint.platform} platform; use direct or vertex.`);
     }
@@ -471,8 +493,8 @@ function buildRequest(request: ModelRequest, options: BuildOptions): BuiltReques
 
   let toolConfig = toolConfigFor(request);
   // Native tools beside function declarations: the response carries the
-  // server-side invocations, as ADK asked on every Gemini agent. The SDK
-  // refuses the flag for Vertex AI.
+  // server-side invocations, as ADK asked on every Gemini agent. Not
+  // sent to Vertex AI (the header says why).
   if (declared && native && options.geminiApi) toolConfig = { ...toolConfig, includeServerSideToolInvocations: true };
   if (toolConfig) config.toolConfig = toolConfig;
 

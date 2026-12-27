@@ -12,6 +12,7 @@ generated:
 sources:
   - resource: lib/models/geminiAdapter.ts
   - resource: tests/geminiAdapter.test.ts
+  - resource: tests/geminiApiVersion.test.ts
   - resource: lib/models/contract.ts
   - resource: lib/models/geminiState.ts
   - resource: lib/runtime/native/request.ts
@@ -38,8 +39,8 @@ new GeminiAdapter({ model, apiKey?, endpoint?, clientFactory?, placeholderSignat
 ```
 
 - **`endpoint`** is the platform ([ADR 0023](/decisions/0023-bring-your-own-endpoint.md)). It defaults to `endpointFromEnv('gemini')` from `lib/models/endpoints.ts`, read on the first call, and the client is built once.
-- **The Gemini API.** The key is the first of: `apiKey`, the endpoint's `apiKey`, then `GOOGLE_GENAI_API_KEY`, `GOOGLE_API_KEY` and `GEMINI_API_KEY`, in ADK's order. The client is built with `vertexai: false`, so the SDK's own `GOOGLE_GENAI_USE_VERTEXAI` cannot override a platform the endpoint has chosen.
-- **Vertex AI.** The client is built with `vertexai: true` and the endpoint's `project` and `location`, and it authenticates with Google Application Default Credentials. No AI Studio key is sent, a caller's included.
+- **The Gemini API.** The key is the first of: `apiKey`, the endpoint's `apiKey`, then `GOOGLE_GENAI_API_KEY`, `GOOGLE_API_KEY` and `GEMINI_API_KEY`, in ADK's order. The client is built with `vertexai: false`, so the SDK's own `GOOGLE_GENAI_USE_VERTEXAI` cannot override a platform the endpoint has chosen. It is also built with `apiVersion: 'v1beta'` (`GEMINI_API_VERSION`): the SDK's own default is `v1`, which lacks some preview models and the `-latest` aliases. The explicit version wins over the SDK's `GOOGLE_GENAI_API_VERSION`, so a variable set for another program does not move the engine to an API it was not checked against. The image tools and memory embeddings, which hold only a key, take their client from `geminiKeyClient` on the same version; where the SDK's own switches turn that client into a Vertex AI one, no version is given.
+- **Vertex AI.** The client is built with `vertexai: true` and the endpoint's `project` and `location`, and it authenticates with Google Application Default Credentials. No AI Studio key is sent, a caller's included. The engine states no API version, so the SDK's default (`v1beta1`) applies, or `GOOGLE_GENAI_API_VERSION` when it is set.
 - **The wire model** is `platformModel(endpoint, model)`, so `GEMINI_MODEL_MAP` applies.
 - **`clientFactory`** builds the client from the derived `GoogleGenAIOptions`. The default is `new GoogleGenAI(options)`, and tests inject a fake.
 - **`placeholderSignatures`** turns Gemini's placeholder thought signature on or off (see [Thought signatures](#thought-signatures)). Unset, it is on for Gemini 4 and later and `PLACEHOLDER_SIGNATURES_BY_DEFAULT` (false) for older models (`placeholderSignaturesFor`).
@@ -57,7 +58,7 @@ The contract's Gemini table holds, with these choices inside it:
 
 - **Schemas go as written.** Tool parameters go in `functionDeclarations[].parametersJsonSchema`, and `outputSchema` goes in `responseJsonSchema` with `responseMimeType: 'application/json'`. Both are lowercase JSON Schema. Nothing converts them to Gemini's uppercase `Schema` dialect, and `parameters` and `responseSchema` are never set. `outputFormat: 'json'` without a schema sends `responseMimeType: 'application/json'` alone, Gemini's JSON mode ([ADR 0061](/decisions/0061-json-mode-on-the-contract.md)).
 - **Native tools.** `web_search` and `google_search` become one `googleSearch` tool. `url_context` becomes `urlContext`, and `code_execution` becomes `codeExecution`. `x_search` and `collections_search` are dropped: the span carries `llm.capability.dropped`, and the adapter warns once per tool. `llm.web_search.native` marks a grounded request.
-- **Server-side invocations.** When native tools sit beside function declarations, `toolConfig.includeServerSideToolInvocations: true` is sent, and Gemini returns its server-side `toolCall` and `toolResponse` parts. It goes on the Gemini API only: `@google/genai` throws before any request when a Vertex AI client is given it ([ADR 0065](/decisions/0065-gemini-carried-parts-and-server-side-invocations.md)). With function declarations alone, or native tools alone, it is not sent.
+- **Server-side invocations.** When native tools sit beside function declarations, `toolConfig.includeServerSideToolInvocations: true` is sent, and Gemini returns its server-side `toolCall` and `toolResponse` parts. It goes on the Gemini API only: `@google/genai` passes the flag on to Vertex AI, but Vertex AI has been reported to answer it with a 400 (unknown field), and no live run here shows that it takes it, so the adapter leaves it off there ([ADR 0065](/decisions/0065-gemini-carried-parts-and-server-side-invocations.md)). With function declarations alone, or native tools alone, it is not sent.
 - **Tool choice** is sent only when function declarations are present. `auto`, `none`, `required` and `{ name }` become `AUTO`, `NONE`, `ANY`, and `ANY` with `allowedFunctionNames`. Any `strict` declaration makes the mode `VALIDATED` when the choice is `auto` or absent. With no choice, no strict tool and no server-side invocations, no `toolConfig` is sent, which leaves the provider default.
 - **Reasoning** maps through `reasoningConfig` in `lib/compile.ts` ([ADR 0047](/decisions/0047-provider-neutral-reasoning-key.md)) for the request's model id, as the YAML names it. Gemini 3 and later get a `thinkingLevel`, and Gemini 1.x and 2.x a `thinkingBudget`, as does any `budget_tokens` above 0. `includeThoughts: true` is added unless the setting is `none` (or a budget of 0). `xhigh` and `max` go as `HIGH`, or `high`'s 16,384-token budget on 1.x and 2.x, and mark the span `llm.reasoning.weakened` ([ADR 0117](/decisions/0117-tool-choice-and-effort-above-high-in-v2.md)). Gemini 4 has no `MINIMAL` (the API answers 400) and cannot stop thinking: `none` and a budget of 0 go as `LOW`, marked weakened. gemini-4-hydrogen and gemini-4-neon take `XHIGH`: `xhigh` goes as asked there, and `max` as `XHIGH`, weakened (`geminiTakesXhigh`, `geminiWeakened` in `lib/models/reasoning.ts`; [ADR 0160](/decisions/0160-gemini-4-reads-earlier-turns-as-text.md)). A Gemini 4 model thinks at `high` when no level is sent, where Gemini 3 thought at `medium`. The effort word that `reasoningConfig` also returns is never sent.
 - **`thinkingConfig`** on the request is the agent's own payload ([ADR 0173](/decisions/0173-agent-thinking-config-sent-as-written.md)) and is sent as written in place of that mapping: no level is held at the model's ceiling, `includeThoughts` is not added, and the span is not marked weakened. `MINIMAL` on Gemini 4 and `XHIGH` on a model whose top is `HIGH` reach the API. A Gemini id that resolves to the gateway adapter never reaches this adapter: the gateway reads `reasoning`, which holds the level the payload reads as. `tests/thinkingConfigKey.test.ts` asserts the posted body.
@@ -195,13 +196,15 @@ The tests named "on the wire" run the real `GoogleGenAI` client over a stubbed `
 - no `providerState`, effort word or abort signal in the body;
 - the key in the `x-goog-api-key` header and never in the URL;
 - grounding as spanned citations over a multibyte answer, a segment whose offsets miss its text, a segment not in the answer, and urlContext's retrieved and failed pages;
-- `includeServerSideToolInvocations` beside function declarations only, and the SDK refusing it on a Vertex AI client before any fetch;
+- `includeServerSideToolInvocations` beside function declarations only, and never on Vertex AI;
 - code execution over two steps and a next turn: the code, its result and two signatures replayed on the second step, none of it on the next turn;
 - `adk-` and `genai-noid-` ids off the wire, Gemini's own ids on it;
 - a turn stopped around a request with no signal does not stop it, and the request's own aborted signal does;
 - placeholder signatures off by default, and on: the first unsigned call of a current-turn step only.
 
 They also cover the SSE stream, genai's `ApiError` status, and the SDK's fetch seeing the abort.
+
+`tests/geminiApiVersion.test.ts` runs every place that builds a Gemini client on the real SDK over a stubbed `fetch`: each API-key path calls `/v1beta/` whatever `GOOGLE_GENAI_API_VERSION` says, Vertex AI stays on `/v1beta1/` without the server-side flag, and memory's `gemini-embedding-001` goes to `:predict` there.
 
 `tests/gemini4.test.ts` asserts Gemini 4's request bodies on the wire: earlier turns as text, the placeholder on an unsigned or another model's current-turn call, a current turn read back through the Supabase trim, the reasoning levels and their round trip through a stored config, and the engine's own calls at `low`; and that Gemini 3's are unchanged.
 
@@ -217,7 +220,7 @@ These rest on documentation. [The live check](#the-live-check) behind [ADR 0045]
 - **The placeholder.** `skip_thought_signature_validator` is accepted in place of a missing signature on Gemini 3, so `placeholderSignatures` can be turned on.
 - **Where signatures arrive.** In streams they come on a trailing empty text part, and on parallel calls only on the first call.
 - **Carried parts.** Gemini 3 accepts `executableCode`, `codeExecutionResult` and server-side `toolCall` and `toolResponse` parts back, with their signatures, in the order they arrived. Code execution parts carry signatures at all.
-- **Native tools beside function declarations.** `googleSearch`, `urlContext` and `codeExecution` work next to function declarations on Gemini 3 with `includeServerSideToolInvocations`, and the response then holds `toolCall` and `toolResponse` parts. On Vertex AI the same combination works without the flag, which the SDK refuses there.
+- **Native tools beside function declarations.** `googleSearch`, `urlContext` and `codeExecution` work next to function declarations on Gemini 3 with `includeServerSideToolInvocations`, and the response then holds `toolCall` and `toolResponse` parts. On Vertex AI the same combination works without the flag, which the adapter does not send there.
 - **`outputSchema` beside tools.** It is accepted on Gemini 3. Gemini 2.x is documented to reject JSON mode alongside function calling.
 - **Function-calling modes.** `VALIDATED` mode exists on both the Gemini API and Vertex AI.
 - **Thinking.** `thinkingLevel` holds on Gemini 3 ids, and `MINIMAL` is documented as accepted (gemini-3.8-flash refused it live, below). `includeThoughts` returns `thought: true` parts. Whether thinking counts against `maxOutputTokens` is unconfirmed.

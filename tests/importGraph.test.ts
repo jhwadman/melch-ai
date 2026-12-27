@@ -8,9 +8,8 @@
  * it, as a value or a type:
  *   - the Gemini adapter (lib/models/geminiAdapter.ts) and the genai mapping
  *     it and the stored events speak (lib/models/genaiMapping.ts);
- *   - the image tools (lib/tools/generateImageTool.ts,
- *     lib/tools/inspectImageTool.ts, and lib/tools/xApiSearchTool.ts, whose
- *     photos a Gemini vision pass transcribes);
+ *   - generate_image (lib/tools/generateImageTool.ts), for its types; it and
+ *     the other image tools get their client from the adapter's module;
  *   - memory embeddings (lib/memory/providers.ts).
  * package.json declares @google/genai alone among Google's packages. The
  * scan reads source with comments blanked (tests/helpers/importGraph.ts):
@@ -30,8 +29,6 @@ const GENAI_ALLOWED: Record<string, string> = {
   'lib/models/geminiAdapter.ts': 'the Gemini adapter',
   'lib/models/genaiMapping.ts': "the genai shapes the Gemini adapter and the stored events speak",
   'lib/tools/generateImageTool.ts': 'an image tool',
-  'lib/tools/inspectImageTool.ts': 'an image tool',
-  'lib/tools/xApiSearchTool.ts': "an image tool's Gemini vision pass over posted photos",
   'lib/memory/providers.ts': 'memory embeddings',
 };
 
@@ -60,7 +57,7 @@ test('the scan covers lib/ and scripts/', () => {
   for (const file of Object.keys(GENAI_ALLOWED)) assert.ok(LIB.includes(file), `${file} exists`);
 });
 
-test('lib/: @google/ appears only as @google/genai, and only in the Gemini adapter, the image tools and memory embeddings', () => {
+test('lib/: @google/ appears only as @google/genai, and only in the Gemini adapter, generate_image and memory embeddings', () => {
   const found = googleImports(LIB);
   const outside = found.filter((line) => {
     const [file, spec] = line.split(' → ');

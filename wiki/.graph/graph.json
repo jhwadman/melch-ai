@@ -2,18 +2,18 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-22"
+    "at": "2026-12-27"
   },
   "stats": {
-    "nodes": 1186,
-    "edges": 4745,
+    "nodes": 1187,
+    "edges": 4751,
     "byKind": {
       "doc": 253,
       "provider": 8,
       "env": 122,
       "model": 13,
       "tool": 36,
-      "file": 286,
+      "file": 287,
       "syndicate": 38,
       "agent": 102,
       "mcp-server": 5,
@@ -23,7 +23,7 @@
       "external": 13
     },
     "byRelation": {
-      "links_to": 960,
+      "links_to": 961,
       "requires_env": 189,
       "routes_to": 13,
       "defined_in": 85,
@@ -33,10 +33,10 @@
       "uses_tool": 59,
       "connects_mcp": 6,
       "delegates_to": 1,
-      "imports": 1126,
+      "imports": 1130,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1446,
+      "derives_from": 1447,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4261,
+      "extracted": 4267,
       "inferred": 484
     },
     "isolated": 6
@@ -2556,7 +2556,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 2128
+        "words": 2170
       }
     },
     {
@@ -2688,7 +2688,7 @@
         "type": "model-provider",
         "status": "stable",
         "trust": "unverified",
-        "words": 4343
+        "words": 4510
       }
     },
     {
@@ -2712,7 +2712,7 @@
         "type": "schema",
         "status": "stable",
         "trust": "unverified",
-        "words": 8826
+        "words": 8828
       }
     },
     {
@@ -2832,7 +2832,7 @@
         "type": "runbook",
         "status": "stable",
         "trust": "unverified",
-        "words": 3291
+        "words": 3300
       }
     },
     {
@@ -2928,7 +2928,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 5979
+        "words": 5982
       }
     },
     {
@@ -2940,7 +2940,7 @@
         "type": "protocol",
         "status": "stable",
         "trust": "unverified",
-        "words": 4011
+        "words": 4016
       }
     },
     {
@@ -6134,6 +6134,12 @@
       "attrs": {}
     },
     {
+      "id": "file:tests/geminiApiVersion.test.ts",
+      "kind": "file",
+      "label": "geminiApiVersion.test.ts",
+      "source": "tests/geminiApiVersion.test.ts"
+    },
+    {
       "id": "file:tests/geminiEngineCheck.test.ts",
       "kind": "file",
       "label": "geminiEngineCheck.test.ts",
@@ -7371,7 +7377,7 @@
       "label": "lib/memory/providers.ts",
       "source": "lib/memory/providers.ts",
       "attrs": {
-        "lines": 463
+        "lines": 486
       }
     },
     {
@@ -7569,7 +7575,7 @@
       "label": "lib/models/geminiAdapter.ts",
       "source": "lib/models/geminiAdapter.ts",
       "attrs": {
-        "lines": 1076
+        "lines": 1098
       }
     },
     {
@@ -8370,7 +8376,7 @@
       "label": "lib/tools/generateImageTool.ts",
       "source": "lib/tools/generateImageTool.ts",
       "attrs": {
-        "lines": 148
+        "lines": 149
       }
     },
     {
@@ -20860,7 +20866,7 @@
       "to": "/agents/patient_advocate.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:80"
+      "evidence": "/memory/architecture.md:82"
     },
     {
       "from": "/memory/architecture.md",
@@ -20874,7 +20880,7 @@
       "to": "/decisions/0021-postgres-first-storage.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:50"
+      "evidence": "/memory/architecture.md:52"
     },
     {
       "from": "/memory/architecture.md",
@@ -20888,7 +20894,7 @@
       "to": "/decisions/0072-tool-credentials-sealed-per-user.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:112"
+      "evidence": "/memory/architecture.md:114"
     },
     {
       "from": "/memory/architecture.md",
@@ -20902,7 +20908,7 @@
       "to": "/decisions/0108-adk-reference-recorded-by-the-parity-suites.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:68"
+      "evidence": "/memory/architecture.md:70"
     },
     {
       "from": "/memory/architecture.md",
@@ -20923,21 +20929,21 @@
       "to": "/decisions/0148-search-budget-and-reembed.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:84"
+      "evidence": "/memory/architecture.md:86"
     },
     {
       "from": "/memory/architecture.md",
       "to": "/decisions/0151-a-stable-prefix-and-automatic-cache-control.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:99"
+      "evidence": "/memory/architecture.md:101"
     },
     {
       "from": "/memory/architecture.md",
       "to": "/decisions/0156-standing-preload-queries.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:99"
+      "evidence": "/memory/architecture.md:101"
     },
     {
       "from": "/memory/architecture.md",
@@ -20958,28 +20964,28 @@
       "to": "/models/gemini-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:102"
+      "evidence": "/memory/architecture.md:104"
     },
     {
       "from": "/memory/architecture.md",
       "to": "/overview/architecture.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:112"
+      "evidence": "/memory/architecture.md:114"
     },
     {
       "from": "/memory/architecture.md",
       "to": "/protocols/a2a.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:112"
+      "evidence": "/memory/architecture.md:114"
     },
     {
       "from": "/memory/architecture.md",
       "to": "/tools/tool-contracts.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/architecture.md:97"
+      "evidence": "/memory/architecture.md:99"
     },
     {
       "from": "/memory/schema.md",
@@ -22131,6 +22137,13 @@
     },
     {
       "from": "/models/gemini-adapter.md",
+      "to": "file:tests/geminiApiVersion.test.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/models/gemini-adapter.md frontmatter"
+    },
+    {
+      "from": "/models/gemini-adapter.md",
       "to": "file:tests/geminiEngineCheck.test.ts",
       "rel": "derives_from",
       "tier": "extracted",
@@ -22197,161 +22210,161 @@
       "to": "/decisions/0019-multi-model-parity-matrix.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:145"
+      "evidence": "/models/gemini-adapter.md:146"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0023-bring-your-own-endpoint.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:40"
+      "evidence": "/models/gemini-adapter.md:41"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0045-own-runtime-behind-the-seam.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:28"
+      "evidence": "/models/gemini-adapter.md:29"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0046-provider-reasoning-state-on-the-part.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:90"
+      "evidence": "/models/gemini-adapter.md:91"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0047-provider-neutral-reasoning-key.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:62"
+      "evidence": "/models/gemini-adapter.md:63"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0048-engine-owned-model-contract.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:28"
+      "evidence": "/models/gemini-adapter.md:29"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0053-adapter-caller-charges-and-traces.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:72"
+      "evidence": "/models/gemini-adapter.md:73"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0059-memory-on-the-engines-own-interfaces.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:127"
+      "evidence": "/models/gemini-adapter.md:128"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0060-engine-owned-registry.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:30"
+      "evidence": "/models/gemini-adapter.md:31"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0061-json-mode-on-the-contract.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:58"
+      "evidence": "/models/gemini-adapter.md:59"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0062-server-side-tools-as-markers.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:124"
+      "evidence": "/models/gemini-adapter.md:125"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0065-gemini-carried-parts-and-server-side-invocations.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:60"
+      "evidence": "/models/gemini-adapter.md:61"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0100-gemini-row-asserted-on-the-engine-adapter.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:30"
+      "evidence": "/models/gemini-adapter.md:31"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0103-workflow-retry-spelling-and-signed-reflection-call.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:97"
+      "evidence": "/models/gemini-adapter.md:98"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0107-release-1-0-0-removes-adk.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:30"
+      "evidence": "/models/gemini-adapter.md:31"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0108-adk-reference-recorded-by-the-parity-suites.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:133"
+      "evidence": "/models/gemini-adapter.md:134"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0109-structured-output-beside-tools.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:152"
+      "evidence": "/models/gemini-adapter.md:153"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0117-tool-choice-and-effort-above-high-in-v2.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:62"
+      "evidence": "/models/gemini-adapter.md:63"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0160-gemini-4-reads-earlier-turns-as-text.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:62"
+      "evidence": "/models/gemini-adapter.md:63"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/decisions/0173-agent-thinking-config-sent-as-written.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:63"
+      "evidence": "/models/gemini-adapter.md:64"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/models/model-contract.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:32"
+      "evidence": "/models/gemini-adapter.md:33"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/models/provider-routing.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:30"
+      "evidence": "/models/gemini-adapter.md:31"
     },
     {
       "from": "/models/gemini-adapter.md",
       "to": "/overview/native-loop.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/models/gemini-adapter.md:124"
+      "evidence": "/models/gemini-adapter.md:125"
     },
     {
       "from": "/models/jev-adapter.md",
@@ -26174,6 +26187,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/protocols/a2a.md:29"
+    },
+    {
+      "from": "/protocols/a2a.md",
+      "to": "/models/decisions.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/protocols/a2a.md:86"
     },
     {
       "from": "/protocols/a2a.md",
@@ -31021,6 +31041,13 @@
     },
     {
       "from": "module:lib/memory/providers.ts",
+      "to": "module:lib/models/geminiAdapter.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/memory/providers.ts"
+    },
+    {
+      "from": "module:lib/memory/providers.ts",
       "to": "module:lib/models/genaiMapping.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -34885,6 +34912,13 @@
     },
     {
       "from": "module:lib/tools/generateImageTool.ts",
+      "to": "module:lib/models/geminiAdapter.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/tools/generateImageTool.ts"
+    },
+    {
+      "from": "module:lib/tools/generateImageTool.ts",
       "to": "module:lib/models/genaiMapping.ts",
       "rel": "imports",
       "tier": "extracted",
@@ -34914,6 +34948,13 @@
     {
       "from": "module:lib/tools/inspectImageTool.ts",
       "to": "module:lib/models/credentialSource.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/tools/inspectImageTool.ts"
+    },
+    {
+      "from": "module:lib/tools/inspectImageTool.ts",
+      "to": "module:lib/models/geminiAdapter.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/tools/inspectImageTool.ts"
@@ -35712,6 +35753,13 @@
     {
       "from": "module:lib/tools/xApiSearchTool.ts",
       "to": "module:lib/models/credentialSource.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "lib/tools/xApiSearchTool.ts"
+    },
+    {
+      "from": "module:lib/tools/xApiSearchTool.ts",
+      "to": "module:lib/models/geminiAdapter.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "lib/tools/xApiSearchTool.ts"

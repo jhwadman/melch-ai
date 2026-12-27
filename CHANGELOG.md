@@ -70,6 +70,20 @@ behaviour changes for a config **built in code**:
 - The `melchizedek-models` skill covers `thinkingConfig:` beside
   `reasoning:`. `melchizedek-codemod` is unchanged: it still rewrites a v1
   thinking config to `reasoning`.
+- `@google/genai` 2.31.0 → 3.12.0, still pinned exact. The engine calls the
+  same Gemini API as before. The SDK's default for an API key moved from
+  `v1beta` to `v1`, so every API-key client (the adapter, the image tools,
+  memory embeddings) now states `v1beta` (`GEMINI_API_VERSION` in
+  `melchizedek-agents/models/geminiAdapter`, beside `geminiKeyClient`). The
+  SDK's new `GOOGLE_GENAI_API_VERSION` variable does not change that; on
+  Vertex AI, where the engine states no version, the SDK reads it.
+- On Vertex AI, memory embeddings with `gemini-embedding-001` stay on
+  `:predict`. The new SDK would send them to `:embedContent`, which the
+  `global` location is reported to answer with a 404
+  (googleapis/js-genai#2292).
+- When Gemini withholds an answer or stops without one, the error can now
+  carry Gemini's own message (`finishMessage`): the SDK used to drop it on
+  the Gemini API.
 
 ## 1.22.0 — 2026-12-21
 
