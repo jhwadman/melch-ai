@@ -43,6 +43,7 @@ test('/readyz: storage outages, recovery, a shared cached check, and markUnready
   const server = built.app.listen(0, '127.0.0.1');
   await new Promise((r) => server.once('listening', r));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const wallClock = Date.now;
   const pastCache = () => new Promise((r) => setTimeout(r, 2_100));
   const ready = async () => {
     const res = await fetch(`${base}/readyz`);
@@ -67,7 +68,10 @@ test('/readyz: storage outages, recovery, a shared cached check, and markUnready
 
     await pastCache();
     dbUp = true;
+    // A wall clock set back must not keep the old answer.
+    Date.now = () => wallClock() - 60_000;
     assert.equal((await ready()).status, 200);
+    Date.now = wallClock;
     assert.ok(logs.some((l) => /database answers again/.test(l)));
 
     built.markUnready();
@@ -76,6 +80,7 @@ test('/readyz: storage outages, recovery, a shared cached check, and markUnready
     const card = await fetch(`${base}/.well-known/agent-card.json`, { headers: { Authorization: `Bearer ${SECRET}` } });
     assert.equal(card.status, 200, 'requests are still served while readiness fails');
   } finally {
+    Date.now = wallClock;
     server.close();
     await built.shutdown(0);
   }

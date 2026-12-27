@@ -156,16 +156,20 @@ test('script: a call\'s reasoning loses to the agent\'s own thinkingConfig, and 
 });
 
 test('script: parallel runs calls concurrently and returns them in call order', async () => {
+  // Each call waits until all three have started, then they finish out of call order.
+  let started = 0;
+  let allStarted!: () => void;
+  const together = new Promise<void>((res) => { allStarted = res; });
   const slow = (name: string, ms: number) => new ScriptedModel(name, async () => {
+    if (++started === 3) allStarted();
+    await together;
     await new Promise((res) => setTimeout(res, ms));
     return answer(name);
   });
   const m = models({ analyst: slow('analyst', 60), chat: slow('chat', 5), editor: slow('editor', 30) });
   const source = `export default async ({ agent, parallel }) => (await parallel(['Analyst', 'Chat', 'Editor'].map((a) => () => agent(a, 'q')))).join(',');`;
-  const started = Date.now();
   const r = await turner(deskConfig(source), m).run('go');
   assert.equal(r.text, 'analyst,chat,editor');
-  assert.ok(Date.now() - started < 400);
 });
 
 const CONFIRM = `export default async ({ message, agent, askUser, now }) => {

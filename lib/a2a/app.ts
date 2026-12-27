@@ -987,6 +987,8 @@ export async function createA2AApp(options: A2AAppOptions): Promise<A2AApp> {
   // /readyz is unauthenticated, so the database is asked at most once per
   // READY_CACHE_MS however often it is probed; concurrent probes share the
   // one check in flight.
+  // Timed on the monotonic clock: a wall clock set back (a VM syncing its
+  // time) would keep a stale answer longer.
   const READY_CACHE_MS = 2_000;
   let lastCheck: { at: number; ok: boolean } | undefined;
   let checking: Promise<boolean> | undefined;
@@ -1010,9 +1012,9 @@ export async function createA2AApp(options: A2AAppOptions): Promise<A2AApp> {
   };
   const storageReachable = async (): Promise<boolean> => {
     if (!readSchemaVersion) return true;
-    if (lastCheck && Date.now() - lastCheck.at < READY_CACHE_MS) return lastCheck.ok;
+    if (lastCheck && performance.now() - lastCheck.at < READY_CACHE_MS) return lastCheck.ok;
     checking ??= checkStorage().then((ok) => {
-      lastCheck = { at: Date.now(), ok };
+      lastCheck = { at: performance.now(), ok };
       checking = undefined;
       return ok;
     });
