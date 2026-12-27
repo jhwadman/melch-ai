@@ -9,10 +9,10 @@ Gemini, Claude, GPT, Grok, Kimi, and DeepSeek each run on the engine's own adapt
 Not sure what to build? Paste this into Codex, Claude Code, or any coding agent that has your project open:
 
 ```text
-Read https://melch.ai/ask.md and, based on my current project, suggest three useful agent workflows I could build with Melch AI. Explain how they would work and which one would be simplest to build first.
+Read https://melch.ai/ask.md and look at my current project. Which one job here would most benefit from an agent built with Melch? Say whether one agent is enough, and what a second would add. If you can’t see a project, ask about my work first.
 ```
 
-The agent reads a short page about what Melch is for, looks at your project, and answers with workflows that fit it. It works with nothing installed. [melch.ai](https://melch.ai/#ask) has Ask Codex and Ask Claude buttons that open the desktop app with this prompt filled in.
+The agent reads a short page about what Melch is for, looks at your project, and names the job there that an agent would help with most. It works with nothing installed. [melch.ai](https://melch.ai/#ask) has Ask Codex and Ask Claude buttons that open the desktop app with this prompt filled in.
 
 ## Install in your coding agent
 
