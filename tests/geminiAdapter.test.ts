@@ -337,17 +337,17 @@ test('the Gemini API: the given key wins, then the endpoint, then the environmen
   const given = new FakeClient({ response: candidate([{ text: 'ok' }]) });
   process.env.GOOGLE_GENAI_USE_VERTEXAI = 'true';
   await run(adapter(given, { endpoint: { platform: 'direct', apiKey: 'fixture-endpoint-key' } }), { messages: [user('hi')] });
-  assert.deepEqual(given.options, [{ vertexai: false, apiKey: KEY }]);
+  assert.deepEqual(given.options, [{ vertexai: false, apiKey: KEY, apiVersion: 'v1beta' }]);
 
   const fromEndpoint = new FakeClient({ response: candidate([{ text: 'ok' }]) });
   await run(adapter(fromEndpoint, { apiKey: undefined, endpoint: { platform: 'direct', apiKey: 'fixture-endpoint-key' } }), { messages: [user('hi')] });
-  assert.deepEqual(fromEndpoint.options, [{ vertexai: false, apiKey: 'fixture-endpoint-key' }]);
+  assert.deepEqual(fromEndpoint.options, [{ vertexai: false, apiKey: 'fixture-endpoint-key', apiVersion: 'v1beta' }]);
 
   delete process.env.GOOGLE_GENAI_USE_VERTEXAI;
   process.env.GEMINI_API_KEY = 'fixture-env-key';
   const fromEnv = new FakeClient({ response: candidate([{ text: 'ok' }]) });
   await run(new GeminiAdapter({ model: MODEL, clientFactory: fromEnv.factory }), { messages: [user('hi')] });
-  assert.deepEqual(fromEnv.options, [{ vertexai: false, apiKey: 'fixture-env-key' }]);
+  assert.deepEqual(fromEnv.options, [{ vertexai: false, apiKey: 'fixture-env-key', apiVersion: 'v1beta' }]);
 });
 
 test('Vertex AI: project and location from the endpoint, Google credentials, no AI Studio key', async () => {
@@ -960,7 +960,7 @@ test('on the wire (real SDK): native tools beside function declarations ask for 
     },
   );
 
-  // Vertex AI: the SDK refuses the flag, so the adapter never sends it there.
+  // Vertex AI: the adapter never sends the flag there, though the SDK would pass it on (tests/geminiApiVersion.test.ts has the wire).
   const vertex = new FakeClient({ response: candidate([{ text: 'ok' }]) });
   await run(adapter(vertex, { endpoint: { platform: 'vertex', project: 'acme', location: 'global' } }), {
     messages: [user('hi')],
@@ -969,17 +969,6 @@ test('on the wire (real SDK): native tools beside function declarations ask for 
   });
   assert.deepEqual(vertex.requests[0].config?.tools?.slice(1), [{ urlContext: {} }]);
   assert.equal(vertex.requests[0].config?.toolConfig, undefined);
-  await withFetch(
-    () => json(candidate([{ text: 'ok' }])),
-    async (seen) => {
-      const sdk = new GoogleGenAI({ vertexai: true, project: 'acme', location: 'global' });
-      await assert.rejects(
-        sdk.models.generateContent({ model: MODEL, contents: 'hi', config: { toolConfig: { includeServerSideToolInvocations: true } } }),
-        /only supported in Gemini Developer API mode/,
-      );
-      assert.equal(seen.length, 0);
-    },
-  );
 });
 
 test('on the wire (real SDK): code execution and its result ride on the next part, replayed within the turn, never after it', async () => {

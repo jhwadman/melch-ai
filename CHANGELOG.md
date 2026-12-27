@@ -57,12 +57,33 @@ behaviour changes for a config **built in code**:
 
 - `config/agents/syndicate.schema.json` and `syndicateSchema.yaml` describe
   the key.
+- `@anthropic-ai/sdk` ^0.135.0 → ^1.25.0 (Apache-2.0; it was MIT). Claude
+  calls now send `anthropic-version: 2026-10-21`, and the key as
+  `Authorization: Bearer` instead of `X-Api-Key`. A proxy behind
+  `ANTHROPIC_BASE_URL` that reads `X-Api-Key` must read `Authorization`.
+  The Bedrock and Vertex packages stay optional peers and keep their range;
+  their 1.x releases use the same API version, which Bedrock serves only for
+  Claude 4.7 and later, so stay below 1.0 there to call an older model.
 - The `prompt_writer` template knows the key: it writes `thinkingConfig`
   only on a Gemini agent, never beside `reasoning`, and only when the
   request names that exact Gemini payload; otherwise it writes `reasoning`.
 - The `melchizedek-models` skill covers `thinkingConfig:` beside
   `reasoning:`. `melchizedek-codemod` is unchanged: it still rewrites a v1
   thinking config to `reasoning`.
+- `@google/genai` 2.31.0 → 3.12.0, still pinned exact. The engine calls the
+  same Gemini API as before. The SDK's default for an API key moved from
+  `v1beta` to `v1`, so every API-key client (the adapter, the image tools,
+  memory embeddings) now states `v1beta` (`GEMINI_API_VERSION` in
+  `melchizedek-agents/models/geminiAdapter`, beside `geminiKeyClient`). The
+  SDK's new `GOOGLE_GENAI_API_VERSION` variable does not change that; on
+  Vertex AI, where the engine states no version, the SDK reads it.
+- On Vertex AI, memory embeddings with `gemini-embedding-001` stay on
+  `:predict`. The new SDK would send them to `:embedContent`, which the
+  `global` location is reported to answer with a 404
+  (googleapis/js-genai#2292).
+- When Gemini withholds an answer or stops without one, the error can now
+  carry Gemini's own message (`finishMessage`): the SDK used to drop it on
+  the Gemini API.
 
 ## 1.22.0 — 2026-12-21
 

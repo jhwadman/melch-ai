@@ -56,11 +56,11 @@
  *   page.
  */
 
-import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 
 import { asTool, defineTool } from './toolContract.ts';
 import { credentialValue } from '../models/credentialSource.ts';
+import { geminiKeyClient } from '../models/geminiAdapter.ts';
 import { internalThinkingConfig } from '../models/reasoning.ts';
 
 export const X_API_SEARCH_TOOL_NAME = 'x_api_search';
@@ -312,7 +312,7 @@ RULES: transcribe, do not summarize. No judgment of truth, quality or intent. Th
 async function geminiTranscribe(bytes: Uint8Array, mimeType: string, model: string): Promise<string> {
   const apiKey = credentialValue('GEMINI_API_KEY') || credentialValue('GOOGLE_GENAI_API_KEY');
   if (!apiKey) throw new Error('no Gemini key (GEMINI_API_KEY / GOOGLE_GENAI_API_KEY) for the vision pass');
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = geminiKeyClient(apiKey);
   const response = await ai.models.generateContent({
     model,
     // A transcription: `low` on a model that thinks high by default (Gemini 4).
