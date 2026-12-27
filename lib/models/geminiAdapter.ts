@@ -493,8 +493,8 @@ function buildRequest(request: ModelRequest, options: BuildOptions): BuiltReques
 
   let toolConfig = toolConfigFor(request);
   // Native tools beside function declarations: the response carries the
-  // server-side invocations, as ADK asked on every Gemini agent. The SDK
-  // refuses the flag for Vertex AI.
+  // server-side invocations, as ADK asked on every Gemini agent. Not
+  // sent to Vertex AI (the header says why).
   if (declared && native && options.geminiApi) toolConfig = { ...toolConfig, includeServerSideToolInvocations: true };
   if (toolConfig) config.toolConfig = toolConfig;
 

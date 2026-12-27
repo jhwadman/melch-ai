@@ -2,7 +2,7 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-26"
+    "at": "2026-12-27"
   },
   "stats": {
     "nodes": 1187,
@@ -2712,7 +2712,7 @@
         "type": "schema",
         "status": "stable",
         "trust": "unverified",
-        "words": 8826
+        "words": 8828
       }
     },
     {
