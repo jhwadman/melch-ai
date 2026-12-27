@@ -15,7 +15,7 @@
  * own Tool the registry lists, made from it by asTool.
  */
 
-import { GoogleGenAI, type GenerateContentResponse } from '@google/genai';
+import type { GenerateContentResponse, GoogleGenAI } from '@google/genai';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -23,6 +23,7 @@ import { z } from 'zod';
 import { asTool, defineTool } from './toolContract.ts';
 import { outputsDir } from '../paths.ts';
 import { credentialValue } from '../models/credentialSource.ts';
+import { geminiKeyClient } from '../models/geminiAdapter.ts';
 import type { LlmResponse } from '../models/genaiMapping.ts';
 import { traceLlmGeneration } from '../observability/tracer.ts';
 
@@ -30,7 +31,7 @@ export const IMAGE_MODEL = 'gemini-3.1-flash-image-preview';
 
 /** Makes the Gemini client; a test swaps it for a stub. */
 export const imageClient = {
-  create: (apiKey: string): Pick<GoogleGenAI, 'models'> => new GoogleGenAI({ apiKey }),
+  create: (apiKey: string): Pick<GoogleGenAI, 'models'> => geminiKeyClient(apiKey),
 };
 
 export const generateImageContract = defineTool({

@@ -17,7 +17,6 @@
  *   SpecAuditor subagent, which sees spec + inventory but never the image.
  */
 
-import { GoogleGenAI } from '@google/genai';
 import { readFileSync } from 'node:fs';
 import { isAbsolute, resolve, extname, sep } from 'node:path';
 import { z } from 'zod';
@@ -25,6 +24,7 @@ import { z } from 'zod';
 import { asTool, defineTool } from './toolContract.ts';
 import { outputsDir } from '../paths.ts';
 import { credentialValue } from '../models/credentialSource.ts';
+import { geminiKeyClient } from '../models/geminiAdapter.ts';
 import { internalThinkingConfig } from '../models/reasoning.ts';
 
 const VISION_MODEL = 'gemini-4-hydrogen';
@@ -84,7 +84,7 @@ export const inspectImageContract = defineTool({
     const ext = extname(fullPath).slice(1).toLowerCase() || 'png';
     const mimeType = `image/${ext === 'jpg' ? 'jpeg' : ext}`;
 
-    const ai = new GoogleGenAI({ apiKey });
+    const ai = geminiKeyClient(apiKey);
     console.log(`[InspectTool] Sending image (${bytes.length} bytes, ${mimeType}) to ${VISION_MODEL}...`);
     const response = await ai.models.generateContent({
       model: VISION_MODEL,

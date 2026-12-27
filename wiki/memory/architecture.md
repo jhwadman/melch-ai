@@ -42,6 +42,8 @@ Extraction and embeddings are configured per deployment ([ADR 0020](/decisions/0
 
 The ledger's semantic search (the `embed` command of `scripts/telemetry_admin.ts`) uses the same embedder, so both vector columns stay comparable. A deployment that sets nothing uses Gemini for both, on the server's own key (`GOOGLE_GENAI_API_KEY` or `GEMINI_API_KEY`). Memory always runs on server keys, never on an A2A caller's `X-API-Key`.
 
+On Vertex AI, `gemini-embedding-001` is embedded through `:predict`, by a private method of `@google/genai` (`embedOne` in `lib/memory/providers.ts`): the SDK's public `embedContent` calls `:embedContent`, which the `global` location is reported to answer with a 404 (googleapis/js-genai#2292). Other Gemini embedding models go through `embedContent`.
+
 ## Where it is stored
 
 The memory logic runs on a `MemoryStore` (`lib/memory/store.ts`), the five database operations it needs: existing facts, nearest facts, insert, retire, delete. There are two implementations over the same table and the same `match_memory_facts` function:

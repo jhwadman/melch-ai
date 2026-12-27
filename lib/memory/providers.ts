@@ -42,8 +42,10 @@
 import { endpointFromEnv } from '../models/endpoints.ts';
 import type { ProviderEndpoint } from '../models/endpoints.ts';
 import { GoogleGenAI } from '@google/genai';
+import type { EmbedContentParameters, EmbedContentResponse, GoogleGenAIOptions } from '@google/genai';
 import { SpanStatusCode } from '@opentelemetry/api';
 import type { ModelAdapter, ModelResponse, ReasoningSetting } from '../models/contract.ts';
+import { geminiKeyClient } from '../models/geminiAdapter.ts';
 import { llmRequestToModelRequest, modelResponseToLlmResponse } from '../models/genaiMapping.ts';
 import type { LlmRequest, LlmResponse } from '../models/genaiMapping.ts';
 
@@ -190,6 +192,27 @@ function checkLength(vector: number[], dimensions: number, model: string): numbe
   return vector;
 }
 
+/** Makes the Vertex AI client; a test swaps it for one with fake credentials. */
+export const vertexEmbeddingClient = {
+  create: (options: GoogleGenAIOptions): GoogleGenAI => new GoogleGenAI(options),
+};
+
+/**
+ * One text's embedding. On Vertex AI the SDK's embedContent sends
+ * gemini-embedding-001 to `:embedContent` since 3.1, which the `global`
+ * location is reported to answer with a 404 while `:predict` still works
+ * there (googleapis/js-genai#2292). No public option asks for `:predict`, so this calls the SDK's
+ * own private method for it. The exact pin and the wire test in
+ * tests/geminiApiVersion.test.ts guard that; drop it once the issue is fixed.
+ */
+function embedOne(genai: GoogleGenAI, params: EmbedContentParameters): Promise<EmbedContentResponse> {
+  if (!genai.vertexai || params.model !== 'gemini-embedding-001') return genai.models.embedContent(params);
+  const models = genai.models as unknown as {
+    embedContentInternal(p: EmbedContentParameters & { embeddingApiType: 'PREDICT' }): Promise<EmbedContentResponse>;
+  };
+  return models.embedContentInternal({ ...params, embeddingApiType: 'PREDICT' });
+}
+
 export function geminiEmbedder(opts: { apiKey?: string; model?: string; dimensions?: number; endpoint?: ProviderEndpoint }): Embedder {
   const model = opts.model ?? EMBEDDING_MODEL;
   const dimensions = opts.dimensions ?? EMBEDDING_DIMENSIONS;
@@ -198,8 +221,8 @@ export function geminiEmbedder(opts: { apiKey?: string; model?: string; dimensio
   const e = opts.endpoint ?? endpointFromEnv('gemini');
   const genai =
     e.platform === 'vertex'
-      ? new GoogleGenAI({ vertexai: true, project: e.project, location: e.location })
-      : new GoogleGenAI({ apiKey: opts.apiKey });
+      ? vertexEmbeddingClient.create({ vertexai: true, project: e.project, location: e.location })
+      : geminiKeyClient(opts.apiKey);
   return {
     provider: 'gemini',
     model,
@@ -208,7 +231,7 @@ export function geminiEmbedder(opts: { apiKey?: string; model?: string; dimensio
       traced('gemini', model, texts.length, async () => {
         const out: number[][] = [];
         for (const text of texts) {
-          const response = await genai.models.embedContent({
+          const response = await embedOne(genai, {
             model,
             contents: text,
             config: { outputDimensionality: dimensions },
