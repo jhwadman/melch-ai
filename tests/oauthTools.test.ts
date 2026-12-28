@@ -233,14 +233,10 @@ function operatorWithAuth(rewrite: (yaml: string) => string = (y) => y): string 
 test('the systems_operator template declares an OAuth-protected MCP server, and the doctor lists the tool as needing a grant', () => {
   const dir = mkdtempSync(join(tmpdir(), 'melch-oauth-doctor-'));
   writeFileSync(join(dir, 'operator_cc.yaml'), operatorWithAuth());
-  // The authorization_code form: the person's own grant, which needs mcp_tools.
+  // The authorization_code form: the person's own grant, on the mcp_tools the template names.
   writeFileSync(
     join(dir, 'operator_user.yaml'),
-    operatorWithAuth((y) =>
-      y
-        .replace('grant: "client_credentials"', 'grant: "authorization_code"\n        authorization_url: "https://auth.example.com/oauth/authorize"')
-        .replace('    mcp_auth:', '    mcp_tools: [find_scroll, borrow_scroll]\n    mcp_auth:'),
-    ),
+    operatorWithAuth((y) => y.replace('grant: "client_credentials"', 'grant: "authorization_code"\n        authorization_url: "https://auth.example.com/oauth/authorize"')),
   );
   const cc = loadSyndicate('operator_cc.yaml', { agentsDir: dir }) as SyndicateYamlConfig;
   const systems = cc.subagents!.find((s) => s.name === 'Systems')!;

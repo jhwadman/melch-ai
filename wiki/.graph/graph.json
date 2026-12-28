@@ -2,11 +2,11 @@
   "version": 1,
   "generated": {
     "by": "process:wiki-build",
-    "at": "2026-12-27"
+    "at": "2026-12-28"
   },
   "stats": {
     "nodes": 1187,
-    "edges": 4751,
+    "edges": 4755,
     "byKind": {
       "doc": 253,
       "provider": 8,
@@ -23,7 +23,7 @@
       "external": 13
     },
     "byRelation": {
-      "links_to": 961,
+      "links_to": 965,
       "requires_env": 189,
       "routes_to": 13,
       "defined_in": 85,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4267,
+      "extracted": 4271,
       "inferred": 484
     },
     "isolated": 6
@@ -456,7 +456,7 @@
         "type": "syndicate",
         "status": "stable",
         "trust": "unverified",
-        "words": 334
+        "words": 497
       }
     },
     {
@@ -480,7 +480,7 @@
         "type": "syndicate",
         "status": "stable",
         "trust": "unverified",
-        "words": 377
+        "words": 543
       }
     },
     {
@@ -7026,7 +7026,7 @@
       "label": "lib/a2a/app.ts",
       "source": "lib/a2a/app.ts",
       "attrs": {
-        "lines": 1452
+        "lines": 1454
       }
     },
     {
@@ -11244,6 +11244,20 @@
       "evidence": "/agents/support_triage.md"
     },
     {
+      "from": "/agents/support_triage.md",
+      "to": "/decisions/0028-approval-gates.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/agents/support_triage.md:21"
+    },
+    {
+      "from": "/agents/support_triage.md",
+      "to": "/decisions/0041-tool-vendors-get-least-privilege.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/agents/support_triage.md:21"
+    },
+    {
       "from": "/agents/syndicate.md",
       "to": "file:config/agents/examples/syndicate.yaml",
       "rel": "derives_from",
@@ -11270,6 +11284,20 @@
       "rel": "documents",
       "tier": "extracted",
       "evidence": "/agents/systems_operator.md"
+    },
+    {
+      "from": "/agents/systems_operator.md",
+      "to": "/decisions/0028-approval-gates.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/agents/systems_operator.md:19"
+    },
+    {
+      "from": "/agents/systems_operator.md",
+      "to": "/decisions/0110-pauses-inside-delegated-subagents-reach-the-turn.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/agents/systems_operator.md:19"
     },
     {
       "from": "/agents/systems_operator.md",

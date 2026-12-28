@@ -55,6 +55,21 @@ behaviour changes for a config **built in code**:
 
 ### Changed
 
+- **The `systems_operator` and `support_triage` templates wait for an
+  approval before every write.** The agent that holds the MCP server now
+  names its tools in `mcp_tools` and the ones that change data in
+  `require_approval`, so the engine pauses the turn (`input-required`) with
+  the exact call until the caller approves it; before, only the
+  instructions asked. For a project that already copied one, nothing
+  changes. For a new copy, or a server that serves the shipped file:
+  - Name your own server's tools in both lists (and, in `systems_operator`,
+    the writes in `write_operations` too). As shipped they are the demo
+    catalog's. A tool `mcp_tools` does not name is not exposed.
+  - Answer the approval. In `support_triage` that is your integration, never
+    the customer: the file's APPROVAL CONTRACT says how.
+  - A turn that needs the MCP server fails while it is unreachable, or while
+    it does not list a gated tool. Before, the agent ran with no tools and
+    said so.
 - `config/agents/syndicate.schema.json` and `syndicateSchema.yaml` describe
   the key.
 - `@anthropic-ai/sdk` ^0.135.0 → ^1.25.0 (Apache-2.0; it was MIT). Claude

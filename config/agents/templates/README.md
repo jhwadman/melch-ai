@@ -10,7 +10,7 @@ first.
 | File | Axis | Job | Shape | Memory | Reaches |
 |---|---|---|---|---|---|
 | `conversational.yaml` | Conversation | A conversational AI: answers, keeps the thread, says when it does not know | one agent | short-term | nothing; keyless on Ollama |
-| `support_triage.yaml` | Orchestration | Route every inbound support message to the one route that closes it | plan-dispatch router, `handoff` as the fallback | session | your docs (knowledge bundle), your systems (MCP) |
+| `support_triage.yaml` | Orchestration | Route every inbound support message to the one route that closes it | plan-dispatch router, `handoff` as the fallback; account changes under `require_approval` | session | your docs (knowledge bundle), your systems (MCP) |
 | `research_brief.yaml` | Orchestration | A decision-ready brief with every claim traceable | three layers: Editor → nested ResearchDesk → Scout, Reader; Writer; tool-less Verifier | short-term | the open web |
 | `review_panel.yaml` | Orchestration | Ship, fix or hold a proposed change, from a coding harness | panel: Correctness, Risk, Operability → Chair | short-term | only the material it is given |
 | `draft_review.yaml` | Orchestration | Outbound writing checked against your policy | bounded loop: Drafter ↔ Reviewer | short-term | only the brief |
@@ -19,7 +19,7 @@ first.
 | `case_desk.yaml` | Memory: session | Work one operational case across many turns | Lead + Runbooks + Reader, a CASE STATE block every turn | session | your runbooks, pasted links |
 | `account_memory.yaml` | Memory: long-term | Remember every client's asks, decisions and commitments | Lead + Writer, `preload_memory` / `load_memory` | long-term, domain `memory_extraction_rules` | its own memory silo |
 | `research_desk.yaml` | Tools | Sourced notes from the open web (nested by `research_brief`) | Lead → Scout (`web_search`) + Reader (`web_extract`) | short-term | the open web |
-| `systems_operator.yaml` | Tools + integration | Your systems over MCP, the agent over HTTP; read, plan, confirm, write | Operator + Systems (`mcp_server_url`) | session | any MCP server you point it at |
+| `systems_operator.yaml` | Tools + integration | Your systems over MCP, the agent over HTTP; read, plan, confirm, approve, write | Operator + Systems (`mcp_server_url`, writes under `require_approval`) | session | any MCP server you point it at |
 
 ## The three memory tiers
 

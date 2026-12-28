@@ -49,6 +49,12 @@ export function moduleUrl(base: string, file: string, ext: '.ts' | '.js'): strin
  * directory (ext `.js`); syndicates are read from the repository's
  * config/agents, which is what the package ships.
  *
+ * No MCP server runs: a file that names one completes its turn without its
+ * tools. The exception is a file that puts an MCP tool under
+ * require_approval. The engine refuses to run it without the server (the
+ * gate would have nothing to hold), so for those files alone fetch answers
+ * as a server listing the tools the file names.
+ *
  * It prints one JSON line: the default runtime, the scripted calls, each
  * syndicate's status, and the error the adk runtime raised.
  */
@@ -62,7 +68,23 @@ export function everyExampleTurnScript(base: string, ext: '.ts' | '.js', files: 
       urgency: { type: 'score', score: 0.1, confidence: 0.9, probabilities: { 0: 0.9, 1: 0.1, 2: 0 } },
       needs_human: { type: 'noul', noul: 0.1 },
     }, usage: { total_input_tokens: 1, total_output_tokens: 0 } };
-    globalThis.fetch = async (url) => { if (String(url).endsWith('/v1beta/decisions')) return Response.json(decided); throw new Error('no network in this test: ' + String(url)); };
+    process.env.ALLOW_PRIVATE_MCP = 'true';
+    /** The gated MCP agent of the file being run, whose server fetch stands in for. */
+    let gated;
+    const mcpAnswer = (init) => {
+      if (init?.method !== 'POST') return new Response(null, { status: 405 });
+      const { id, method, params } = JSON.parse(String(init.body));
+      if (id === undefined) return new Response(null, { status: 202 });
+      const result = method === 'initialize'
+        ? { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'stand-in', version: '1' } }
+        : { tools: gated.mcp_tools.map((name) => ({ name, description: name, inputSchema: { type: 'object', properties: {} } })) };
+      return Response.json({ jsonrpc: '2.0', id, result });
+    };
+    globalThis.fetch = async (url, init) => {
+      if (String(url).endsWith('/v1beta/decisions')) return Response.json(decided);
+      if (gated && String(url) === gated.mcp_server_url) return mcpAnswer(init);
+      throw new Error('no network in this test: ' + String(url));
+    };
     const { runSyndicateTurn, RuntimeRemovedError, DEFAULT_RUNTIME } = await import(${m('lib/runtime/syndicateTurn')});
     const { loadSyndicate } = await import(${m('lib/loadSyndicate')});
     const { InProcessSessionService } = await import(${m('lib/runtime/sessions')});
@@ -82,6 +104,7 @@ export function everyExampleTurnScript(base: string, ext: '.ts' | '.js', files: 
     const turns = {};
     for (const file of ${JSON.stringify(files)}) {
       const config = loadSyndicate(file);
+      gated = config.subagents?.find((s) => s.mcp_server_url && s.require_approval?.some((name) => s.mcp_tools?.includes(name)));
       try {
         const r = await runSyndicateTurn({
           config,
