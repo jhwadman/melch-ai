@@ -6,7 +6,7 @@
   },
   "stats": {
     "nodes": 1188,
-    "edges": 4763,
+    "edges": 4765,
     "byKind": {
       "doc": 254,
       "provider": 8,
@@ -23,7 +23,7 @@
       "external": 13
     },
     "byRelation": {
-      "links_to": 970,
+      "links_to": 971,
       "requires_env": 189,
       "routes_to": 13,
       "defined_in": 85,
@@ -33,7 +33,7 @@
       "uses_tool": 59,
       "connects_mcp": 6,
       "delegates_to": 1,
-      "imports": 1130,
+      "imports": 1131,
       "reads_table": 33,
       "runs": 77,
       "derives_from": 1450,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4279,
+      "extracted": 4281,
       "inferred": 484
     },
     "isolated": 6
@@ -2784,7 +2784,7 @@
         "type": "subsystem",
         "status": "stable",
         "trust": "unverified",
-        "words": 995
+        "words": 1062
       }
     },
     {
@@ -9099,7 +9099,7 @@
       "label": "scripts/syndicate_chat.ts",
       "source": "scripts/syndicate_chat.ts",
       "attrs": {
-        "lines": 623
+        "lines": 629
       }
     },
     {
@@ -23615,14 +23615,21 @@
       "to": "/operations/agent-skills.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/entry-command.md:46"
+      "evidence": "/operations/entry-command.md:48"
     },
     {
       "from": "/operations/entry-command.md",
       "to": "/protocols/mcp-server.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/operations/entry-command.md:47"
+      "evidence": "/operations/entry-command.md:49"
+    },
+    {
+      "from": "/operations/entry-command.md",
+      "to": "/protocols/mcp.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/operations/entry-command.md:42"
     },
     {
       "from": "/operations/failure-modes.md",
@@ -38236,6 +38243,13 @@
     {
       "from": "module:scripts/syndicate_chat.ts",
       "to": "module:lib/syndicateSchema.ts",
+      "rel": "imports",
+      "tier": "extracted",
+      "evidence": "scripts/syndicate_chat.ts"
+    },
+    {
+      "from": "module:scripts/syndicate_chat.ts",
+      "to": "module:lib/tools/mcpToolFactory.ts",
       "rel": "imports",
       "tier": "extracted",
       "evidence": "scripts/syndicate_chat.ts"
