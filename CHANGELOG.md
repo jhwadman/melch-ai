@@ -4,11 +4,12 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
-## 1.23.0 — unreleased
+## 1.23.0 — 2026-12-27
 
 A minor release for an agent that states Gemini's thinking payload itself:
 `thinkingConfig:` on the agent, sent as written, beside the provider-neutral
-`reasoning:` (ADR 0173). No migration.
+`reasoning:` (ADR 0173), and two templates whose writes now wait for an
+approval in the engine (ADR 0175). No migration.
 
 ### Breaking — read before upgrading
 
