@@ -4,17 +4,34 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
-## 1.23.0 — unreleased
+## 1.23.0 — 2026-12-27
 
 A minor release for an agent that states Gemini's thinking payload itself:
 `thinkingConfig:` on the agent, sent as written, beside the provider-neutral
-`reasoning:` (ADR 0173). No migration.
+`reasoning:` (ADR 0173), and two templates whose writes now wait for an
+approval in the engine (ADR 0175). No migration.
 
 ### Breaking — read before upgrading
 
-A YAML that loaded on 1.22 loads unchanged and sends what it sent. One
-behaviour changes for a config **built in code**:
+A YAML of your own that loaded on 1.22 loads unchanged and sends what it
+sent. Two things change: two shipped templates, and a config **built in
+code**.
 
+- **The `systems_operator` and `support_triage` templates wait for an
+  approval before every write** (ADR 0175). The agent that holds the MCP
+  server names its tools in `mcp_tools` and the ones that change data in
+  `require_approval`, so the engine pauses the turn (`input-required`) with
+  the exact call until the caller approves it. Before, only the
+  instructions asked. A copy already in your project is unchanged.
+  - If you serve or nest the **shipped** file against your own MCP server,
+    copy it into your project first (`melchizedek-init --template <name>`)
+    and name your server's tools there. The shipped lists name the demo
+    catalog's tools, so against any other server the turn fails.
+  - Something must answer the approval. In `support_triage` that is your
+    integration, never the customer: the file's APPROVAL CONTRACT says how.
+  - While the MCP server is unreachable, every `systems_operator` turn and
+    every `support_triage` turn on the `account` route fails. Before, the
+    agent ran with no tools and said so.
 - **`reasoning` beside a thinking config compiles, and the thinking config
   wins.** An agent object that sets `reasoning` and
   `generateContentConfig.thinkingConfig` threw at compile (`reasoning cannot

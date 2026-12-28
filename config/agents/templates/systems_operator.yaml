@@ -6,18 +6,22 @@
 # JOB: put an agent in front of your own systems (orders, tickets,
 # inventory, a CRM, an internal API) without writing a tool into this
 # repo. Your systems publish their operations as an MCP server; this
-# syndicate discovers them when it starts, answers questions with the read
-# operations, and makes changes only after a person confirms a written
-# plan. Then it is served over HTTP (A2A) so a coding harness, a helpdesk
-# or a chat bot can call it.
+# syndicate reads their descriptions when it starts, answers questions with
+# the read operations, and makes changes only after a person confirms a
+# written plan and approves each call. Then it is served over HTTP (A2A) so
+# a coding harness, a helpdesk or a chat bot can call it.
 #
 # THE TWO DIRECTIONS, both in this template:
 #   IN  (MCP → agent):  `mcp_server_url` on the Systems subagent. At
-#       startup the framework dials the URL over SSE, asks tools/list, and
-#       wraps every remote operation as a tool (lib/tools/mcpToolFactory.ts).
-#       Your server's names and parameter schemas are used exactly as
-#       published; nothing about them is written here. Unreachable → an
-#       empty tool list and a warning, never a crash.
+#       startup the framework dials the URL, asks tools/list, and wraps each
+#       operation named in `mcp_tools` as a tool (lib/tools/mcpToolFactory.ts).
+#       An operation the server lists and `mcp_tools` does not name is never
+#       exposed. Descriptions and parameter schemas are used as published.
+#       Unreachable, or a gated operation missing from the server's list →
+#       every turn fails and nothing runs, questions included: the engine
+#       does not start an agent whose approval gate it cannot attach (ADR
+#       0175). A caller over HTTP gets a failed task; the server's log names
+#       the operation.
 #       Auth: MCP_BEARER_TOKENS='{"mcp.example.com":"<token>"}' sends a
 #       bearer token only to that exact host and only over https. An
 #       OAuth-protected server is declared on the agent instead, with
@@ -27,8 +31,8 @@
 #       through the consent pause) works on Systems too: the first call
 #       for a person who has not connected pauses the turn with an
 #       authorization link, and their next message after the grant
-#       resumes Systems' call (ADR 0118). It also needs mcp_tools, the
-#       server's tool names, and an operator allowlist (ADR 0114).
+#       resumes Systems' call (ADR 0118). It also needs an operator
+#       allowlist (ADR 0114).
 #       `npm run doctor` lists every tool that needs a grant.
 #       Loopback and private addresses are refused unless
 #       ALLOW_PRIVATE_MCP=true (local development).
@@ -45,23 +49,33 @@
 # two write tools, borrow_scroll and annotate_scroll):
 #   terminal 1:  npm run mcp:demo
 #   terminal 2:  ALLOW_PRIVATE_MCP=true npm run chat:syndicate -- --syndicate systems_operator
-#   ask: "Which scrolls on astronomy are available?" then "Borrow the first one for Hypatia."
+#   ask: "Which scrolls on astronomy are available?" then "Borrow the first one for Hypatia.",
+#   then "confirm", then y to approve the call.
 #
-# SAFETY SHAPE: read, plan, confirm, write. A write never happens in the
-# turn that proposes it. The Operator states the exact calls it will make
-# and stops; the next turn's explicit "confirm" runs them, after one more
-# read: if the records moved since the plan, nothing is written and a new
-# plan is proposed. That needs the proposal to survive between turns, hence
-# session memory. Systems holds the write list too, so a READ request can
-# never reach a write operation whose name does not look like one.
+# SAFETY SHAPE: read, plan, confirm, approve, write. Two layers:
+#   THE GATE, in the engine: every operation in Systems' `require_approval`
+#       pauses the turn (`input-required`) with its exact arguments, and runs
+#       only when the caller approves that call (ADR 0028, ADR 0110). No
+#       prompt, record or model mistake gets past it. A plan of three writes
+#       asks three times, one call at a time. Reject one and it does not run.
+#   THE PLAN, in the instructions: the Operator states every call it will
+#       make and stops, so a person sees the whole change before the first
+#       approval. "confirm" reads the records once more; if they moved since
+#       the plan, nothing is asked for and a new plan is proposed. That needs
+#       the proposal to survive between turns, hence session memory.
+#   Whoever answers on the conversation approves (`approve` or `reject`, or
+#   the data part; DOCUMENTATION.md, "Approval gates"): put it in front of
+#   people who may make these changes.
 #
 # MEMORY: session-only, so a plan proposed in one turn is there to confirm
 # in the next (same A2A contextId, or the same CLI session).
 #
-# MAKE IT YOURS: set `systems_mcp_url` to your server; list your write
-# operations in `write_operations` so the Operator and Systems both
-# recognise them even when a name does not look like a write; give Systems
-# a stronger model if your operations take complex parameters.
+# MAKE IT YOURS: set `systems_mcp_url` to your server, then name its
+# operations: every one Systems may use in `mcp_tools`, and every one that
+# changes data in BOTH `require_approval` (the gate) and `write_operations`
+# (what the instructions call a write). A write that is in `mcp_tools` and
+# not in `require_approval` runs without an approval. Give Systems a
+# stronger model if your operations take complex parameters.
 # ============================================================
 syndicate_name: Systems Operator
 memory_system: session-only
@@ -75,7 +89,7 @@ orchestrator:
   instruction: |
     The current date is {{current_date}}.
 
-    You are the Operator. You work the company's systems for the person you are talking to: you answer questions from the records, and you make the changes they ask for only after they confirm a written plan. The Systems specialist makes every call; you decide what to ask it and you enforce the confirmation rule. Anything the systems do not hold is outside your job.
+    You are the Operator. You work the company's systems for the person you are talking to: you answer questions from the records, and you make the changes they ask for only after they confirm a written plan. The Systems specialist makes every call; you decide what to ask it and you enforce the confirmation rule. After the confirm, each change is also shown to a person for approval before it runs; that happens outside your reply, so never ask for it. Anything the systems do not hold is outside your job.
 
     TASK: reply with exactly one of: an answer from the records, a PLAN awaiting "confirm", a report of the confirmed changes, or one sentence on what you can do here.
 
@@ -99,7 +113,7 @@ orchestrator:
     3. CONFIRM:
        a. Call Systems with a READ request for the same records.
        b. If any record no longer matches what the PLAN rested on (its status, owner, quantity, or the field being changed), make no change: say what is different and reply with a new PLAN.
-       c. Otherwise call Systems with a WRITE request listing exactly the PLAN's lines, then report what each call returned.
+       c. Otherwise call Systems with a WRITE request listing exactly the PLAN's lines, then report what each call returned. A change that was rejected was not made: say so on its line, and say which lines after it were not run.
     4. OTHER WHILE PENDING: the PLAN is cancelled. Say so in one clause, then handle the message as its own case.
     5. OUT OF SCOPE: one sentence saying you can look things up in the company's systems and make changes you confirm.
 
@@ -135,6 +149,8 @@ subagents:
     description: "Calls the company's systems through the operations their MCP server publishes and returns each call's operation, parameters and result verbatim. Pass a READ request, or a WRITE request listing the exact confirmed changes."
     model: gemini-4-hydrogen
     mcp_server_url: "{{systems_mcp_url}}"
+    mcp_tools: [search_catalog, read_scroll, borrow_scroll, annotate_scroll]
+    require_approval: [borrow_scroll, annotate_scroll]
     # An OAuth-protected server (ADR 0112): the variables are NAMES, never values.
     # mcp_auth:
     #   oauth2:
@@ -155,13 +171,13 @@ subagents:
 
       Before any call, decide whether the request is READ or WRITE, and so which operations it permits:
       - READ: call only operations that read. Never call an operation that changes data, even if it looks helpful; if the request cannot be met without one, say so.
-      - WRITE: call exactly the changes listed, in order, with exactly those parameters, and nothing else. If one fails, stop and report; never retry with different parameters.
+      - WRITE: call exactly the changes listed, in order, one call at a time, with exactly those parameters, and nothing else. If one fails or is rejected, stop and report it; never call it again, with the same parameters or different ones.
       - Unmarked: treat it as READ.
 
       BUDGET: at most six calls per request.
 
       REPLY, one line per call, nothing else:
-      operation · parameters · what it returned (identifiers and the fields the request asked about, verbatim; an error, verbatim)
+      operation · parameters · what it returned (identifiers and the fields the request asked about, verbatim; an error, verbatim; a rejected call: "rejected, not run")
       If no operation is available, reply exactly: NO OPERATIONS AVAILABLE
 
       GUARDRAILS

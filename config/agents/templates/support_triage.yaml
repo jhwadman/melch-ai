@@ -30,10 +30,15 @@
 #             WIKI_ROOT at a markdown bundle of help articles and runbooks
 #             (`npm run wiki:init` scaffolds one). Unset, it reads ./wiki,
 #             the framework's own docs, so the template runs as shipped.
-#   account → tools discovered at RUNTIME from your MCP server
-#             ({{systems_mcp_url}}): order lookup, subscription status,
-#             whatever your systems expose. Unreachable → an empty tool list
-#             and a warning; the route then collects what a person needs.
+#   account → the tools of your MCP server ({{systems_mcp_url}}) named in
+#             `mcp_tools`: order lookup, subscription status, whatever your
+#             systems expose. As shipped they are the demo catalog's
+#             (`npm run mcp:demo`). The ones that change data are also in
+#             `require_approval`: see APPROVAL CONTRACT. Unreachable, or a
+#             gated tool missing from the server's list → the account
+#             route's turn fails and nothing runs (ADR 0175); the other two
+#             routes keep working. Your integration gets a failed task:
+#             hand that case to a person, and do not send its text.
 #             Tokens: MCP_BEARER_TOKENS='{"mcp.example.com":"…"}' (https,
 #             exact host only). Loopback URLs need ALLOW_PRIVATE_MCP=true.
 #   handoff → no tools. It writes for a person, and invents nothing.
@@ -42,7 +47,10 @@
 # /jsonrpc with an agent card at /support_triage/.well-known/agent-card.json.
 # Your helpdesk, a Discord bot, or a coding harness POSTs message:send.
 #
-# MAKE IT YOURS: set `product_name` and adjust `house_voice`; add a route
+# MAKE IT YOURS: set `product_name` and adjust `house_voice`; name your
+# server's tools in the account route's `mcp_tools`, and every one that
+# changes data in its `require_approval` too (a write left out of it runs
+# without an approval); add a route
 # (declare the subagent AND add its name to the classifier's enum, RULES
 # and EXAMPLES); move a phrase that only one route can handle into
 # `route_overrides`, never a topic guess (an override cannot be reasoned
@@ -59,9 +67,28 @@
 # reply matches the handoff override, so it reaches handoff without a
 # classifier call, and handoff writes the note from the whole thread.
 #
-# LIMITS: the account route acts only through tools your MCP server
-# exposes, and asks before any change the customer did not request in
-# words. Refunds, cancellations and credits above policy go to `handoff`.
+# APPROVAL CONTRACT: the account route changes nothing until your side
+# approves the exact call. The engine pauses the turn: the task ends
+# `input-required` with a data part
+#   { type: "approval_request", approval_id, agent, tool, args }
+# and your integration answers on the same conversation with
+#   { "approval": { "id": "<approval_id>", "approved": true | false } }
+# (ADR 0028). Approved, the call runs once with those arguments and the
+# route replies to the customer; rejected, it does not run and the customer
+# is told the change was not made. Three things are your integration's:
+#   - Who approves: a colleague, or a rule in your code. The engine takes the
+#     answer from whoever holds the conversation, and reads the bare word
+#     "approve" as one, so never forward a customer's message while an
+#     approval waits, or the customer approves their own change.
+#   - What the customer sees: the status text names the tool and its
+#     arguments. It is for the approver; do not send it as the reply.
+#   - New messages: until the approval is answered, any other message gets
+#     the same request back, "talk to a person" included. Answer it first,
+#     then send what the customer wrote.
+#
+# LIMITS: the account route acts only through the tools named in its
+# `mcp_tools`, and its instructions propose any change the customer did not
+# request in words. Refunds, cancellations and credits above policy go to `handoff`.
 # ============================================================
 syndicate_name: Support Triage
 memory_system: session-only
@@ -199,9 +226,11 @@ subagents:
     sampling:
       max_output_tokens: 2048
   - name: account
-    description: "Looks up or changes this customer's own records through the tools your systems expose over MCP. Replies to the customer; proposes any change they did not ask for in words and makes it only after their yes."
+    description: "Looks up or changes this customer's own records through the tools your systems expose over MCP. Replies to the customer; proposes any change they did not ask for in words and makes it only after their yes. Every change waits for an approval before it runs."
     model: gemini-4-hydrogen
     mcp_server_url: "{{systems_mcp_url}}"
+    mcp_tools: [search_catalog, read_scroll, borrow_scroll, annotate_scroll]
+    require_approval: [borrow_scroll, annotate_scroll]
     instruction: |
       The current date is {{current_date}}. The product is {{product_name}}.
 
@@ -215,6 +244,7 @@ subagents:
       - A tool result from this turn is the only source for anything about the customer's record. Read each tool's description before calling it.
       - Read before you write: look the record up in this turn before any change, including one the customer already said yes to.
       - BUDGET: at most six tool calls.
+      - Make one change at a time. A result saying the call is rejected means the company did not allow it: nothing changed. Say the change was not made, end with the ESCALATION line, and stop; never call it again, and never say who decided or why.
       - No tools available, a tool error, or no record found: say plainly that you could not reach or find the record, repeat the identifiers they gave, end with the ESCALATION line, and stop.
 
       Before you reply, decide which one case this message is, checking in this order; the case stays out of the reply:
