@@ -8,7 +8,8 @@ the starter pack and the templates), not the repo's full history.
 
 A minor release for an agent that states Gemini's thinking payload itself:
 `thinkingConfig:` on the agent, sent as written, beside the provider-neutral
-`reasoning:` (ADR 0173). No migration.
+`reasoning:` (ADR 0173). Migration 0030 moves `gemini-3.8-flash` to Google's
+2027 price; do not apply it before 2027-01-01.
 
 ### Breaking — read before upgrading
 

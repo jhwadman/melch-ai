@@ -870,7 +870,8 @@ model. `model_pricing.cache_read_per_mtok` / `cache_write_per_mtok` price
 them (migration 0017; NULL prices them as input), seeded for Anthropic and
 OpenAI from their price lists (ADR 0139). Migration 0019 adds DeepSeek (at
 its peak rate) and Moonshot Kimi rows; 0022 adds TypeSafe Jev and
-0029 `gemini-decision-2` (input only, output free).
+0029 `gemini-decision-2` (input only, output free). 0030 moves
+`gemini-3.8-flash` to Google's rate from 2027-01-01.
 **A program's run.** A program that runs several turns records itself
 with `traceRun({ name, id?, meta? }, fn)` and `traceStep(name, fn, { meta? })`
 (from the package index, or `melchizedek-agents/observability/run`; ADR

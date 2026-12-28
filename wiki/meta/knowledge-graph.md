@@ -7,7 +7,7 @@ tags:
   - graph
 generated:
   by: process:wiki-build
-  at: 2026-12-26
+  at: 2026-12-27
 sources:
   - resource: lib/wiki/entities.ts
   - resource: lib/wiki/extract.ts
@@ -28,7 +28,7 @@ Two tiers, never mixed ([ADR 0005](/decisions/0005-entity-graph-layer.md)):
 
 | Kind | Id form | Now | What it is |
 |---|---|---|---|
-| `file` | `file:<name>` | 287 | a repo file that is not a source module (DDL, config, prose) |
+| `file` | `file:<name>` | 288 | a repo file that is not a source module (DDL, config, prose) |
 | `doc` | `/dir/doc.md` | 253 | a concept document in the bundle — identity is its bundle path |
 | `module` | `module:<name>` | 237 | one source module |
 | `env` | `env:<name>` | 122 | an environment variable the code reads |

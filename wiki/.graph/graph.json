@@ -5,15 +5,15 @@
     "at": "2026-12-27"
   },
   "stats": {
-    "nodes": 1187,
-    "edges": 4751,
+    "nodes": 1188,
+    "edges": 4752,
     "byKind": {
       "doc": 253,
       "provider": 8,
       "env": 122,
       "model": 13,
       "tool": 36,
-      "file": 287,
+      "file": 288,
       "syndicate": 38,
       "agent": 102,
       "mcp-server": 5,
@@ -36,7 +36,7 @@
       "imports": 1130,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1447,
+      "derives_from": 1448,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4267,
+      "extracted": 4268,
       "inferred": 484
     },
     "isolated": 6
@@ -2568,7 +2568,7 @@
         "type": "schema",
         "status": "stable",
         "trust": "unverified",
-        "words": 21142
+        "words": 21352
       }
     },
     {
@@ -5588,6 +5588,13 @@
       "attrs": {}
     },
     {
+      "id": "file:db/migrations/0030_gemini_flash_2027_pricing.sql",
+      "kind": "file",
+      "label": "0030_gemini_flash_2027_pricing.sql",
+      "source": "db/migrations/0030_gemini_flash_2027_pricing.sql",
+      "attrs": {}
+    },
+    {
       "id": "file:db/telemetry.sql",
       "kind": "file",
       "label": "telemetry.sql",
@@ -7026,7 +7033,7 @@
       "label": "lib/a2a/app.ts",
       "source": "lib/a2a/app.ts",
       "attrs": {
-        "lines": 1452
+        "lines": 1454
       }
     },
     {
@@ -21206,6 +21213,13 @@
     },
     {
       "from": "/memory/schema.md",
+      "to": "file:db/migrations/0030_gemini_flash_2027_pricing.sql",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/memory/schema.md frontmatter"
+    },
+    {
+      "from": "/memory/schema.md",
       "to": "file:db/telemetry.sql",
       "rel": "derives_from",
       "tier": "extracted",
@@ -21216,21 +21230,21 @@
       "to": "/decisions/0021-postgres-first-storage.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/schema.md:50"
+      "evidence": "/memory/schema.md:51"
     },
     {
       "from": "/memory/schema.md",
       "to": "/decisions/0150-the-registry-follows-database-url.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/schema.md:52"
+      "evidence": "/memory/schema.md:53"
     },
     {
       "from": "/memory/schema.md",
       "to": "/memory/architecture.md",
       "rel": "links_to",
       "tier": "extracted",
-      "evidence": "/memory/schema.md:3632"
+      "evidence": "/memory/schema.md:3669"
     },
     {
       "from": "/memory/sessions.md",
