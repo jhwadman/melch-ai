@@ -51,8 +51,8 @@ A document keeps its OKF identity — the bundle path — so the two namespaces 
 | Relation | Tier | Reads as | Now | Meaning |
 |---|---|---|---|---|
 | `derives_from` | extracted | A derives from B | 1450 | declared in the document’s `sources:` frontmatter |
-| `imports` | extracted | A imports B | 1130 | a static import edge between source files |
-| `links_to` | extracted | A links to B | 970 | a resolved markdown link between documents |
+| `imports` | extracted | A imports B | 1131 | a static import edge between source files |
+| `links_to` | extracted | A links to B | 971 | a resolved markdown link between documents |
 | `requires_env` | extracted | A requires B | 189 | this environment variable must be set for the node to work |
 | `contains` | extracted | A contains B | 102 | the first is composed of the second |
 | `uses_model` | extracted | A runs on B | 102 | the agent is configured with this model id |

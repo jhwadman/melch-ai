@@ -39,6 +39,8 @@ The bin names `melchizedek-setup`, `melchizedek-serve` and the rest exist only o
 
 The dispatcher sets `process.argv` to `[node, <the script's real path>, ...rest]` and then imports the script, resolved beside itself with its own extension (`.ts` in a clone, `.js` in `dist/`). That runs both kinds of script: those that run on import (`syndicate_chat.ts`, `doctor.ts`) and those guarded by an is-main check on the realpath of `argv[1]`. It prints nothing on a dispatch, since `mcp` owns stdout, and leaves the exit to the script.
 
+`syndicate_chat.ts` ends a one-shot run by setting `process.exitCode` and leaving nothing open, so output and ledger rows still being written are not cut off. An open [MCP connection](/protocols/mcp.md) keeps the process alive, so the run calls `closeMcpConnections()` last, after memory ingestion; the interactive chat calls it when its prompt closes, unless a turn is still running. `tests/chatCli.test.ts` runs both against a server that holds its stream open.
+
 ## connect
 
 `connect` writes, inside the working directory only:

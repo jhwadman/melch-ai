@@ -18,6 +18,7 @@ import { runtimeSetting } from '../lib/runtime/runtimeFlag.ts';
 import { setLogLevel } from '../lib/runtime/logging.ts';
 import { randomUUID } from 'node:crypto';
 import { loadEnv } from '../lib/loadEnv.ts';
+import { closeMcpConnections } from '../lib/tools/mcpToolFactory.ts';
 import { runChatGptSignIn } from '../lib/chatgpt/cli.ts';
 import { chatGptSignInRoutesOpenAi } from '../lib/chatgpt/state.ts';
 
@@ -493,10 +494,15 @@ async function main(): Promise<void> {
 		process.exitCode = result?.status === 'completed' ? 0 : result?.status === 'input-required' ? 2 : 1;
 		// A one-shot query still contributes to long-term memory.
 		await ingest();
+		// An open MCP connection would keep the process alive after its answer.
+		await closeMcpConnections();
 		return;
 	}
 
 	const rl = createInterface({ input: process.stdin, output: process.stdout });
+	// "exit", or the end of stdin at the prompt: nothing calls a tool after this.
+	// Stdin can also end under a running turn, which still needs its tools.
+	rl.on('close', () => { if (!activeTurn) void closeMcpConnections(); });
 	const ask = (): void => {
 		if (pendingApproval) {
 			const approval = pendingApproval;

@@ -4,6 +4,20 @@ Consumers of the package read this file; it records changes to the
 **published API surface** (the exports map in `package.json`, the bins,
 the starter pack and the templates), not the repo's full history.
 
+## 1.23.1 — unreleased
+
+A fix to the command line; nothing breaking, no migration.
+
+### Fixed
+
+- **A one-shot run ends when the agent holds an MCP connection.**
+  `melchizedek-chat` and `melchizedek-agents run`, given a message, printed
+  the answer and then never exited when the agent, or a syndicate nested in
+  it, had connected to an MCP server, over HTTP or stdio. The run now closes
+  its connections once the answer is out and long-term memory is written.
+  The interactive chat does the same on `exit`, and when stdin ends at the
+  prompt. The A2A server keeps its connections open, as before.
+
 ## 1.23.0 — 2026-12-27
 
 A minor release for an agent that states Gemini's thinking payload itself:

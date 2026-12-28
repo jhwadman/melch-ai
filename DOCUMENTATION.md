@@ -2009,7 +2009,8 @@ them, and an unknown subcommand exits 2.
   `INVALID_CONFIG`, `LOAD_FAILED` or `STARTUP_FAILED`. Exit codes: 0
   `completed`; 2 a usage error (an unknown `--flag` before a bare `--`,
   `--json` without a message) or `input-required` (an approval, a question
-  or an authorization waits); 1 anything else. `--session <id>` continues a
+  or an authorization waits); 1 anything else. The run closes its MCP
+  connections and ends on its own. `--session <id>` continues a
   stored session and needs Supabase sessions (`SUPABASE_URL` and
   `SUPABASE_SERVICE_ROLE_KEY`, and `memory_system` `session-only` or
   `long-term`); on in-memory sessions it exits 2. `melchizedek-chat
