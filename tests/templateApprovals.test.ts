@@ -9,15 +9,21 @@
  * no provider call.
  */
 process.env.OTEL_CONSOLE_SPANS = 'false';
+delete process.env.SUPABASE_URL;
+delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 import { test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Server as HttpServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import express from 'express';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
+import { createA2AApp } from '../lib/a2a/app.ts';
 import type { SyndicateYamlConfig } from '../lib/loadSyndicate.ts';
 import { loadSyndicate } from '../lib/loadSyndicate.ts';
 import { resetCircuits } from '../lib/models/circuitBreaker.ts';
@@ -199,4 +205,49 @@ test('support_triage: the routes that reach a person or the documentation work w
   const only = await c.turn({ text: 'your app ate my homework' });
   assert.equal(only.status, 'completed', only.error?.message);
   assert.equal(only.text, 'ok');
+});
+
+test('over A2A, with its server down: the task fails, and the caller is told nothing of the tools', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'melch-template-approvals-'));
+  for (const { template } of CASES) {
+    const text = readFileSync(join(process.cwd(), 'config', 'agents', 'templates', `${template}.yaml`), 'utf8');
+    writeFileSync(join(dir, `${template}.yaml`), text.replace('http://localhost:8931/sse', 'http://127.0.0.1:9/sse'));
+  }
+  const secret = 'test-secret-0123456789abcdef0123456789'; // gitleaks:allow (test fixture)
+  const saved = process.env.MELCHIZEDEK_AGENTS_DIR;
+  const warn = console.warn;
+  process.env.MELCHIZEDEK_AGENTS_DIR = dir;
+  console.warn = () => {};
+  let served: HttpServer | undefined;
+  try {
+    const built = await createA2AApp({
+      defaultSyndicate: 'systems_operator.yaml',
+      serverSecret: secret,
+      storage: { sessionService: new InProcessSessionService() },
+      keyMode: 'byok',
+      resolveModel: () => new ScriptedModel('scripted', toAccount),
+      log: () => {},
+      warn: () => {},
+    });
+    served = built.app.listen(0, '127.0.0.1');
+    await new Promise((r) => served!.once('listening', r));
+    const { port } = served.address() as { port: number };
+    for (const { template } of CASES) {
+      const res = await fetch(`http://127.0.0.1:${port}/${template}/a2a/jsonrpc`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${secret}`, 'X-API-Key': 'caller-key', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'message/send', params: { message: { kind: 'message', messageId: crypto.randomUUID(), role: 'user', parts: [{ kind: 'text', text: 'change my record' }] } } }),
+      });
+      const { result } = (await res.json()) as any;
+      assert.equal(result?.status?.state, 'failed', template);
+      const told = JSON.stringify(result);
+      for (const name of [...WRITES, 'require_approval']) assert.ok(!told.includes(name), `${template} told the caller: ${told}`);
+    }
+  } finally {
+    console.warn = warn;
+    if (saved === undefined) delete process.env.MELCHIZEDEK_AGENTS_DIR;
+    else process.env.MELCHIZEDEK_AGENTS_DIR = saved;
+    served?.closeAllConnections();
+    served?.close();
+  }
 });

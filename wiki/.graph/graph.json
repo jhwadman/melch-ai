@@ -5,10 +5,10 @@
     "at": "2026-12-28"
   },
   "stats": {
-    "nodes": 1187,
-    "edges": 4755,
+    "nodes": 1188,
+    "edges": 4763,
     "byKind": {
-      "doc": 253,
+      "doc": 254,
       "provider": 8,
       "env": 122,
       "model": 13,
@@ -23,7 +23,7 @@
       "external": 13
     },
     "byRelation": {
-      "links_to": 965,
+      "links_to": 970,
       "requires_env": 189,
       "routes_to": 13,
       "defined_in": 85,
@@ -36,7 +36,7 @@
       "imports": 1130,
       "reads_table": 33,
       "runs": 77,
-      "derives_from": 1447,
+      "derives_from": 1450,
       "constrains": 255,
       "supersedes": 22,
       "depends_on": 148,
@@ -45,7 +45,7 @@
       "contradicts": 1
     },
     "byTier": {
-      "extracted": 4271,
+      "extracted": 4279,
       "inferred": 484
     },
     "isolated": 6
@@ -456,7 +456,7 @@
         "type": "syndicate",
         "status": "stable",
         "trust": "unverified",
-        "words": 497
+        "words": 509
       }
     },
     {
@@ -480,7 +480,7 @@
         "type": "syndicate",
         "status": "stable",
         "trust": "unverified",
-        "words": 543
+        "words": 554
       }
     },
     {
@@ -2548,6 +2548,18 @@
       }
     },
     {
+      "id": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
+      "kind": "doc",
+      "label": "ADR 0175: An agent with a gated MCP tool does not run without its server",
+      "source": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
+      "attrs": {
+        "type": "decision",
+        "status": "stable",
+        "trust": "unverified",
+        "words": 165
+      }
+    },
+    {
       "id": "/memory/architecture.md",
       "kind": "doc",
       "label": "Memory architecture",
@@ -2964,7 +2976,7 @@
         "type": "protocol",
         "status": "stable",
         "trust": "unverified",
-        "words": 2247
+        "words": 2286
       }
     },
     {
@@ -11258,6 +11270,13 @@
       "evidence": "/agents/support_triage.md:21"
     },
     {
+      "from": "/agents/support_triage.md",
+      "to": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/agents/support_triage.md:21"
+    },
+    {
       "from": "/agents/syndicate.md",
       "to": "file:config/agents/examples/syndicate.yaml",
       "rel": "derives_from",
@@ -11316,6 +11335,13 @@
     {
       "from": "/agents/systems_operator.md",
       "to": "/decisions/0118-skill-scripts-and-oauth-consent-inside-delegated-subagents.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/agents/systems_operator.md:17"
+    },
+    {
+      "from": "/agents/systems_operator.md",
+      "to": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/agents/systems_operator.md:17"
@@ -20806,6 +20832,41 @@
       "evidence": "/decisions/0174-decisions-are-their-own-file.md:27"
     },
     {
+      "from": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
+      "to": "file:config/agents/templates/support_triage.yaml",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md frontmatter"
+    },
+    {
+      "from": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
+      "to": "file:config/agents/templates/systems_operator.yaml",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md frontmatter"
+    },
+    {
+      "from": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
+      "to": "module:lib/compile.ts",
+      "rel": "derives_from",
+      "tier": "extracted",
+      "evidence": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md frontmatter"
+    },
+    {
+      "from": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
+      "to": "/decisions/0041-tool-vendors-get-least-privilege.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md:24"
+    },
+    {
+      "from": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
+      "to": "/protocols/mcp.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md:26"
+    },
+    {
       "from": "/memory/architecture.md",
       "to": "file:lib/memory/README.md",
       "rel": "derives_from",
@@ -26558,6 +26619,13 @@
       "rel": "links_to",
       "tier": "extracted",
       "evidence": "/protocols/mcp.md:51"
+    },
+    {
+      "from": "/protocols/mcp.md",
+      "to": "/decisions/0175-a-gated-mcp-tool-needs-its-server.md",
+      "rel": "links_to",
+      "tier": "extracted",
+      "evidence": "/protocols/mcp.md:35"
     },
     {
       "from": "/protocols/mcp.md",

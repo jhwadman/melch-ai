@@ -1216,7 +1216,10 @@ Skill scripts (`skills.scripts: local`) on a delegated
 subagent pause the same way, with `run_skill_script` as the tool
 ([ADR 0118](./wiki/decisions/0118-skill-scripts-and-oauth-consent-inside-delegated-subagents.md));
 an agent a map node runs still may not carry them. What can be gated: an agent's registry function tools, named OpenAPI
-operations and named MCP tools, not native-search sentinels. In code, `runSyndicateTurn` returns
+operations and named MCP tools, not native-search sentinels. Gating an MCP tool
+makes its server a requirement: while the server is unreachable, or does not
+list the tool, the agent does not compile and its turn fails
+([ADR 0175](./wiki/decisions/0175-a-gated-mcp-tool-needs-its-server.md)). In code, `runSyndicateTurn` returns
 `status: 'input-required'` with `approval`, and the next turn's part
 `approvalResponsePart(approval.id, approved)` answers it.
 

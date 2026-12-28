@@ -239,11 +239,12 @@ test('the build serves every shipped syndicate, and refuses the adk runtime by n
   assert.ok(SHIPPED.length >= 30, `${SHIPPED.length} syndicates`);
   const r = runChild(everyExampleTurnScript(out, '.js', SHIPPED));
   assert.equal(r.status, 0, r.stderr.slice(-2000));
-  const got = lastJson<{ defaultRuntime: string; calls: number; adkCalls: number; turns: Record<string, string>; adkError: string }>(r.stdout);
+  const got = lastJson<{ defaultRuntime: string; calls: number; standIns: string[]; adkCalls: number; turns: Record<string, string>; adkError: string }>(r.stdout);
   assert.equal(got.defaultRuntime, 'native');
   assert.deepEqual(Object.keys(got.turns), SHIPPED);
   const notServed = Object.entries(got.turns).filter(([, status]) => status !== 'completed');
   assert.deepEqual(notServed, [], 'every syndicate completes a turn');
+  assert.deepEqual(got.standIns, ['templates/systems_operator.yaml'], 'the one file that needs its MCP server up to complete a turn (ADR 0175)');
   assert.ok(got.calls >= SHIPPED.length, 'every turn called the scripted model');
   assert.match(got.adkError, /^RuntimeRemovedError: .*the adk runtime was removed in melchizedek-agents 1\.0\.0/);
   assert.equal(got.adkCalls, 0);

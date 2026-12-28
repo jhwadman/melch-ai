@@ -55,7 +55,8 @@ export function moduleUrl(base: string, file: string, ext: '.ts' | '.js'): strin
  * gate would have nothing to hold), so for those files alone fetch answers
  * as a server listing the tools the file names.
  *
- * It prints one JSON line: the default runtime, the scripted calls, each
+ * It prints one JSON line: the default runtime, the scripted calls, the
+ * files whose server was asked for (`standIns`), each
  * syndicate's status, and the error the adk runtime raised.
  */
 export function everyExampleTurnScript(base: string, ext: '.ts' | '.js', files: readonly string[]): string {
@@ -71,6 +72,8 @@ export function everyExampleTurnScript(base: string, ext: '.ts' | '.js', files: 
     process.env.ALLOW_PRIVATE_MCP = 'true';
     /** The gated MCP agent of the file being run, whose server fetch stands in for. */
     let gated;
+    const standIns = new Set();
+    let running = '';
     const mcpAnswer = (init) => {
       if (init?.method !== 'POST') return new Response(null, { status: 405 });
       const { id, method, params } = JSON.parse(String(init.body));
@@ -82,7 +85,7 @@ export function everyExampleTurnScript(base: string, ext: '.ts' | '.js', files: 
     };
     globalThis.fetch = async (url, init) => {
       if (String(url).endsWith('/v1beta/decisions')) return Response.json(decided);
-      if (gated && String(url) === gated.mcp_server_url) return mcpAnswer(init);
+      if (gated && String(url) === gated.mcp_server_url) { standIns.add(running); return mcpAnswer(init); }
       throw new Error('no network in this test: ' + String(url));
     };
     const { runSyndicateTurn, RuntimeRemovedError, DEFAULT_RUNTIME } = await import(${m('lib/runtime/syndicateTurn')});
@@ -104,6 +107,7 @@ export function everyExampleTurnScript(base: string, ext: '.ts' | '.js', files: 
     const turns = {};
     for (const file of ${JSON.stringify(files)}) {
       const config = loadSyndicate(file);
+      running = file;
       gated = config.subagents?.find((s) => s.mcp_server_url && s.require_approval?.some((name) => s.mcp_tools?.includes(name)));
       try {
         const r = await runSyndicateTurn({
@@ -138,6 +142,6 @@ export function everyExampleTurnScript(base: string, ext: '.ts' | '.js', files: 
     } catch (err) {
       adkError = (err instanceof RuntimeRemovedError ? 'RuntimeRemovedError: ' : 'other: ') + err.message;
     }
-    console.log(JSON.stringify({ defaultRuntime: DEFAULT_RUNTIME, calls: before, adkCalls: scripted.calls - before, turns, adkError }));
+    console.log(JSON.stringify({ defaultRuntime: DEFAULT_RUNTIME, calls: before, standIns: [...standIns], adkCalls: scripted.calls - before, turns, adkError }));
   `;
 }

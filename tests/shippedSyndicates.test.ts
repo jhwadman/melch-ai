@@ -31,11 +31,12 @@ test('every shipped syndicate completes a turn, and the adk runtime is refused b
   assert.ok(SHIPPED.includes('examples/structured_critic.yaml'));
   const r = runChild(everyExampleTurnScript(ROOT, '.ts', SHIPPED), { env: { OTEL_CONSOLE_SPANS: 'false' } });
   assert.equal(r.status, 0, r.stderr.slice(-2000));
-  const got = lastJson<{ defaultRuntime: string; calls: number; adkCalls: number; turns: Record<string, string>; adkError: string }>(r.stdout);
+  const got = lastJson<{ defaultRuntime: string; calls: number; standIns: string[]; adkCalls: number; turns: Record<string, string>; adkError: string }>(r.stdout);
   assert.equal(got.defaultRuntime, 'native');
   assert.deepEqual(Object.keys(got.turns), SHIPPED);
   assert.deepEqual(Object.entries(got.turns).filter(([, status]) => status !== 'completed'), [], 'every syndicate completes a turn');
   assert.ok(got.calls >= SHIPPED.length);
+  assert.deepEqual(got.standIns, ['templates/systems_operator.yaml'], 'the one file that needs its MCP server up to complete a turn (ADR 0175)');
   assert.match(got.adkError, /^RuntimeRemovedError: The runtime option is "adk", but the adk runtime was removed in melchizedek-agents 1\.0\.0/);
   assert.equal(got.adkCalls, 0, 'the refusal comes before any model call');
 });

@@ -12,9 +12,25 @@ A minor release for an agent that states Gemini's thinking payload itself:
 
 ### Breaking — read before upgrading
 
-A YAML that loaded on 1.22 loads unchanged and sends what it sent. One
-behaviour changes for a config **built in code**:
+A YAML of your own that loaded on 1.22 loads unchanged and sends what it
+sent. Two things change: two shipped templates, and a config **built in
+code**.
 
+- **The `systems_operator` and `support_triage` templates wait for an
+  approval before every write** (ADR 0175). The agent that holds the MCP
+  server names its tools in `mcp_tools` and the ones that change data in
+  `require_approval`, so the engine pauses the turn (`input-required`) with
+  the exact call until the caller approves it. Before, only the
+  instructions asked. A copy already in your project is unchanged.
+  - If you serve or nest the **shipped** file against your own MCP server,
+    copy it into your project first (`melchizedek-init --template <name>`)
+    and name your server's tools there. The shipped lists name the demo
+    catalog's tools, so against any other server the turn fails.
+  - Something must answer the approval. In `support_triage` that is your
+    integration, never the customer: the file's APPROVAL CONTRACT says how.
+  - While the MCP server is unreachable, every `systems_operator` turn and
+    every `support_triage` turn on the `account` route fails. Before, the
+    agent ran with no tools and said so.
 - **`reasoning` beside a thinking config compiles, and the thinking config
   wins.** An agent object that sets `reasoning` and
   `generateContentConfig.thinkingConfig` threw at compile (`reasoning cannot
@@ -55,21 +71,6 @@ behaviour changes for a config **built in code**:
 
 ### Changed
 
-- **The `systems_operator` and `support_triage` templates wait for an
-  approval before every write.** The agent that holds the MCP server now
-  names its tools in `mcp_tools` and the ones that change data in
-  `require_approval`, so the engine pauses the turn (`input-required`) with
-  the exact call until the caller approves it; before, only the
-  instructions asked. For a project that already copied one, nothing
-  changes. For a new copy, or a server that serves the shipped file:
-  - Name your own server's tools in both lists (and, in `systems_operator`,
-    the writes in `write_operations` too). As shipped they are the demo
-    catalog's. A tool `mcp_tools` does not name is not exposed.
-  - Answer the approval. In `support_triage` that is your integration, never
-    the customer: the file's APPROVAL CONTRACT says how.
-  - A turn that needs the MCP server fails while it is unreachable, or while
-    it does not list a gated tool. Before, the agent ran with no tools and
-    said so.
 - `config/agents/syndicate.schema.json` and `syndicateSchema.yaml` describe
   the key.
 - `@anthropic-ai/sdk` ^0.135.0 → ^1.25.0 (Apache-2.0; it was MIT). Claude

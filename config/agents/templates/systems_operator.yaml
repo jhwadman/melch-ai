@@ -18,9 +18,10 @@
 #       An operation the server lists and `mcp_tools` does not name is never
 #       exposed. Descriptions and parameter schemas are used as published.
 #       Unreachable, or a gated operation missing from the server's list →
-#       the turn fails with an error naming the operation, and nothing runs:
-#       the engine does not start an agent whose approval gate it cannot
-#       attach.
+#       every turn fails and nothing runs, questions included: the engine
+#       does not start an agent whose approval gate it cannot attach (ADR
+#       0175). A caller over HTTP gets a failed task; the server's log names
+#       the operation.
 #       Auth: MCP_BEARER_TOKENS='{"mcp.example.com":"<token>"}' sends a
 #       bearer token only to that exact host and only over https. An
 #       OAuth-protected server is declared on the agent instead, with
